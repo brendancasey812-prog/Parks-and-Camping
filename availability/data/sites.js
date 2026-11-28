@@ -13,7 +13,7 @@
    conf:   "good" (official page or several agreeing sources) | "check" (secondary or conflicting sources) | "assumed" (system default applied)
    check:  fields to verify: "season" | "peak" | "rule" | "walkup"
    Months are 1-12. */
-window.DATA_CHECKED = "2026-11-26";
+window.DATA_CHECKED = "2026-11-28";
 window.SYSTEMS = {
   rec: { name: "Recreation.gov", url: "https://www.recreation.gov/", tz: "America/Los_Angeles", note: "Federal lands: national parks, forests, BLM. Default rolling 6 months, new date opens 7:00 AM Pacific (10:00 AM Eastern). Individual campgrounds can differ." },
   rc: { name: "ReserveCalifornia", url: "https://www.reservecalifornia.com/", tz: "America/Los_Angeles", note: "California State Parks. Rolling 6 months to the day, new date opens 8:00 AM Pacific." },
@@ -66,7 +66,7 @@ window.SITES = [
   { id: "seki-lodgepole", name: "Lodgepole", park: "Sequoia & Kings Canyon National Parks", region: "Sierra Nevada", agency: "NPS", system: "rec", rule: { kind: "monthly", blockStart: 15, monthsAhead: 1, time: "07:00" },
     open: null, openNote: "Not verified", peak: [6, 7, 8, 9], peakNote: "Fills within minutes in summer", walkup: "none", walkupNote: "Not verified",
     conf: "check", check: ["rule", "season", "walkup"], notes: "One source says standard Sequoia/Kings Canyon sites open one month ahead on the 15th at 7:00 AM Pacific. Older sources describe a 6-month window. Confirm on Recreation.gov.",
-    sources: [S("The Dyrt camping guide", "https://www.thedyrt.com/guides/np/sequoia-kings-canyon-national-parks-camping-guide"), S("NPS Sequoia & Kings Canyon", "https://www.nps.gov/seki/planyourvisit/camping.htm")] },
+    sources: [S("The Dyrt camping guide", "https://www.thedyrt.com/guides/np/sequoia-kings-canyon-national-parks-camping-guide"), S("NPS Sequoia & Kings Canyon", "https://www.nps.gov/seki/planyourvisit/campgrounds.htm")] },
   { id: "seki-dorst", name: "Dorst Creek", park: "Sequoia & Kings Canyon National Parks", region: "Sierra Nevada", agency: "NPS", system: "rec", rule: { kind: "none" },
     open: [], openNote: "Closed for 2026 (disaster recovery / hazard-tree work)", peak: null, peakNote: "", walkup: "none", walkupNote: "", status: "closed",
     conf: "check", check: ["rule"], notes: "Recreation.gov says it will not take reservations in 2026.", sources: [S("Recreation.gov Dorst Creek", "https://www.recreation.gov/camping/campgrounds/232460"), S("The Dyrt camping guide", "https://www.thedyrt.com/guides/np/sequoia-kings-canyon-national-parks-camping-guide")] },
