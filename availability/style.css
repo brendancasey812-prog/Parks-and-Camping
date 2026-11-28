@@ -382,3 +382,38 @@ label.fxw>button.fx{top:auto;bottom:5px;transform:none}
 
 /* long Days out labels wrap inside their column */
 #parksTable td[data-l="Days out"] .st,#pmAll td[data-l="Days out"] .st{white-space:normal;display:inline}
+
+/* ---------- phones: the same table as desktops (no cards): headings with their filters stay at the top, the campground column stays at the left ---------- */
+.cgc .pk{display:none}
+@media(max-width:700px){
+  #vParks .tw,#vPermits .tw:has(#pmAll){max-height:calc(100dvh - 118px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:12px}
+  #parksTable,#pmAll{width:max-content;min-width:100%;font-size:.8rem;table-layout:auto}
+  #parksTable td,#parksTable tbody th,#pmAll td,#pmAll tbody th{padding:.45rem .55rem;font-size:.8rem;vertical-align:top;white-space:normal;max-width:9.5rem}
+  #parksTable thead th,#pmAll thead th{position:sticky;top:0;z-index:3;background:var(--panel);box-shadow:0 1px 0 var(--line-2)}
+  #parksTable thead button,#pmAll thead button{min-height:40px;padding:.4rem .55rem;padding-right:2.3rem;font-size:.76rem;white-space:normal;line-height:1.15}
+  /* campground (Camping) and permit (Permits) stay visible while you scroll sideways */
+  #parksTable thead th[data-k=name],#parksTable tbody th[data-l=Park]{display:none}
+  #parksTable thead th[data-k=camp],#parksTable td[data-l=Campground],#pmAll thead th[data-k=name],#pmAll tbody th[data-l=Permit]{position:sticky;left:0;z-index:2;background:var(--panel);min-width:8.5rem;max-width:9.5rem;box-shadow:1px 0 0 var(--line-2)}
+  #parksTable thead th[data-k=camp],#pmAll thead th[data-k=name]{z-index:4}
+  .cgc .pk{display:block;margin-top:.1rem;color:var(--ink-2);font-size:.72rem;font-weight:600}
+  .cgc .loc,#pmAll th .loc{font-size:.7rem}
+  #parksTable td[data-l="Open date"],#parksTable td[data-l="Days out"],#parksTable td[data-l="Availability period"],#parksTable td[data-l="How it opens"]{min-width:6.5rem}
+  #parksTable td[data-l="Open time"]{white-space:nowrap}
+  /* less above the table: no subtitle, no second row of tabs (the main menu has Camping and Permits) */
+  #parksSub,#vPermits .page-h .sub,#vParks .page-h h1,#vPermits .page-h h1{display:none}
+  #vParks .page-h,#vPermits .page-h{margin:0;padding:0}
+  .embed .vtabs{display:none}
+  .pm-tools{padding:.45rem .6rem}
+}
+
+@media(max-width:700px){
+  html.barhide .bar{display:none}
+  html.barhide #vParks .tw,html.barhide #vPermits .tw:has(#pmAll){max-height:calc(100dvh - 64px)}
+  html.barhide .pm-tools{display:none}
+  /* one line each for park and location, campground name at most two lines */
+  .cgc .pk,.cgc .loc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:8.6rem}
+  #pmAll tbody th .nm{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  #content:has(#vParks:not([hidden])),#content:has(#vPermits:not([hidden])){padding-left:.5rem;padding-right:.5rem;padding-bottom:.5rem}
+  #parksCount{margin:.3rem .2rem 0;font-size:.75rem}
+}
+@media(max-width:700px){#pmAll tbody th .nm{font-size:.82rem;line-height:1.25}#pmAll td[data-l="Step"]{min-width:6.5rem}}

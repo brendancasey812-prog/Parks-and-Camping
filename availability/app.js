@@ -283,7 +283,7 @@ function route() {
 }
 let R = route();
 function show() {
-  R = route(); closeMenu(); closeEditor();
+  R = route(); closeMenu(); closeEditor(); document.documentElement.classList.remove("barhide");
   ["parks", "park", "permits", "data"].forEach(v => $("#v" + v[0].toUpperCase() + v.slice(1)).hidden = v !== R.v);
   $$(".nav-i").forEach(a => { const on = a.dataset.nav === (R.v === "park" ? "parks" : R.v); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   $(".ask").style.visibility = R.v === "parks" ? "visible" : "hidden";
@@ -359,7 +359,7 @@ function renderParks() {
     const nm = splitName(x.p.name), oc = opensCells(x);
     return '<tr class="link" data-park="' + esc(x.p.key) + '" data-id="' + esc(x.r.id) + '"><th scope="row" data-l="Park"><a class="nm link-cell" href="#/park/' + esc(x.p.key) + '" title="' + esc(x.p.name) + '">' + esc(nm.name) + "</a><small>" + esc(x.p.agency) + "</small>" +
       "</th>" + '<td data-l="Campground" class="cgc">' + starHtml(x.r) + '<a class="cg link-cell" href="#/park/' + esc(x.p.key) + "/" + esc(x.r.id) + '">' + esc(x.r.name) + "</a>" + (x.r.edited ? '<span class="tag edit">Edited</span>' : "") +
-        '<small class="loc">' + esc([x.r.city, x.p.region].filter(Boolean).join(" · ")) + "</small></td>" +
+        '<small class="pk">' + esc(splitName(x.p.name).name) + '</small><small class="loc">' + esc([x.r.city, x.p.region].filter(Boolean).join(" · ")) + "</small></td>" +
       '<td data-l="Open date">' + oc[2] + '</td><td data-l="Open time">' + oc[3] + '</td><td data-l="Days out">' + oc[0] + "</td>" +
       '<td data-l="Availability period">' + (x.openD ? openCell(x.openD) : NF) + "</td>" +
       '<td data-l="Currently available through">' + thruCell(x.r) + "</td>" +
@@ -368,7 +368,6 @@ function renderParks() {
       '<td data-l="Sites" class="num">' + (x.sites == null ? NF : x.sites.toLocaleString() + (x.sitesMissing ? '<small>' + x.sitesMissing + " not counted</small>" : "")) + "</td></tr>";
   }).join("") || '<tr><td colspan="10" class="empty">No parks match these filters. Clear a filter to see more.</td></tr>';
   markFiltered("#parksTable", st.cf);
-  $("#parksTable").classList.add("stack");
   $$("#parksTable thead th[data-k]").forEach(th => { const on = th.dataset.k === st.sort; if (on) th.setAttribute("aria-sort", st.dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
   $("#parksCount").textContent = sums.length + " campgrounds in " + new Set(sums.map(x => x.p.key)).size + " parks";
   $("#parksSub").textContent = ALLPARKS.length + " parks and forests with " + BASE.length + " campground listings. Open date and time are for the first night of each campground's " + st.year + " season.";
@@ -749,6 +748,13 @@ function render() {
   decorateFilters(); fsDoneText();
   CC.subs.forEach(f => { try { f(); } catch (e) {} });
 }
+// phones: scrolling a table down folds the search bar away so the table gets the screen; scrolling up brings it back
+{ const PH = matchMedia("(max-width:700px)"), H = document.documentElement; let last = 0, acc = 0;
+  document.addEventListener("scroll", e => { const t = e.target; if (!PH.matches || !t.closest || !t.closest(".tw")) return;
+    const y = t.scrollTop, d = y - last; last = y;
+    if (y < 30) { acc = 0; H.classList.remove("barhide"); return; }
+    if (Math.sign(d) !== Math.sign(acc)) acc = 0; acc += d;
+    if (acc > 24) H.classList.add("barhide"); else if (acc < -24) H.classList.remove("barhide"); }, { capture: true, passive: true }); }
 const CC = { subs: [], colMenu: (k, btn, ext) => { const open = !menu.hidden && M && M.btn === btn; closeMenu(); if (!open) openMenu("x", k, btn, ext); }, st, fmtAt, fmtShort, fmtDate, fmtDay, fmtTime, splitName, countdown, ics, download, toast, todayPT, esc };
 window.CC = CC;
 $("#fMonth").insertAdjacentHTML("beforeend", MONTHS.map((m, i) => '<option value="' + (i + 1) + '">' + m + "</option>").join(""));

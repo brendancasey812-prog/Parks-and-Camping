@@ -156,7 +156,7 @@ function setHd(on){const b=document.body,top=$(".top");if(!top||b.classList.cont
 // any scroll on the page (the page itself, a list, a table) folds the header away on phones
 {const tr=new WeakMap();document.addEventListener("scroll",e=>{const t=e.target===document?document.scrollingElement:e.target;if(!t||t.nodeType!==1)return;
   if(t.closest&&t.closest(".tabs,.filters,.mmsheet,.tabmenu,dialog,.drawer"))return;let f=tr.get(t);if(!f){f=headTrack(()=>t.scrollTop);tr.set(t,f)}f()},{capture:true,passive:true})}
-$("#campFrame").addEventListener("load",()=>{try{const w=$("#campFrame").contentWindow;w.addEventListener("scroll",headTrack(()=>w.scrollY),{passive:true})}catch(e){}});
+$("#campFrame").addEventListener("load",()=>{try{const w=$("#campFrame").contentWindow;w.addEventListener("scroll",headTrack(()=>w.scrollY),{passive:true});const tr=new WeakMap();w.document.addEventListener("scroll",e=>{const t=e.target;if(!t||t.nodeType!==1)return;let f=tr.get(t);if(!f){f=headTrack(()=>t.scrollTop);tr.set(t,f)}f()},{capture:true,passive:true})}catch(e){}});
 // Camping tab: the campsite tracker (availability/) shown inside the page, sized to the space under the header
 function showCamping(t){const f=$("#campFrame");   // one Camping app; the Permits tab opens its permits page
   const want=t==="permits"?"#/permits":null;
