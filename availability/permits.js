@@ -61,7 +61,7 @@ function status(r, now) {
 
 // ---------- search and filters (saved in this browser) ----------
 const F = Object.assign({ q: "", cf: {}, sort: "odate", dir: 1 }, (() => { try { return JSON.parse(localStorage.getItem("cc-pm2")) || {}; } catch (e) { return {}; } })());
-Object.keys(F.cf || {}).forEach(k => { if (!["name", "step", "odate", "otime", "stat", "access", "cdate", "type", "sys"].includes(k)) delete F.cf[k]; });   // filters on columns no longer shown
+Object.keys(F.cf || {}).forEach(k => { if (!["name", "park", "des", "step", "odate", "otime", "stat", "access", "cdate", "type", "sys"].includes(k)) delete F.cf[k]; });   // filters on columns no longer shown
 const saveF = () => { try { localStorage.setItem("cc-pm2", JSON.stringify(F)); } catch (e) {} };
 const loc = perm => { const n = CC.splitName(perm.park); return n.name + (n.des ? " " + n.des : ""); };
 const typeOf = p => p.kind === "days" || p.leftover ? "release" : /lottery/i.test(p.label) || ["weekly", "daily", "oneTime"].includes(p.kind) ? "lottery" : "window";
@@ -129,7 +129,7 @@ function accessOf(perm, p, r) {
 }
 const noTime = (p, r) => r.approx && p.kind === "annual" || (!p.time && ["monthsBefore", "days"].includes(p.kind));
 const PMCOL = {
-  name: x => x.perm.name, loc: x => loc(x.perm), step: x => x.p.label, type: x => TYPE[typeOf(x.p)], stat: x => STATB[x.s.k],
+  name: x => x.perm.name, park: x => CC.splitName(x.perm.park).name, des: x => CC.splitName(x.perm.park).des || "", loc: x => loc(x.perm), step: x => x.p.label, type: x => TYPE[typeOf(x.p)], stat: x => STATB[x.s.k],
   odate: x => x.r.open && !x.r.na ? dayT(x.r.open) : "—", otime: x => x.r.open && !x.r.na ? (noTime(x.p, x.r) ? "Not published" : timeT(x.r.open)) : "—",
   cdate: x => x.r.close && !x.r.na ? dayT(x.r.close) : x.r.na ? "—" : "None", access: x => x.a.t || "—", results: x => x.p.results || "", sys: x => x.perm.system
 };
@@ -151,7 +151,7 @@ function rowHtml(x) {
   const { perm, p, r, s, a } = x;
   const stat = '<span class="st ' + (s.k === "open" ? "open" : s.k === "soon" ? "later" : "none") + '"' + (s.k === "soon" ? ' data-pre="Opens " data-cd="' + r.open.getTime() + '"' : "") + ">" + esc(s.t) + "</span>";
   const live = r.open && !r.na;
-  return '<tr><th scope="row" data-l="Permit"><button type="button" class="nm" data-goperm="' + esc(perm.id) + '">' + esc(perm.name) + '</button><small class="loc">' + esc(loc(perm)) + "</small></th>" +
+  return '<tr><th scope="row" data-l="Permit"><button type="button" class="nm" data-goperm="' + esc(perm.id) + '">' + esc(perm.name) + "</button></th>" + '<td data-l="Park">' + esc(CC.splitName(perm.park).name) + '</td><td data-l="Type">' + esc(CC.splitName(perm.park).des || "") + "</td>" +
     '<td data-l="Step">' + esc(p.label) + (p.what ? '<span class="when-t">' + esc(p.what) + "</span>" : "") + "</td>" +
     '<td data-l="Open date">' + (live ? "<b>" + esc(dayT(r.open)) + "</b>" + (r.week ? '<span class="when-t">' + (p.leftover ? "" : "Week of ") + esc(r.week) + "</span>" : "") + (r.projected ? '<span class="when-t">Projected</span>' : "") : '<span class="nv">—</span>') + "</td>" +
     '<td data-l="Open time">' + (live ? (noTime(p, r) ? '<span class="nv">Not published</span>' : esc(timeT(r.open))) : '<span class="nv">—</span>') + "</td>" +
@@ -165,7 +165,7 @@ function render() {
   const D = CC.st.year, now = new Date(), steps = PERMITS.reduce((t, x) => t + x.phases.length, 0);
   pmAllRows = stepRows(now);
   const k = F.sort, key = PMSORT[k] || PMCOL[k] || PMCOL.odate, rows = pmAllRows.filter(x => passPM(x)).sort((a, b) => { const va = key(a), vb = key(b); return (typeof va === "number" ? va - vb : String(va).localeCompare(String(vb), undefined, { numeric: true })) * F.dir; });
-  $("#pmAll tbody").innerHTML = rows.map(rowHtml).join("") || '<tr><td colspan="9" class="empty">No permits match. Clear the search or a filter.</td></tr>';
+  $("#pmAll tbody").innerHTML = rows.map(rowHtml).join("") || '<tr><td colspan="11" class="empty">No permits match. Clear the search or a filter.</td></tr>';
   $("#pmCount").textContent = rows.length + " of " + steps + " steps";
   const on = Object.values(F.cf).some(v => v && v.length);
   $("#pmClear").hidden = !on && !F.q;

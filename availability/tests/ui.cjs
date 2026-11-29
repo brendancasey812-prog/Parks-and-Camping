@@ -75,7 +75,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  const h=await open({},{target:plus(240)});
  // one campground row, by column name (data-l), so the tests do not depend on the column order
  const prow=(q,id)=>q.$eval(`#parksBody tr[data-id="${id}"]`,r=>Object.fromEntries([...r.children].map(c=>[c.dataset.l,c.textContent.trim()])));
- await check('one row per campground: park, and campground with its location (Yosemite | Upper Pines, Sierra Nevada)',async()=>{const r=await prow(h,'yose-upper-pines');return /^Yosemite/.test(r.Park)&&!/National Park/.test(r.Park)&&/^Upper Pines/.test(r.Campground)&&/Sierra Nevada/.test(r.Campground)});
+ await check('one row per campground: park, type, campground, city and region columns (Yosemite | NP | Upper Pines | Yosemite | Sierra Nevada)',async()=>{const r=await prow(h,'yose-upper-pines');return /^Yosemite/.test(r.Park)&&!/National Park/.test(r.Park)&&r.Type==='NP'&&/^Upper Pines/.test(r.Campground)&&/Yosemite/.test(r.City)&&r.Region==='Sierra Nevada'});
  await check('every campground of a park is listed (Joshua Tree has at least 9, incl. Belle and Sheep Pass)',async()=>{const n=await h.$$eval('#parksBody tr[data-park=joshua-tree-national-park] td[data-l=Campground]',a=>a.map(x=>x.textContent));return n.length>=9&&n.some(x=>/^Belle/.test(x))&&n.some(x=>/Sheep Pass/.test(x))});
  await check('opening is split into days out, date and time',async()=>{const r=await prow(h,'yose-upper-pines');return /^\d+ (day|month)|Open now/.test(r['Days out'])&&/^\d\d\/\d\d\/20\d\d/.test(r['Open date'])&&!/(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(r['Open date'])&&/^\d{1,2}:\d\d [AP]M P[SD]T$/.test(r['Open time'])});
  await check('availability period and sites per campground (Pinnacles; Camp 4)',async()=>{const p=await prow(h,'pinn-campground'),c=await prow(h,'yose-camp4');
@@ -90,8 +90,8 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const wk=await h.$$eval('#parksBody tr[data-park=whiskeytown-national-recreation-area] td[data-l=Campground]',a=>a.map(x=>x.textContent));return /14 days ahead/.test(c['How it opens'])&&/^148/.test(c.Sites)&&/Closed/.test(sc['Availability period'])&&wk.some(x=>/Oak Bottom Tent/.test(x))});
  await check('campgrounds named by their own name (Montaña de Oro → Islay Creek, 47 sites; Hazard Canyon horse camp listed)',async()=>{const r=await prow(h,'sp-monta-a-de-oro-state-park-monta-a-de-oro');
    const n=await h.$$eval('#parksBody tr[data-park=monta-a-de-oro-state-park] td[data-l=Campground]',a=>a.map(x=>x.textContent));return /^Islay Creek/.test(r.Campground)&&/^47/.test(r.Sites)&&n.some(x=>/Hazard Canyon/.test(x))});
- await check('location under the campground: state park from the site list (Big Basin → Boulder Creek); Recreation.gov city for a forest campground',async()=>{const b=await prow(h,'sp-big-basin-redwoods-state-park-big-basin');
-   const f=await h.$eval('#parksBody tr[data-id^="rg-"] td[data-l=Campground] .loc',x=>x.textContent.trim());return /^Boulder Creek/.test(await h.$eval('#parksBody tr[data-id="sp-big-basin-redwoods-state-park-big-basin"] td[data-l=Campground] .loc',x=>x.textContent))&&/ · /.test(f)});
+ await check('City column: state park from the site list (Big Basin → Boulder Creek); Recreation.gov city for a forest campground',async()=>{const b=await prow(h,'sp-big-basin-redwoods-state-park-big-basin');
+   const f=await h.$eval('#parksBody tr[data-id^="rg-"] td[data-l=City]',x=>x.textContent.trim());return b.City==='Boulder Creek'&&f.length>1&&f!=='Not found'});
  await check('every Recreation.gov campground is listed (800+ campgrounds; BLM & Army Corps tab; forest-wide rows gone)',async()=>{const t=await h.textContent('#parksSub'),k=await h.textContent('#kindTabs');
    return +t.match(/with (\d+) campground/)[1]>=800&&/BLM & Army Corps/.test(k)&&!(await h.$('#parksBody tr[data-id^="usfs-all-campgrounds"]'))});
  await check('star saves a campground; "Saved only" shows the saved list; star again removes it',async()=>{await find(h,'pinnacles');
@@ -104,8 +104,8 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const v=await h.evaluate(()=>{const g=id=>{const c=document.querySelector('#parksBody tr[data-id="'+id+'"] td[data-l="Currently available through"]');return c?c.textContent:null};return [g('deva-furnace-creek'),g('nps-joshua-tree-national-park-ryan'),g('jotr-fcfs--belle')]});
    const want=await h.evaluate(()=>{const d=Engine.bookableThrough({kind:'rolling',months:6,time:'05:00'},new Date());const [y,m,dd]=d.split('-').map(Number);return String(m).padStart(2,'0')+'/'+String(dd).padStart(2,'0')+'/'+y});
    return /11\/21\/2027/.test(v[0])&&/released block/.test(v[0])&&v[1]&&v[1].startsWith(want)&&/moves daily/.test(v[1])&&/No reservations/.test(v[2]||'No reservations')});
- await check('slim column order: park, campground, open date, open time, days out, availability period, available through, how it opens, booking site, sites',async()=>{
-   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|camp|date|time|days|openD|thru|rule|sys|sites'});
+ await check('slim column order: park, type, campground, city, region, open date, open time, days out, availability period, available through, how it opens, booking site, sites',async()=>{
+   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|des|camp|city|region|date|time|days|openD|thru|rule|sys|sites'});
  await check('dates are MM/DD/YYYY',async()=>{const r=await prow(h,'nps-joshua-tree-national-park-ryan');
    return /^\d\d\/\d\d\/20\d\d/.test(r['Currently available through'])&&/^\d\d\/\d\d\/20\d\d/.test(r['Open date'])});
  await check('a campground closed for the season says so instead of a bookable date',async()=>{const r=await prow(h,'nps-yosemite-national-park-crane-flat');
@@ -117,9 +117,9 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    return i>0&&t.slice(i).every(x=>x==='—')});
  await check('sort by Sites puts the biggest first',async()=>{await h.click('#parksTable th[data-k=sites] .fb');await h.click('.cmenu [data-cm=asc]');await h.waitForTimeout(150);const n=await h.$$eval('#parksBody td[data-l=Sites]',a=>a.slice(0,3).map(x=>parseInt(x.childNodes[0].textContent.replace(/,/g,''))));
    await h.click('#parksTable th[data-k=name] .fb');await h.click('.cmenu [data-cm=asc]');return n[0]>=n[1]&&n[1]>=n[2]&&n[0]>300});
- await check('type tabs (in settings): State parks shows only state designations',async()=>{await gear(h);await h.click('#kindTabs [data-kind=state]');await ungear(h);await h.waitForTimeout(150);const t=await h.$$eval('#parksBody tr[data-id] th[data-l=Park]',a=>a.map(x=>x.textContent));
-   const ok=t.length>0&&t.every(x=>/State|SP|SB|SRA|SHP|SR\b|California/.test(x));await gear(h);await h.click('#kindTabs [data-kind=""]');await ungear(h);return ok&&await h.getAttribute('#kindTabs [data-kind=""]','aria-pressed')==='true'});
- await check('settings: Region narrows rows',async()=>{await gear(h);await h.selectOption('#fRegion','Bay Area');await ungear(h);await h.waitForTimeout(150);const r=await h.$$eval('#parksBody td[data-l=Campground] .loc',a=>a.map(x=>x.textContent));await gear(h);await h.selectOption('#fRegion','');await ungear(h);return r.length>0&&r.every(x=>/Bay Area$/.test(x))});
+ await check('type tabs (in settings): State parks shows only state designations',async()=>{await gear(h);await h.click('#kindTabs [data-kind=state]');await ungear(h);await h.waitForTimeout(150);const t=await h.$$eval('#parksBody td[data-l=Type]',a=>[...new Set(a.map(x=>x.textContent))]);
+   const ok=t.length>0&&t.every(x=>/^S/.test(x)||x==='NP & SP');await gear(h);await h.click('#kindTabs [data-kind=""]');await ungear(h);return ok&&await h.getAttribute('#kindTabs [data-kind=""]','aria-pressed')==='true'});
+ await check('settings: Region narrows rows',async()=>{await gear(h);await h.selectOption('#fRegion','Bay Area');await ungear(h);await h.waitForTimeout(150);const r=await h.$$eval('#parksBody td[data-l=Region]',a=>[...new Set(a.map(x=>x.textContent))]);await gear(h);await h.selectOption('#fRegion','');await ungear(h);return JSON.stringify(r)==='["Bay Area"]'});
  await check('settings: Type (NF), and the search box',async()=>{await gear(h);await h.selectOption('#fDes','NF');await ungear(h);await h.waitForTimeout(150);const n=(await parks(h)).length;await gear(h);await h.selectOption('#fDes','');await ungear(h);
    await find(h,'pinnacles');const m=await parks(h);await unfind(h);return n>=1&&m.length===1&&/Pinnacles/.test(m[0])});
  await check('campground table: researched dates and sites; panel lists the sources',async()=>{await h.goto(URL_+'#/park/yosemite-national-park/yose-camp4');await h.waitForTimeout(300);
@@ -131,7 +131,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  const pm=()=>h.$$eval('#pmAll tbody tr',a=>a.map(r=>r.textContent));
  await check('permits: one row per step, with booking opens, open time, booking closes and access dates columns like the camping table',async()=>{const r=await pm();
    const ks=await h.$$eval('#pmAll thead th[data-k]',a=>a.map(x=>x.dataset.k).join(','));
-   return r.length===8&&r.filter(t=>/Yosemite NP/.test(t)).length===7&&r.some(t=>/California State Parks/.test(t))&&ks==='name,step,odate,otime,stat,access,cdate,type,sys'&&(await h.$$('#pmAll thead .fb')).length===9&&!(await h.$('#pmLoc'))});
+   return r.length===8&&r.filter(t=>/YosemiteNP/.test(t)).length===7&&r.some(t=>/California State Parks/.test(t))&&ks==='name,park,des,step,odate,otime,stat,access,cdate,type,sys'&&(await h.$$('#pmAll thead .fb')).length===11&&!(await h.$('#pmLoc'))});
  await check('permits: Yosemite wilderness shows this week\'s lottery and the leftovers on sale, each with the start dates it covers',async()=>{const r=(await pm()).filter(t=>/wilderness/.test(t));
    return r.some(t=>/Weekly lottery/.test(t)&&/\d\d\/\d\d\/20\d\d – \d\d\/\d\d\/20\d\d/.test(t))&&r.some(t=>/Lottery leftovers/.test(t)&&/Open now/.test(t))});
  await check('permits: Half Dome access dates are the cables-up season (May 15 – Oct 13)',async()=>{const r=(await pm()).filter(t=>/Half Dome/.test(t));return r.length===2&&r.every(t=>/05\/15\/20\d\d – 10\/13\/20\d\d/.test(t))});

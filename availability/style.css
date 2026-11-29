@@ -417,3 +417,6 @@ label.fxw>button.fx{top:auto;bottom:5px;transform:none}
   #parksCount{margin:.3rem .2rem 0;font-size:.75rem}
 }
 @media(max-width:700px){#pmAll tbody th .nm{font-size:.82rem;line-height:1.25}#pmAll td[data-l="Step"]{min-width:6.5rem}}
+
+#parksTable td[data-l="Type"],#pmAll td[data-l="Type"]{white-space:nowrap}
+#parksTable td[data-l="City"],#parksTable td[data-l="Region"]{min-width:6.5rem;max-width:9rem}
