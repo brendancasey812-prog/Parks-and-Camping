@@ -151,7 +151,9 @@ function rowHtml(x) {
   const { perm, p, r, s, a } = x;
   const stat = '<span class="st ' + (s.k === "open" ? "open" : s.k === "soon" ? "later" : "none") + '"' + (s.k === "soon" ? ' data-pre="Opens " data-cd="' + r.open.getTime() + '"' : "") + ">" + esc(s.t) + "</span>";
   const live = r.open && !r.na;
-  return '<tr><th scope="row" data-l="Permit"><button type="button" class="nm" data-goperm="' + esc(perm.id) + '">' + esc(perm.name) + "</button></th>" + '<td data-l="Park">' + esc(CC.splitName(perm.park).name) + '</td><td data-l="Type">' + esc(CC.splitName(perm.park).des || "") + "</td>" +
+  const pk = CC.splitName(perm.park);
+  return '<tr><th scope="row" data-l="Park">' + esc(pk.name) + '</th><td data-l="Type">' + (pk.des ? '<abbr class="des">' + esc(pk.des) + "</abbr>" : "") + "</td>" +
+    '<td data-l="Permit" class="pmn"><button type="button" class="nm" data-goperm="' + esc(perm.id) + '">' + esc(perm.name) + '</button><small class="pk">' + esc(pk.name) + "</small></td>" +
     '<td data-l="Step">' + esc(p.label) + (p.what ? '<span class="when-t">' + esc(p.what) + "</span>" : "") + "</td>" +
     '<td data-l="Open date">' + (live ? "<b>" + esc(dayT(r.open)) + "</b>" + (r.week ? '<span class="when-t">' + (p.leftover ? "" : "Week of ") + esc(r.week) + "</span>" : "") + (r.projected ? '<span class="when-t">Projected</span>' : "") : '<span class="nv">—</span>') + "</td>" +
     '<td data-l="Open time">' + (live ? (noTime(p, r) ? '<span class="nv">Not published</span>' : esc(timeT(r.open))) : '<span class="nv">—</span>') + "</td>" +
@@ -181,9 +183,8 @@ document.addEventListener("click", e => {
     if (r.open) { CC.download("remind-" + phid + ".ics", CC.ics(perm.name + ": " + ph.label + " opens", r.open, perm.park + ". " + ph.what + ". " + (ph.results || ""), perm.url), "text/calendar"); CC.toast("Reminder saved. It rings 15 minutes before."); }
   }
 });
-const sync = () => { $("#pmQ").value = F.q; };
-$("#pmQ").addEventListener("input", e => { F.q = e.target.value; saveF(); render(); });
-$("#pmClear").onclick = () => { F.q = ""; F.cf = {}; saveF(); sync(); render(); };
+const sync = () => {};
+$("#pmClear").onclick = () => { F.q = ""; F.cf = {}; saveF(); const q = document.querySelector("#q"); if (q) q.value = ""; render(); };
 $$("#pmAll thead th[data-k]").forEach(th => {
   const k = th.dataset.k, label = th.textContent.trim();
   th.querySelector("button").onclick = () => { if (F.sort === k) F.dir = -F.dir; else { F.sort = k; F.dir = 1; } saveF(); render(); };
@@ -200,6 +201,8 @@ $$("#pmAll thead th[data-k]").forEach(th => {
 });
 $("#pmAll").addEventListener("click", e => { const b = e.target.closest("[data-goperm]"); if (!b) return; const c = document.getElementById(b.dataset.goperm); if (c) { c.scrollIntoView({ behavior: "smooth", block: "start" }); c.focus({ preventScroll: true }); } });
 sync();
+CC.permitSearch = v => { F.q = v; saveF(); render(); };
+CC.permitQuery = () => F.q;
 CC.subs.push(render);
 window.addEventListener("hashchange", render);
 render();

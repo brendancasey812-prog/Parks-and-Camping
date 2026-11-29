@@ -393,7 +393,7 @@ label.fxw>button.fx{top:auto;bottom:5px;transform:none}
   #parksTable thead button,#pmAll thead button{min-height:40px;padding:.4rem .55rem;padding-right:2.3rem;font-size:.76rem;white-space:normal;line-height:1.15}
   /* campground (Camping) and permit (Permits) stay visible while you scroll sideways */
   #parksTable thead th[data-k=name],#parksTable tbody th[data-l=Park]{display:none}
-  #parksTable thead th[data-k=camp],#parksTable td[data-l=Campground],#pmAll thead th[data-k=name],#pmAll tbody th[data-l=Permit]{position:sticky;left:0;z-index:2;background:var(--panel);min-width:8.5rem;max-width:9.5rem;box-shadow:1px 0 0 var(--line-2)}
+  #parksTable thead th[data-k=camp],#parksTable td[data-l=Campground],#pmAll thead th[data-k=name],#pmAll td[data-l=Permit]{position:sticky;left:0;z-index:2;background:var(--panel);min-width:8.5rem;max-width:9.5rem;box-shadow:1px 0 0 var(--line-2)}
   #parksTable thead th[data-k=camp],#pmAll thead th[data-k=name]{z-index:4}
   .cgc .pk{display:block;margin-top:.1rem;color:var(--ink-2);font-size:.72rem;font-weight:600}
   .cgc .loc,#pmAll th .loc{font-size:.7rem}
@@ -420,3 +420,12 @@ label.fxw>button.fx{top:auto;bottom:5px;transform:none}
 
 #parksTable td[data-l="Type"],#pmAll td[data-l="Type"]{white-space:nowrap}
 #parksTable td[data-l="City"],#parksTable td[data-l="Region"]{min-width:6.5rem;max-width:9rem}
+
+/* Permits mirrors Camping: Park | Type | Permit ...; on phones the Park column folds under the permit name */
+.pmn .pk{display:none}
+#pmAll tbody th[data-l=Park]{font-weight:600}
+@media(max-width:700px){
+  #pmAll thead th[data-k=park],#pmAll tbody th[data-l=Park]{display:none}
+  .pmn .pk{display:block;margin-top:.1rem;color:var(--ink-2);font-size:.72rem;font-weight:600}
+  #pmAll td[data-l=Permit] .nm{font-size:.82rem;line-height:1.25;text-align:left}
+}

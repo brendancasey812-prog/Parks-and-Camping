@@ -286,7 +286,9 @@ function show() {
   R = route(); closeMenu(); closeEditor(); document.documentElement.classList.remove("barhide");
   ["parks", "park", "permits", "data"].forEach(v => $("#v" + v[0].toUpperCase() + v.slice(1)).hidden = v !== R.v);
   $$(".nav-i").forEach(a => { const on = a.dataset.nav === (R.v === "park" ? "parks" : R.v); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-  $(".ask").style.visibility = R.v === "parks" ? "visible" : "hidden";
+  $(".ask").style.visibility = R.v === "parks" || R.v === "permits" ? "visible" : "hidden";
+  $("#q").placeholder = R.v === "permits" ? "Search permits, parks or steps" : "Search a park, or ask: walk-up sites in July, Yosemite peak season";
+  $("#q").value = R.v === "permits" ? (CC.permitQuery ? CC.permitQuery() : "") : st.q;
   closeNav(); render();
   const titles = { parks: "Parks", permits: "Permits and lotteries", data: "Data and edits", park: "" };
   document.title = (R.v === "park" ? (ALLPARKS.find(p => p.key === R.key) || { name: "Park" }).name : titles[R.v]) + " | Campsite release dates, California";
@@ -550,8 +552,8 @@ function applyAsk(text) {
 }
 
 // ---------- events ----------
-$("#ask").addEventListener("submit", e => { e.preventDefault(); applyAsk($("#q").value); });
-$("#q").addEventListener("input", e => { if (!e.target.value.trim() && st.q) { st.q = ""; persist(); render(); } });
+$("#ask").addEventListener("submit", e => { e.preventDefault(); if (R.v === "permits" && CC.permitSearch) CC.permitSearch($("#q").value); else applyAsk($("#q").value); });
+$("#q").addEventListener("input", e => { if (R.v === "permits" && CC.permitSearch) { CC.permitSearch(e.target.value); return; } if (!e.target.value.trim() && st.q) { st.q = ""; persist(); render(); } });
 $("#sugg").addEventListener("click", e => { const b = e.target.closest(".sg"); if (!b) return; const k = b.dataset.f; st[k] = st[k] === b.dataset.v ? "" : b.dataset.v; persist(); syncFields(); render(); });
 $("#chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; if (c.dataset.k === "__all") { $("#clear").click(); return; } if (c.dataset.k.startsWith("cf:")) { delete st.cf[c.dataset.k.slice(3)]; persist(); render(); return; } st[c.dataset.k] = ""; if (c.dataset.k === "q") $("#q").value = ""; syncFields(); persist(); render(); });
 $("#sideGroups").addEventListener("click", e => { const a = e.target.closest("[data-side]"); if (!a) return; e.preventDefault(); const [k, v] = a.dataset.side.split(":"); st.kind = k === "kind" ? (st.kind === v ? "" : v) : st.kind; st.region = k === "region" ? (st.region === v ? "" : v) : st.region; syncFields(); persist(); nav("#/"); });
