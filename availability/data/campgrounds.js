@@ -138,9 +138,9 @@
 
   split("sp-patrick-s-point-state-park-patrick-s-point", [["Abalone", 70, "", "", "from site-number range"], ["Agate", 39, "Late May – early Sep", ""], ["Penn Creek", 15, "Year-round (reservations May – Sep)", "", "tent only"]]);
   split("sp-humboldt-redwoods-state-park-burlington-albee-creek-hidden-springs", [["Burlington", 57, "Year-round"], ["Albee Creek", null, "Mid-May – mid-Oct", "", "count not confirmed"], ["Hidden Springs", 146, "Mid-Apr – Labor Day"]]);
-  split("sp-standish-hickey-state-recreation-area-standish-hickey", [["Rock Creek", 35, "Year-round"], ["Hickey", 63, "May 1 – Oct 15 (reservations)"], ["Redwood", 62, "Jul 1 – Sep 15"]]);
+  split("sp-standish-hickey-state-recreation-area-standish-hickey", [["Rock Creek", 35, "Year-round (closed Dec 6 – 7, 2026 for work in the campground)"], ["Hickey", 63, "May 1 – Oct 15 (reservations)"], ["Redwood", 62, "Jul 1 – Sep 15"]]);
   split("sp-salt-point-state-park-salt-point", [["Gerstle Cove", 30, "Year-round"], ["Woodside", 79, "Seasonal (closed in winter)"]]);
-  split("sp-sonoma-coast-state-park-bodega-dunes-wright-s-beach", [["Bodega Dunes", 81, "Apr – Nov (older park doc)", "", "older doc says 98"], ["Wright's Beach", 27, "Year-round (closed Nov 16 – 30, 2026 for high surf)", "", "parks.ca.gov: 27 developed sites"]]);
+  split("sp-sonoma-coast-state-park-bodega-dunes-wright-s-beach", [["Bodega Dunes", 81, "Apr – Nov (older park doc)", "", "older doc says 98"], ["Wright's Beach", 27, "Year-round (closed to camping through Mar 1, 2027: storm damage and high-surf hazards; reservations cancelled)", "", "parks.ca.gov: 27 developed sites"]]);
   split("sp-lake-oroville-state-recreation-area-lake-oroville", [["Bidwell Canyon", 75, "Year-round", "", "from site-number ranges"], ["Loafer Creek", 137, "Year-round (reservations Apr 1 – Oct 15)", "", "from site-number ranges"]]);
   split("sp-san-luis-reservoir-state-recreation-area-basalt-medeiros", [["Basalt", 79, "Temporarily closed (dam safety work)"], ["Medeiros", null, "Year-round", "", "primitive, first-come; count not found"]]);
   split("sp-folsom-lake-state-recreation-area-beals-point-peninsula", [["Beals Point", 69, "Year-round"], ["Peninsula", 100, "Apr – Oct", "", "primitive"]]);
@@ -172,7 +172,7 @@
   ST(642, "Bolsa Chica State Beach", "Southern California", [["Bolsa Chica RV Campground", 50, "Year-round", "RV only, electric and water hookups; max 40 ft"]]);
   ST(557, "Caswell Memorial State Park", "Central Valley", [["Caswell Memorial", 64, "", "plus group and hike-and-bike sites"]]);
   ST(604, "Emma Wood State Beach", "Southern California", [["North Beach", 90, "Closed since Aug 25, 2025 (construction); no reopening date", "fully self-contained vehicles only; no tents, water or restrooms"],
-    ["Ventura River Group Camp", 4, "Year-round (reservations required)", "four developed group sites, up to 30 people each", GRP]]);
+    ["Ventura River Group Camp", 4, "Year-round (reservations required; park listed as closed on 12/01/2026, reason not stated)", "four developed group sites, up to 30 people each", GRP]]);
   ST(585, "Fort Tejon State Historic Park", "Southern California", [["Group Campground", null, "Year-round (water Apr 16 – Nov 14)", "group camping only; 2 RV spaces with hookups", GRP]]);
   ST(556, "George J. Hatfield State Recreation Area", "Central Valley", [["Hatfield Walk-in", null, "Year-round", "tent-only, short walk from parking; count not found", FC], ["Hatfield Group Site", 1, "Year-round", "up to 25 people", GRP]]);
   ST(421, "Grizzly Creek Redwoods State Park", "North Coast", [["Grizzly Creek Redwoods", 28, "Summer only", "max camper 24 ft; plus group and hike-and-bike sites"]]);
@@ -192,7 +192,7 @@
     Object.assign(COUNTY("Los Angeles County Beaches and Harbors", "https://beaches.lacounty.gov/"), { rule: { kind: "days", days: 90, time: "00:00" }, check: ["season", "peak", "walkup"] })]]);
   ST(628, "Castaic Lake State Recreation Area", "Southern California", [["Castaic Lake", null, "", "tent, group and boat-in camps", COUNTY("Los Angeles County Parks", "https://parks.lacounty.gov/castaic-lake-state-recreation-area/")]]);
   ST(622, "Placerita Canyon State Park", "Southern California", [["Placerita Canyon Group Camp", null, "", "group sites", Object.assign(COUNTY("Los Angeles County Parks", "https://parks.lacounty.gov/placerita-canyon-state-park"), GRP)]]);
-  ST(629, "Topanga State Park", "Southern California", [["Musch Trail Camp", null, "", "hike-in primitive camping"]]);
+  ST(629, "Topanga State Park", "Southern California", [["Musch Trail Camp", null, "Park closed 12/01/2026 (evacuation zone from 11/30, 6 PM)", "hike-in primitive camping"]]);
   ST(549, "Wilder Ranch State Park", "Bay Area", [["Wilder Ranch Horse Camp", 6, "Year-round", "equestrian only; call 831-423-9703", FC]]);
   ST(429, "Sinkyone Wilderness State Park", "North Coast", [["Sinkyone primitive campgrounds", null, "", "primitive; no water; roads may be impassable when wet"]]);
   ST(443, "Mendocino Woodlands State Park", "North Coast", [["Mendocino Woodlands group camps", 3, "Year-round", "three cabin camps for groups of 30–200", Object.assign({ system: "other", rule: { kind: "none" }, check: ["rule", "peak"], notes: "Group camping retreat; book through Mendocino Woodlands" })]]);
