@@ -192,7 +192,7 @@
     Object.assign(COUNTY("Los Angeles County Beaches and Harbors", "https://beaches.lacounty.gov/"), { rule: { kind: "days", days: 90, time: "00:00" }, check: ["season", "peak", "walkup"] })]]);
   ST(628, "Castaic Lake State Recreation Area", "Southern California", [["Castaic Lake", null, "", "tent, group and boat-in camps", COUNTY("Los Angeles County Parks", "https://parks.lacounty.gov/castaic-lake-state-recreation-area/")]]);
   ST(622, "Placerita Canyon State Park", "Southern California", [["Placerita Canyon Group Camp", null, "", "group sites", Object.assign(COUNTY("Los Angeles County Parks", "https://parks.lacounty.gov/placerita-canyon-state-park"), GRP)]]);
-  ST(629, "Topanga State Park", "Southern California", [["Musch Trail Camp", null, "Park closed 12/01/2026 (evacuation zone from 11/30, 6 PM)", "hike-in primitive camping"]]);
+  ST(629, "Topanga State Park", "Southern California", [["Musch Trail Camp", null, "Park closed (extreme weather closure order; evacuation zone from 11/30/2026, 6 PM)", "hike-in primitive camping"]]);
   ST(549, "Wilder Ranch State Park", "Bay Area", [["Wilder Ranch Horse Camp", 6, "Year-round", "equestrian only; call 831-423-9703", FC]]);
   ST(429, "Sinkyone Wilderness State Park", "North Coast", [["Sinkyone primitive campgrounds", null, "", "primitive; no water; roads may be impassable when wet"]]);
   ST(443, "Mendocino Woodlands State Park", "North Coast", [["Mendocino Woodlands group camps", 3, "Year-round", "three cabin camps for groups of 30–200", Object.assign({ system: "other", rule: { kind: "none" }, check: ["rule", "peak"], notes: "Group camping retreat; book through Mendocino Woodlands" })]]);
