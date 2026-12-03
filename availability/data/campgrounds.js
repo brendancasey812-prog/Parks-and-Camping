@@ -83,8 +83,8 @@
     r.check = r.check.filter(c => c !== "rule"); r.sources = [RGW(rg, m + (m === 1 ? " month" : " months"))].concat(r.sources); });
   { const cs = S.find(s => s.id === "seki-cold-springs"); if (cs) { Object.assign(cs, { system: "rec", rule: { kind: "rolling", months: 1, time: "05:00" }, walkup: undefined, walkupNote: "" });
       cs.check = cs.check.filter(c => c !== "rule"); if (!cs.check.includes("walkup")) cs.check.push("walkup"); cs.sources = [RGW("246864", "1 month; the 2027 calendar lists every night from 07/01/2027 as not yet released")].concat(cs.sources); } }
-  { const np = S.find(s => s.id === "yose-north-pines"); if (np) { np.rule = Object.assign({}, np.rule, { holdUntil: "2027-02-15", holdFrom: "2027-04-16" });
-      np.sources = [{ t: "NPS North Pines early access lottery: lottery 11/23-12/14/2026, early access 01/02-02/01/2027, remaining sites on general sale 02/15/2027 (arrivals through 07/14/2027), then 03/15, 04/15 and 05/15", u: "https://www.nps.gov/yose/planyourvisit/lottery.htm" }].concat(np.sources); } }
+  { const np = S.find(s => s.id === "yose-north-pines"); if (np) { np.rule = Object.assign({}, np.rule, { holdUntil: "2027-02-15", holdFrom: "2027-04-15" });
+      np.sources = [{ t: "NPS North Pines early access lottery: lottery 11/23-12/14/2026, early access 01/02-02/01/2027, remaining sites on general sale 02/15/2027 (arrivals 04/15 – 07/14/2027), then 03/15, 04/15, 05/15 and 06/15 (arrivals through 10/31/2027); page updated 12/02/2026", u: "https://www.nps.gov/yose/planyourvisit/lottery.htm" }].concat(np.sources); } }
   [["yose-camp4", "Camp 4: one week ahead on a rolling daily window (7 days before arrival), mid-April to late November"],
    ["yose-tuolumne", "Tuolumne Meadows: half the sites released two months ahead on the 15th, the other half on a rolling 14-day window"]].forEach(([id, t]) => {
     const r = S.find(s => s.id === id); if (r) { r.check = r.check.filter(c => c !== "rule"); r.sources = [{ t: "NPS Yosemite campground reservations (read 11/17/2026): " + t, u: "https://www.nps.gov/yose/planyourvisit/camping.htm" }].concat(r.sources); } });
@@ -192,7 +192,7 @@
     Object.assign(COUNTY("Los Angeles County Beaches and Harbors", "https://beaches.lacounty.gov/"), { rule: { kind: "days", days: 90, time: "00:00" }, check: ["season", "peak", "walkup"] })]]);
   ST(628, "Castaic Lake State Recreation Area", "Southern California", [["Castaic Lake", null, "", "tent, group and boat-in camps", COUNTY("Los Angeles County Parks", "https://parks.lacounty.gov/castaic-lake-state-recreation-area/")]]);
   ST(622, "Placerita Canyon State Park", "Southern California", [["Placerita Canyon Group Camp", null, "", "group sites", Object.assign(COUNTY("Los Angeles County Parks", "https://parks.lacounty.gov/placerita-canyon-state-park"), GRP)]]);
-  ST(629, "Topanga State Park", "Southern California", [["Musch Trail Camp", null, "Park closed (extreme weather closure order; evacuation zone from 11/30/2026, 6 PM)", "hike-in primitive camping"]]);
+  ST(629, "Topanga State Park", "Southern California", [["Musch Trail Camp", null, "Open (storm closure lifted by 12/03/2026)", "hike-in primitive camping"]]);
   ST(549, "Wilder Ranch State Park", "Bay Area", [["Wilder Ranch Horse Camp", 6, "Year-round", "equestrian only; call 831-423-9703", FC]]);
   ST(429, "Sinkyone Wilderness State Park", "North Coast", [["Sinkyone primitive campgrounds", null, "", "primitive; no water; roads may be impassable when wet"]]);
   ST(443, "Mendocino Woodlands State Park", "North Coast", [["Mendocino Woodlands group camps", 3, "Year-round", "three cabin camps for groups of 30–200", Object.assign({ system: "other", rule: { kind: "none" }, check: ["rule", "peak"], notes: "Group camping retreat; book through Mendocino Woodlands" })]]);
