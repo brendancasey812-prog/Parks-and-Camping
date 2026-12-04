@@ -172,7 +172,7 @@
   ST(642, "Bolsa Chica State Beach", "Southern California", [["Bolsa Chica RV Campground", 50, "Year-round", "RV only, electric and water hookups; max 40 ft"]]);
   ST(557, "Caswell Memorial State Park", "Central Valley", [["Caswell Memorial", 64, "", "plus group and hike-and-bike sites"]]);
   ST(604, "Emma Wood State Beach", "Southern California", [["North Beach", 90, "Closed since Aug 25, 2025 (construction); no reopening date", "fully self-contained vehicles only; no tents, water or restrooms"],
-    ["Ventura River Group Camp", 4, "Year-round (reservations required; park listed as closed on 12/01/2026, reason not stated)", "four developed group sites, up to 30 people each", GRP]]);
+    ["Ventura River Group Camp", 4, "Year-round (reservations required; park open with restrictions as of 12/04/2026)", "four developed group sites, up to 30 people each", GRP]]);
   ST(585, "Fort Tejon State Historic Park", "Southern California", [["Group Campground", null, "Year-round (water Apr 16 – Nov 14)", "group camping only; 2 RV spaces with hookups", GRP]]);
   ST(556, "George J. Hatfield State Recreation Area", "Central Valley", [["Hatfield Walk-in", null, "Year-round", "tent-only, short walk from parking; count not found", FC], ["Hatfield Group Site", 1, "Year-round", "up to 25 people", GRP]]);
   ST(421, "Grizzly Creek Redwoods State Park", "North Coast", [["Grizzly Creek Redwoods", 28, "Summer only", "max camper 24 ft; plus group and hike-and-bike sites"]]);

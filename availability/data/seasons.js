@@ -7,7 +7,7 @@
      peakDates  busiest season; for state parks the default is California State Parks' peak-rate season, May 15 – Sep 15
      sites      individual campsites at this listing (released for booking unless the note says first-come); null when not found
      years      optional: a coming season's dates once published, by year, e.g. {"2027": "May 21 – Sep 12, 2027"} (the Year picker uses them) */
-window.DATA_SEASONS = "2026-12-03";
+window.DATA_SEASONS = "2026-12-04";
 window.SEASONS = {
   "rg-234524": {"openDates": "Closed; work in progress to reopen", "peakDates": "", "sites": null, "sitesNote": "", "src": [{"t": "NPS Lassen: camping in campgrounds (Juniper Lake and JL Group closed)", "u": "https://www.nps.gov/lavo/planyourvisit/camping-in-campgrounds.htm"}], "checked": "2026-11-27"},
   "yose-ahwahnee": {"openDates": "Year-round", "peakDates": "May–Sep", "sites": null, "sitesNote": "hotel rooms and suites", "src": [{"t": "Travel Yosemite: The Ahwahnee", "u": "https://www.travelyosemite.com/stay/the-ahwahnee"}], "checked": "2026-11-27"},
@@ -170,7 +170,7 @@ window.SEASONS = {
   "sys-rc": {"openDates": "Varies by campground", "peakDates": "Varies by campground", "sitesNote": "Many campgrounds; see each on the booking site"},
   "sp-fremont-peak-state-park-fremont-peak": {"peakDates": "May 15 – Sep 15", "sitesNote": "plus 2 group sites", "src": [{"t": "parks.ca.gov: Fremont Peak State Park", "u": "https://www.parks.ca.gov/?page_id=564"}, {"t": "parks.ca.gov state park fee schedule (peak May 15 – Sep 15)"}], "openDates": "Year-round (temporary closure announced for road work)", "sites": 25, "checked": "2026-11-02"},
   "sp-hungry-valley-state-vehicular-recreation-area-hungry-valley": {"peakDates": "Oct – Apr", "sitesNote": "Not found in search; peak is the usual desert season, not confirmed for this park"},
-  "sp-red-rock-canyon-state-park-red-rock-canyon": {"openDates": "Year-round (first-come, no reservations; Ricardo closed from noon 11/30/2026 until further notice: storms and flash-flood risk)", "peakDates": "Oct – Apr", "sitesNote": "Ricardo Campground, 50 primitive sites; fills on spring and fall weekends", "sites": 50, "src": [{"t": "parks.ca.gov: Red Rock Canyon State Park", "u": "https://www.parks.ca.gov/?page_id=631"}], "checked": "2026-11-02"},
+  "sp-red-rock-canyon-state-park-red-rock-canyon": {"openDates": "Year-round (first-come, no reservations; Ricardo reopened 12/02/2026 after the storm closure)", "peakDates": "Oct – Apr", "sitesNote": "Ricardo Campground, 50 primitive sites; fills on spring and fall weekends", "sites": 50, "src": [{"t": "parks.ca.gov: Red Rock Canyon State Park", "u": "https://www.parks.ca.gov/?page_id=631"}], "checked": "2026-11-02"},
   "sp-salton-sea-state-recreation-area-mecca-beach-corvina-beach": {"peakDates": "Oct – Apr", "sitesNote": "Not found in search; peak is the usual desert season, not confirmed for this park"},
   "sp-ocotillo-wells-state-vehicular-recreation-area-ocotillo-wells": {"peakDates": "Oct – Apr", "sitesNote": "Not found in search; peak is the usual desert season, not confirmed for this park"},
   "usfs-all-campgrounds-in-the-forest-rules-vary-angeles-national-forest": {"openDates": "Varies by campground", "peakDates": "Varies by campground", "sitesNote": "Many campgrounds; see each on the booking site"},
