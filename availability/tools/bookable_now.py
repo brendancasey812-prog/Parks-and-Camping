@@ -1,0 +1,75 @@
+# Is each Recreation.gov campground bookable today? Reads its booking calendar from today to the edge of the released window.
+#   python3 -I tools/bookable_now.py tools/readings/<latest>.jsonl data/bookable.js YYYY-MM-DD
+# For each campground (facility id) it records, from the public availability calendar:
+#   a  = nights (campsite-nights) that are "Available" right now, from today on
+#   f  = the first night with an "Available" site
+#   t  = the last night already released (Available / Reserved / cut off)
+#   n  = the first night "NYR" (not yet released) after today
+#   st = open (something can be booked now) | full (released but nothing available) | nyr (nothing released yet)
+#        | fcfs (every night "Not Reservable") | closed (only Closed / Not Available) | none (no calendar)
+import json, sys, time, datetime as dt, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor
+readings, out, today = sys.argv[1], sys.argv[2], dt.date.fromisoformat(sys.argv[3])
+rows = [json.loads(l) for l in open(readings)]
+UA = {"User-Agent": "Mozilla/5.0 (parks-and-camping catalog)"}
+def get(url):
+    for i in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25) as r: return json.load(r)
+        except urllib.error.HTTPError as e:
+            if 400 <= e.code < 500 and e.code != 429: return {}
+            time.sleep(3 * (i + 1))
+        except Exception:
+            time.sleep(2 * (i + 1))
+    return None
+def months_from(d, last):
+    y, m = d.year, d.month
+    while (y, m) <= (last.year, last.month):
+        yield f"{y}-{m:02d}"; y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+def probe(row):
+    eid, r = row["id"], row["r"]
+    st = set(r.get("statuses") or [])
+    if not st: return eid, {"st": "none"}
+    if not (st & {"Available", "Reserved", "NYR", "Not Available Cutoff"}): return eid, {"st": "fcfs" if "Not Reservable" in st else "closed"}
+    last = dt.date.fromisoformat(r["last_released"]) if r.get("last_released") else None
+    nyr = dt.date.fromisoformat(r["first_nyr"]) if r.get("first_nyr") else None
+    end = max([x for x in (last, nyr) if x] or [today + dt.timedelta(days=200)])
+    end = min(end + dt.timedelta(days=1), today + dt.timedelta(days=400))
+    avail, first_av, last_rel, first_nyr, seen = 0, None, None, None, set()
+    for ym in months_from(today, end):
+        d = get(f"https://www.recreation.gov/api/camps/availability/campground/{eid}/month?start_date={ym}-01T00%3A00%3A00.000Z")
+        if d is None: return eid, {"st": "err"}
+        for s in (d.get("campsites") or {}).values():
+            for day, v in (s.get("availabilities") or {}).items():
+                k = day[:10]
+                if k < today.isoformat(): continue
+                seen.add(v)
+                if v == "Available":
+                    avail += 1; first_av = min(first_av or k, k)
+                if v in ("Available", "Reserved", "Not Available Cutoff"): last_rel = max(last_rel or k, k)
+                if v == "NYR": first_nyr = min(first_nyr or k, k)
+        time.sleep(0.15)
+    if avail: s = "open"
+    elif last_rel: s = "full"
+    elif first_nyr: s = "nyr"
+    elif "Not Reservable" in seen: s = "fcfs"
+    else: s = "closed"
+    o = {"st": s}
+    if avail: o["a"] = avail; o["f"] = first_av
+    if last_rel: o["t"] = last_rel
+    if first_nyr: o["n"] = first_nyr
+    return eid, o
+res = {}
+with ThreadPoolExecutor(6) as ex:
+    for i, (eid, o) in enumerate(ex.map(probe, rows)):
+        res[eid] = o
+        if i % 100 == 0: print(i, len(rows), flush=True)
+cnt = {}
+for o in res.values(): cnt[o["st"]] = cnt.get(o["st"], 0) + 1
+print(cnt)
+with open(out, "w") as f:
+    f.write("/* Is each Recreation.gov campground bookable today? Read from its public booking calendar (tools/bookable_now.py).\n")
+    f.write("   st: open = some nights can be booked now (a = campsite-nights available, f = first such night); full = released but booked up;\n")
+    f.write("   nyr = nothing released yet; fcfs = not reservable; closed; none = no calendar. t = last released night, n = first not-yet-released night. */\n")
+    f.write("window.BOOKABLE_CHECKED = " + json.dumps(today.isoformat()) + ";\n")
+    f.write("window.BOOKABLE = " + json.dumps(res, separators=(",", ":"), sort_keys=True) + ";\n")

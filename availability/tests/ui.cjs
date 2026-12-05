@@ -104,8 +104,12 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const v=await h.evaluate(()=>{const g=id=>{const c=document.querySelector('#parksBody tr[data-id="'+id+'"] td[data-l="Currently available through"]');return c?c.textContent:null};return [g('deva-furnace-creek'),g('nps-joshua-tree-national-park-ryan'),g('jotr-fcfs--belle')]});
    const want=await h.evaluate(()=>{const d=Engine.bookableThrough({kind:'rolling',months:6,time:'05:00'},new Date());const [y,m,dd]=d.split('-').map(Number);return String(m).padStart(2,'0')+'/'+String(dd).padStart(2,'0')+'/'+y});
    return /11\/21\/2027/.test(v[0])&&/released block/.test(v[0])&&v[1]&&v[1].startsWith(want)&&/moves daily/.test(v[1])&&/No reservations/.test(v[2]||'No reservations')});
- await check('slim column order: park, type, campground, city, region, open date, open time, days out, availability period, available through, how it opens, booking site, sites',async()=>{
-   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|des|camp|city|region|date|time|days|openD|thru|rule|sys|sites'});
+ await check('slim column order: park, type, campground, city, region, bookable today, open date, open time, days out, availability period, available through, how it opens, booking site, sites',async()=>{
+   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|des|camp|city|region|book|date|time|days|openD|thru|rule|sys|sites'});
+ await check('Bookable today: from the live calendar (Yes with open nights; closed parks say why; off season gives when next season opens)',async()=>{
+   const g=id=>h.$eval('#parksBody tr[data-id="'+id+'"] td[data-l="Bookable today"]',e=>e.innerText.replace(/\s+/g,' ')).catch(()=>'');
+   const up=await g('yose-upper-pines'),bb=await g('sp-big-basin-redwoods-state-park-big-basin'),c4=await g('yose-camp4');
+   return /^(Yes|Booked up|Not yet)/.test(up)&&/^Closed/.test(bb)&&!/booking opens/.test(bb)&&/^(Not yet|Yes|Closed)/.test(c4)&&(await h.$$('#parksBody td[data-l="Bookable today"] .st')).length>800});
  await check('dates are MM/DD/YYYY',async()=>{const r=await prow(h,'nps-joshua-tree-national-park-ryan');
    return /^\d\d\/\d\d\/20\d\d/.test(r['Currently available through'])&&/^\d\d\/\d\d\/20\d\d/.test(r['Open date'])});
  await check('a campground closed for the season says so instead of a bookable date',async()=>{const r=await prow(h,'nps-yosemite-national-park-crane-flat');

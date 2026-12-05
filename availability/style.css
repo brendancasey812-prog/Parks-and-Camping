@@ -434,3 +434,6 @@ label.fxw>button.fx{top:auto;bottom:5px;transform:none}
 #ywRoll tr.now th,#ywRoll tr.now td{background:color-mix(in srgb,var(--ok) 7%,transparent)}
 #ywRoll td,#ywRoll th{white-space:nowrap}
 @media(max-width:700px){#ywRoll{width:max-content;min-width:100%;font-size:.8rem}#ywRoll th[scope=row]{position:sticky;left:0;z-index:1;background:var(--panel)}}
+
+#parksTable td[data-l="Bookable today"]{min-width:8.5rem;max-width:12rem}
+#parksTable td[data-l="Bookable today"] small{display:block;margin-top:.15rem;color:var(--muted);font-size:.76rem}

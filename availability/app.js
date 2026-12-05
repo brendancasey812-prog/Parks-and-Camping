@@ -14,7 +14,7 @@ const todayPT = () => { const p = ptParts(new Date()); return E.iso(p.year, p.mo
 const saved = store.get("cc-state", {});
 const st = Object.assign({ year: 0, tz: "pt", q: "", kind: "", sys: "", region: "", avail: "", season: "", month: "", peak: "", walk: "", conf: "", saved: "", unk: true, sort: "name", dir: 1, des: "", csort: "name", cdir: 1, cq: "", cmode: "all", cf: {}, ccf: { park: "", f: {} } }, saved);
 delete st.target;
-Object.keys(st.cf || {}).forEach(k => { if (!["name", "des", "camp", "city", "region", "date", "time", "days", "openD", "thru", "rule", "sys", "sites"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
+Object.keys(st.cf || {}).forEach(k => { if (!["name", "des", "camp", "city", "region", "book", "date", "time", "days", "openD", "thru", "rule", "sys", "sites"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
 const persist = () => store.set("cc-state", st);
 function fmtAt(date, withTime = true) {
   const o = { weekday: "short", month: "short", day: "numeric", year: "numeric" };
@@ -263,8 +263,29 @@ function opensCell(s, c) {
 const NV = '<span class="nv">Not researched</span>', NF = '<span class="nv">Not found</span>';
 // ---------- column filters (Google Sheets style): per column, the values you untick are hidden ----------
 function opensBucket(c) { if (c.at) { if (c.status === "open") return "Open now"; const h = hoursUntil(c.at); return h <= 168 ? "Opens within 7 days" : h <= 720 ? "Opens within 30 days" : "Opens later"; } return STATUS_TEXT[c.status] || ""; }
-const PCOL_SHOWN = new Set(["name", "des", "camp", "city", "region", "date", "time", "days", "openD", "thru", "rule", "sys", "sites"]);
-const PCOL = { name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => x.rules.length > 1 ? "Varies by campground" : x.rules[0],
+const PCOL_SHOWN = new Set(["name", "des", "camp", "city", "region", "book", "date", "time", "days", "openD", "thru", "rule", "sys", "sites"]);
+// ---------- bookable today: read each morning from the campground's live Recreation.gov calendar (data/bookable.js) ----------
+const BK = window.BOOKABLE || {}, BK_DAY = window.BOOKABLE_CHECKED || "";
+function bookOf(s) {
+  const B = s.rg && BK[s.rg], c = calc(s), n = nextOf(s), m = monthOf(todayPT()), now = new Date();
+  const offSeason = s.open && s.open.length && s.open.length < 12 && !(s.resMonths || s.open).includes(m);
+  const at = offSeason || !n || n.at <= now ? (c.at && c.at > now ? c.at : null) : n.at;   // off season: when next season's first night opens
+  const when = at ? fmtDOnly(at) + " " + fmtTime(at) + " (" + countdown(at) + ")" : "";
+  const next = at ? "next season's booking opens " + when : "";
+  const closedTxt = /^closed\b|\bclosed (for|since|until|through)|closed;|^not opening/i.test(openTxt(s) || "");
+  if (s.status === "closed" || closedTxt) return { k: "Closed", t: "Closed", n: (openTxt(s) || s.openNote || "no reopening date published").slice(0, 110) };
+  if (s.system === "fcfs" || (B && B.st === "fcfs")) return { k: "First-come only", t: "No reservations", n: "first-come, first-served" };
+  if (B) {
+    if (B.st === "open") return { k: "Yes", t: "Yes", n: B.a.toLocaleString() + " site-night" + (B.a === 1 ? "" : "s") + " open, first " + isoMdy(B.f) + (B.t ? "; released through " + isoMdy(B.t) : ""), ok: 1 };
+    if (B.st === "full") return { k: "Booked up", t: "Booked up", n: "every released night is taken" + (B.t ? " (through " + isoMdy(B.t) + ")" : "") + (at ? "; more open " + when : "") };
+    if (B.st === "nyr") return { k: "Not yet", t: "Not yet", n: at ? (offSeason ? "off season; " + next : "opens " + when) : "next release not published" };
+    if (B.st === "closed") return { k: "Closed", t: "Closed", n: next || "calendar shows closed" };
+  }
+  if (s.system === "rc") { const t = thruOf(s); return t.k === "date" && !t.off && !offSeason ? { k: "Likely (not checked)", t: "Likely", n: "ReserveCalifornia rule: booking through " + t.t + " (its live calendar can't be read from here)" } : { k: "Not yet", t: "Not yet", n: next || "off season" }; }
+  return { k: "Not checked", t: "Not checked", n: (s.rg ? "no booking calendar on Recreation.gov" : "booked outside Recreation.gov") + (next ? "; " + next : "") };
+}
+function bookCell(s) { const b = bookOf(s); return '<span class="st ' + (b.ok ? "open" : b.k === "Not yet" || b.k === "Booked up" ? "later" : "none") + '">' + esc(b.t) + "</span>" + (b.n ? '<small>' + esc(b.n) + "</small>" : ""); }
+const PCOL = { book: x => bookOf(x.r).k, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => x.rules.length > 1 ? "Varies by campground" : x.rules[0],
   days: x => opensBucket((x.first || x.calcs[0]).c), wday: x => x.first ? fmtWd(x.first.c.at) : "—", date: x => x.first ? fmtDOnly(x.first.c.at) : "—", time: x => x.first ? fmtTime(x.first.c.at) : "—",
   openD: x => x.openD || "Not found", peakD: x => x.peakD ? peakDatesTxt(x.peakD) : "Not found", sites: x => x.sites == null ? "Not found" : String(x.sites),
   walk: x => x.walk || "Not researched", conf: x => confLabel(x.r) };
@@ -363,13 +384,14 @@ function renderParks() {
       "</th>" + '<td data-l="Type">' + (nm.des ? '<abbr class="des" title="' + esc(DES_FULL[nm.des] || "Statewide") + '">' + esc(nm.des) + "</abbr>" : "") + "</td>" + '<td data-l="Campground" class="cgc">' + starHtml(x.r) + '<a class="cg link-cell" href="#/park/' + esc(x.p.key) + "/" + esc(x.r.id) + '">' + esc(x.r.name) + "</a>" + (x.r.edited ? '<span class="tag edit">Edited</span>' : "") +
         '<small class="pk">' + esc(splitName(x.p.name).name) + "</small></td>" +
       '<td data-l="City">' + (x.r.city ? esc(x.r.city) : NF) + '</td><td data-l="Region">' + esc(x.p.region) + "</td>" +
+      '<td data-l="Bookable today">' + bookCell(x.r) + "</td>" +
       '<td data-l="Open date">' + oc[2] + '</td><td data-l="Open time">' + oc[3] + '</td><td data-l="Days out">' + oc[0] + "</td>" +
       '<td data-l="Availability period">' + (x.openD ? openCell(x.openD) : NF) + "</td>" +
       '<td data-l="Currently available through">' + thruCell(x.r) + "</td>" +
       '<td data-l="How it opens">' + esc(x.rules.length > 1 ? "Varies by campground" : x.rules[0]) + "</td>" +
       '<td data-l="Booking site">' + esc(x.sys) + "</td>" +
       '<td data-l="Sites" class="num">' + (x.sites == null ? NF : x.sites.toLocaleString() + (x.sitesMissing ? '<small>' + x.sitesMissing + " not counted</small>" : "")) + "</td></tr>";
-  }).join("") || '<tr><td colspan="13" class="empty">No parks match these filters. Clear a filter to see more.</td></tr>';
+  }).join("") || '<tr><td colspan="14" class="empty">No parks match these filters. Clear a filter to see more.</td></tr>';
   markFiltered("#parksTable", st.cf);
   $$("#parksTable thead th[data-k]").forEach(th => { const on = th.dataset.k === st.sort; if (on) th.setAttribute("aria-sort", st.dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
   $("#parksCount").textContent = sums.length + " campgrounds in " + new Set(sums.map(x => x.p.key)).size + " parks";

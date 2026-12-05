@@ -54,6 +54,12 @@ information supports, and opens a pull request for the owner to review. Nothing 
 In the pull request, list campgrounds that were added or dropped and any that changed site count, booking window or closure notice (`git diff data/federal.js`).
 A campground that Recreation.gov lists twice under different names goes in the `SAME` table in `tools/build_federal.py`, not in the data.
 
+## Bookable today (Recreation.gov), refreshed every run
+After the release readings: `python3 -I tools/bookable_now.py tools/readings/<today>.jsonl data/bookable.js <today>` (about 8 minutes).
+It reads each campground's live booking calendar from today to the edge of its released window and writes whether a night can be
+booked now (and how many site-nights are open), is booked up, is not released yet, or is first-come / closed. The site's
+"Bookable today" column reads it. Commit data/bookable.js with the day's update.
+
 ## Release patterns (Recreation.gov), re-measured every run
 Recreation.gov does not publish most campgrounds' booking rules, so they are read from each campground's booking calendar and
 compared with the previous week's reading (kept in `tools/readings/<release day>.jsonl`). Run from `availability/`:
