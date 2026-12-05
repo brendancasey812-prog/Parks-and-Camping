@@ -252,6 +252,12 @@ function staleNote(text) {
 const openCell = text => esc(text) + staleNote(text);
 // Yosemite seasonal campgrounds: NPS's history of opening and closing dates gives the usual season until the year is published
 const MD3 = a => MON3[a[0] - 1] + " " + a[1];
+// no published season: the nights its live Recreation.gov calendar has open for reservations, from today to the released edge
+function calSeason(s) {
+  const B = s.rg && (window.BOOKABLE || {})[s.rg]; if (!B || !B.o || !B.o.length) return "";
+  const t = todayPT(), soon = E.addDays(t, 7), r = B.o.map(([a, b]) => (a <= soon ? "Open now" : "From " + isoMdy(a)) + " through " + (b === B.t ? "at least " : "") + isoMdy(b));
+  return "<b>" + esc(r.join("; ")) + '</b><small class="typ">from the live booking calendar (' + esc(isoMdy(window.BOOKABLE_CHECKED || t)) + "); later nights are not released yet</small>";
+}
 function typicalNote(s) {
   const ty = (window.YOSE_TYPICAL || {})[s.id]; if (!ty || seasonFor(s, st.year).k !== "old") return "";
   return '<small class="typ">Usually opens about ' + MD3(ty.open) + (ty.close ? ", closes about " + MD3(ty.close) : "") + " (" + ty.years[0] + "–" + ty.years[1] + ": opened " + MD3(ty.openRange[0]) + " to " + MD3(ty.openRange[1]) +
@@ -297,7 +303,7 @@ function bookOf(s) {
 function bookCell(s) { const b = bookOf(s); return '<span class="st ' + (b.ok ? "open" : b.k === "Not yet" || b.k === "Booked up" ? "later" : "none") + '">' + esc(b.t) + "</span>" + (b.n ? '<small>' + esc(b.n) + "</small>" : ""); }
 const PCOL = { book: x => bookOf(x.r).k, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => x.rules.length > 1 ? "Varies by campground" : x.rules[0],
   days: x => opensBucket((x.first || x.calcs[0]).c), wday: x => x.first ? fmtWd(x.first.c.at) : "—", date: x => x.first ? fmtDOnly(x.first.c.at) : "—", time: x => x.first ? fmtTime(x.first.c.at) : "—",
-  openD: x => x.openD || "Not found", peakD: x => x.peakD ? peakDatesTxt(x.peakD) : "Not found", sites: x => x.sites == null ? "Not found" : String(x.sites),
+  openD: x => x.openD || (calSeason(x.r) ? "From the booking calendar" : "Not found"), peakD: x => x.peakD ? peakDatesTxt(x.peakD) : "Not found", sites: x => x.sites == null ? "Not found" : String(x.sites),
   walk: x => x.walk || "Not researched", conf: x => confLabel(x.r) };
 const CCOL = { name: x => x.s.name, opens: x => opensBucket(x.c), season: x => openTxt(x.s) || "Not researched", peak: x => peakTxt(x.s) ? peakDatesTxt(peakTxt(x.s)) : "Not researched", sites: x => x.s.sites == null ? "Not found" : String(x.s.sites), walk: x => x.s.walkup ? WALK[x.s.walkup] : "Not researched", conf: x => confLabel(x.s) };
 const passCF = (x, cols, cf, skip) => Object.keys(cf).every(k => k === skip || !cols[k] || !cf[k] || !cf[k].length || !cf[k].includes(cols[k](x)));   // a saved filter on a column that no longer exists is ignored
@@ -396,7 +402,7 @@ function renderParks() {
       '<td data-l="City">' + (x.r.city ? esc(x.r.city) : NF) + '</td><td data-l="Region">' + esc(x.p.region) + "</td>" +
       '<td data-l="Bookable today">' + bookCell(x.r) + "</td>" +
       '<td data-l="Open date">' + oc[2] + '</td><td data-l="Open time">' + oc[3] + '</td><td data-l="Days out">' + oc[0] + "</td>" +
-      '<td data-l="Availability period">' + (x.openD ? openCell(x.openD) : NF) + typicalNote(x.r) + "</td>" +
+      '<td data-l="Availability period">' + (x.openD ? openCell(x.openD) : calSeason(x.r) || NF) + typicalNote(x.r) + "</td>" +
       '<td data-l="Currently available through">' + thruCell(x.r) + "</td>" +
       '<td data-l="How it opens">' + esc(x.rules.length > 1 ? "Varies by campground" : x.rules[0]) + "</td>" +
       '<td data-l="Booking site">' + esc(x.sys) + "</td>" +

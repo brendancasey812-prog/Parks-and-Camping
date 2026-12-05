@@ -36,6 +36,7 @@ def probe(row):
     end = max([x for x in (last, nyr) if x] or [today + dt.timedelta(days=200)])
     end = min(end + dt.timedelta(days=1), today + dt.timedelta(days=400))
     avail, first_av, last_rel, first_nyr, seen = 0, None, None, None, set()
+    open_days, walk = set(), False                       # nights some site can be (or has been) reserved; first-come sites seen
     for ym in months_from(today, end):
         d = get(f"https://www.recreation.gov/api/camps/availability/campground/{eid}/month?start_date={ym}-01T00%3A00%3A00.000Z")
         if d is None: return eid, {"st": "err"}
@@ -47,6 +48,8 @@ def probe(row):
                 if v == "Available":
                     avail += 1; first_av = min(first_av or k, k)
                 if v in ("Available", "Reserved", "Not Available Cutoff"): last_rel = max(last_rel or k, k)
+                if v in ("Available", "Reserved", "Not Available Cutoff"): open_days.add(k)
+                if v in ("Not Reservable", "Open"): walk = True
                 if v == "NYR": first_nyr = min(first_nyr or k, k)
         time.sleep(0.15)
     if avail: s = "open"
@@ -58,6 +61,15 @@ def probe(row):
     if avail: o["a"] = avail; o["f"] = first_av
     if last_rel: o["t"] = last_rel
     if first_nyr: o["n"] = first_nyr
+    # the reservable season seen in the live calendar: runs of open nights (gaps of up to 3 nights joined), today to the released edge
+    runs, prev = [], None
+    for k in sorted(open_days):
+        d = dt.date.fromisoformat(k)
+        if prev and (d - prev).days <= 4: runs[-1][1] = k
+        else: runs.append([k, k])
+        prev = d
+    if runs: o["o"] = runs[:6]
+    if walk and (avail or last_rel): o["w"] = 1          # some sites are first-come ("Not Reservable" / "Open") beside reservable ones
     return eid, o
 res = {}
 with ThreadPoolExecutor(6) as ex:
@@ -70,6 +82,7 @@ print(cnt)
 with open(out, "w") as f:
     f.write("/* Is each Recreation.gov campground bookable today? Read from its public booking calendar (tools/bookable_now.py).\n")
     f.write("   st: open = some nights can be booked now (a = campsite-nights available, f = first such night); full = released but booked up;\n")
-    f.write("   nyr = nothing released yet; fcfs = not reservable; closed; none = no calendar. t = last released night, n = first not-yet-released night. */\n")
+    f.write("   nyr = nothing released yet; fcfs = not reservable; closed; none = no calendar. t = last released night, n = first not-yet-released night.\n")
+    f.write("   o = runs of nights open for reservations in the released window ([from, to] ...); w = 1 when first-come sites sit beside reservable ones. */\n")
     f.write("window.BOOKABLE_CHECKED = " + json.dumps(today.isoformat()) + ";\n")
     f.write("window.BOOKABLE = " + json.dumps(res, separators=(",", ":"), sort_keys=True) + ";\n")
