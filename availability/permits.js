@@ -27,7 +27,7 @@ function compute(p, D, now) {
   if (p.kind !== "oneTime" && D < CC.todayPT()) { r.na = "That date has passed."; return r; }
   if (p.kind !== "oneTime" && !inRange(D.slice(0, 10), p.valid)) { r.na = "Outside this permit's usual season, so this step does not apply yet this year."; return r; }
   if (p.kind === "annual") {
-    const Y = E.parseISO(D).y, mk = (x, def) => { const t = x.time || def; return at(Y + "-" + pad(x.m) + "-" + pad(x.d), t); };
+    const Y = E.parseISO(D).y, mk = (x, def) => { const t = x.time || def, d = at(Y + "-" + pad(x.m) + "-" + pad(x.d), t); return p.et ? new Date(d.getTime() - 3 * 36e5) : d; };   // et: the times are Eastern
     r.open = mk(p.open, "00:00"); r.close = mk(p.close, "23:59"); r.approx = !(p.open.time && p.close.time); r.projected = Y > p.announced;
   } else if (p.kind === "daily") {
     const d = E.addDays(D, -p.daysBefore); r.open = at(d, p.open); r.close = at(d, p.close);
@@ -104,8 +104,8 @@ function cardHtml(perm, D, now) {
 function nextEvents(now) {
   const out = [], hd = PERMITS.find(x => x.id === "half-dome").phases[0], y = E.parseISO(CC.todayPT()).y;
   for (const Y of [y, y + 1]) {
-    const o = at(Y + "-" + pad(hd.open.m) + "-" + pad(hd.open.d), hd.open.time || "00:00"), c = at(Y + "-" + pad(hd.close.m) + "-" + pad(hd.close.d), hd.close.time || "23:59");
-    if (now <= c) { out.push({ id: "hd-pre", title: "Half Dome preseason lottery", sub: Y > hd.announced ? "Hiking about 05/15 – 10/13 (projected from 2026)" : "", open: o, close: c, rule: "Apply 03/01 - 03/31 (closes 4:59 PM Pacific). Results about 04/11.", url: PERMITS[0].url, park: "Yosemite" }); break; }
+    const sh = hd.et ? 3 * 36e5 : 0, o = new Date(at(Y + "-" + pad(hd.open.m) + "-" + pad(hd.open.d), hd.open.time || "00:00").getTime() - sh), c = new Date(at(Y + "-" + pad(hd.close.m) + "-" + pad(hd.close.d), hd.close.time || "23:59").getTime() - sh);
+    if (now <= c) { out.push({ id: "hd-pre", title: "Half Dome preseason lottery", sub: Y > hd.announced ? "Hiking about 05/15 – 10/13 (projected from 2026)" : "", open: o, close: c, rule: "Apply 03/01 - 03/31, Eastern time (opens 9:00 PM Pacific on 02/28, closes 8:59 PM Pacific on 03/31). Results mid-April.", url: PERMITS[0].url, park: "Yosemite" }); break; }
   }
   const yw = PERMITS.find(x => x.id === "yose-wilderness").phases[0];
   let sun = CC.todayPT(); sun = E.addDays(sun, -dow(sun));
@@ -162,6 +162,39 @@ function rowHtml(x) {
     '<td data-l="Booking closes">' + (r.close && !r.na ? esc(dayT(r.close)) + '<span class="when-t">' + esc(timeT(r.close)) + "</span>" : r.na ? '<span class="nv">' + esc(r.na) + "</span>" : "Until booked") + (p.results ? '<span class="when-t">Results: ' + esc(p.results) + "</span>" : "") + "</td>" +
     '<td data-l="How it opens">' + TYPE[typeOf(p)] + '</td><td data-l="Booking site">' + esc(perm.system) + "</td></tr>";
 }
+
+// ---------- Yosemite wilderness: rolling schedule, one row per week of start dates (the weekly lottery covers start dates 24 weeks later) ----------
+function ywRollRows(now) {
+  const perm = PERMITS.find(x => x.id === "yose-wilderness"); if (!perm) return [];
+  const lot = perm.phases.find(x => x.id === "yw-lottery"); if (!lot) return [];
+  const t = CC.todayPT(), ty = E.parseISO(t), y0 = ty.m >= lot.seasonStart.m ? ty.y : ty.y - 1;          // the lottery season that is running or next
+  let sun = E.iso(y0, lot.seasonStart.m, lot.seasonStart.d); sun = E.addDays(sun, (7 - dow(sun)) % 7);  // first Sunday of the season
+  const last = E.iso(y0 + 1, lot.seasonEnd.m, lot.seasonEnd.d), out = [];
+  for (; sun <= last && out.length < 14; sun = E.addDays(sun, 7)) {
+    const from = E.addDays(sun, lot.leadDays), to = E.addDays(from, 6);
+    if (to < E.addDays(t, 3)) continue;                                   // reservations close 3 days before the start date
+    const lo = at(sun, "00:01"), lc = at(E.addDays(sun, 6), "23:59"), res = at(E.addDays(sun, 8), "18:00"), acc = at(E.addDays(sun, 11), "23:59"),
+      left = at(E.addDays(sun, 12), "09:00"), rel = at(E.addDays(from, -7), "07:00");
+    let k, txt;
+    if (now < lo) { k = "soon"; txt = "Lottery opens " + CC.countdown(lo); }
+    else if (now <= lc) { k = "open"; txt = "Lottery open now"; }
+    else if (now < left) { k = "wait"; txt = "Lottery closed; leftovers " + CC.countdown(left); }
+    else { k = "open"; txt = "Leftovers on sale now"; }
+    out.push({ sun, from, to, lo, lc, res, acc, left, rel, k, txt });
+  }
+  return out;
+}
+function renderRoll(now) {
+  const tb = document.querySelector("#ywRoll tbody"); if (!tb) return;
+  const md = iso => iso.slice(5, 7) + "/" + iso.slice(8, 10) + "/" + iso.slice(0, 4);
+  tb.innerHTML = ywRollRows(now).map(x => "<tr" + (x.k === "open" ? ' class="now"' : "") + '><th scope="row" data-l="Start dates"><b>' + esc(md(x.from)) + " – " + esc(md(x.to)) + "</b></th>" +
+    '<td data-l="Now"><span class="st ' + (x.k === "open" ? "open" : x.k === "soon" ? "later" : "none") + '">' + esc(x.txt) + "</span></td>" +
+    '<td data-l="Weekly lottery (apply)">' + esc(dayT(x.lo)) + '<span class="when-t">to ' + esc(dayT(x.lc)) + ", " + esc(timeT(x.lc)) + "</span></td>" +
+    '<td data-l="Results / accept by">' + esc(dayT(x.res)) + ' evening<span class="when-t">accept and pay by ' + esc(dayT(x.acc)) + "</span></td>" +
+    '<td data-l="Leftovers on sale (first come)">' + esc(dayT(x.left)) + '<span class="when-t">' + esc(timeT(x.left)) + "</span></td>" +
+    '<td data-l="7-day release (40%)">From ' + esc(dayT(x.rel)) + '<span class="when-t">7:00 AM, 7 days before each start date</span></td></tr>').join("") ||
+    '<tr><td colspan="6" class="empty">No weekly lottery is running for the coming start dates.</td></tr>';
+}
 function render() {
   if ($("#vPermits").hidden) return;
   const D = CC.st.year, now = new Date(), steps = PERMITS.reduce((t, x) => t + x.phases.length, 0);
@@ -169,6 +202,7 @@ function render() {
   const k = F.sort, key = PMSORT[k] || PMCOL[k] || PMCOL.odate, rows = pmAllRows.filter(x => passPM(x)).sort((a, b) => { const va = key(a), vb = key(b); return (typeof va === "number" ? va - vb : String(va).localeCompare(String(vb), undefined, { numeric: true })) * F.dir; });
   $("#pmAll tbody").innerHTML = rows.map(rowHtml).join("") || '<tr><td colspan="11" class="empty">No permits match. Clear the search or a filter.</td></tr>';
   $("#pmCount").textContent = rows.length + " of " + steps + " steps";
+  renderRoll(now);
   const on = Object.values(F.cf).some(v => v && v.length);
   $("#pmClear").hidden = !on && !F.q;
   $$("#pmAll thead th[data-k]").forEach(th => { th.classList.toggle("filtered", !!(F.cf[th.dataset.k] && F.cf[th.dataset.k].length)); if (th.dataset.k === F.sort) th.setAttribute("aria-sort", F.dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
@@ -206,5 +240,5 @@ CC.permitQuery = () => F.q;
 CC.subs.push(render);
 window.addEventListener("hashchange", render);
 render();
-window.PermitsApp = { compute, nextEvents };
+window.PermitsApp = { compute, nextEvents, ywRollRows };
 })();

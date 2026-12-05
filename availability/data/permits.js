@@ -15,15 +15,15 @@ window.PERMITS = [
     // one row per permit opening (2027 projected from the NPS rule until Recreation.gov posts it)
     openingsYear: "2027 (projected)",
     openings: [
-      { name: "Preseason lottery", open: "03/01/2027", time: "12:00 AM", close: "03/31/2027, 4:59 PM", release: "About 04/11/2027 (2026: 04/11); accept and pay by about 05/17", hike: "Cables up about 05/15/2027 – 10/13/2027 (2026 dates: May 15 – Oct 13)", permits: "225 a day" },
-      { name: "Daily lottery", open: "2 days before the hike", time: "12:00 AM", close: "Same day, 4:00 PM", release: "Same night", hike: "Hikes while the cables are up (2026 lotteries ran May 13 – Oct 11 for hikes May 15 – Oct 13)", permits: "~50 a day" }
+      { name: "Preseason lottery", open: "03/01/2027, Eastern time (9:00 PM Pacific on 02/28)", time: "12:00 AM ET", close: "03/31/2027, 11:59 PM ET (8:59 PM Pacific)", release: "Mid-April (2026: 04/11); accept and pay by about 05/17", hike: "Cables up about 05/15/2027 – 10/13/2027 (2026 dates: May 15 – Oct 13)", permits: "225 a day (of 275 day-hiker permits; 75 more a day go to backpackers with a wilderness permit)" },
+      { name: "Daily lottery", open: "2 days before the hike", time: "12:00 AM", close: "Same day, 4:00 PM", release: "Same night", hike: "Hikes while the cables are up (2026 lotteries ran May 13 – Oct 11 for hikes May 15 – Oct 13)", permits: "About 50 a day, plus any not issued in the preseason lottery" }
     ],
-    fees: "$10 per application (not refundable); $10 per person if you win",
-    group: "Up to 6 people; preseason: up to 7 date choices and an alternate; one application per person per lottery", conf: "good",
+    fees: "$10 per application (not refundable); $10 per person if you win, refundable if you cancel by 11:59 PM Pacific the day before the hike",
+    group: "Up to 6 people; preseason: specific dates or a range of dates, plus one alternate (added only when applying); a person can be on only one preseason application; daily lottery: no alternate. Backpackers (incl. Little Yosemite Valley) add Half Dome to their wilderness permit instead", conf: "good",
     check: ["2027 dates are projected until Recreation.gov posts them"],
     phases: [
-      { id: "hd-pre", accessNote: "Hike dates while the cables are up", label: "Preseason lottery", kind: "annual", open: { m: 3, d: 1, time: "00:00" }, close: { m: 3, d: 31, time: "16:59" }, announced: 2026, valid: { from: "05-15", to: "10-13" },
-        results: "Results about 04/11; accept by about 05/17", what: "", note: "" },
+      { id: "hd-pre", accessNote: "Hike dates while the cables are up", label: "Preseason lottery", kind: "annual", et: true, open: { m: 3, d: 1, time: "00:00" }, close: { m: 3, d: 31, time: "23:59" }, announced: 2026, valid: { from: "05-15", to: "10-13" },
+        results: "Results mid-April (2026: 04/11); accept by about 05/17", what: "", note: "" },
       { id: "hd-daily", accessNote: "Apply 2 days before the hike", label: "Daily lottery", kind: "daily", daysBefore: 2, open: "00:00", close: "16:00", valid: { from: "05-15", to: "10-13" },
         results: "Release same night", what: "", note: "" }
     ],

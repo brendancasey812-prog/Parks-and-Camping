@@ -44,7 +44,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  await check('reset restores original data',async()=>{await p.click('#panel [data-act=edit]');await p.click('#panel [data-act=reset]');await p.waitForTimeout(200);return !/Test note/.test(await p.textContent('#panel'))});
  await p.goto(URL_+'#/permits');await p.waitForTimeout(300);
  await check('permits: coming-up table and per-permit tables',async()=>(await p.$$('#pmSoon tbody tr')).length>=2&&(await p.$$('#pmList .pm-card')).length===5);   // Half Dome, Yosemite wilderness, High Sierra Camps, North Pines, State Parks drawings
- await check('half dome preseason is March 1 to 31',async()=>{const t=await p.textContent('#half-dome');return /Mar 1/.test(t)&&/Mar 31/.test(t)});
+ await check('half dome preseason is March 1 to 31 Eastern (Feb 28/29, 9:00 PM Pacific to Mar 31)',async()=>{const t=await p.textContent('#half-dome');return /Feb 2[89]/.test(t)&&/Mar 31/.test(t)&&/Eastern/.test(t)});
  await check('permits: reminder downloads .ics',async()=>{const [d]=await Promise.all([p.waitForEvent('download'),p.click('#pmSoon [data-ev="0"]')]);return /\.ics$/.test(d.suggestedFilename())});
  await p.goto(URL_+'#/data');await p.waitForTimeout(200);
  await check('data page shows edit summary and export',async()=>{const [d]=await Promise.all([p.waitForEvent('download'),p.click('#exportEdits')]);return /\.json$/.test(d.suggestedFilename())});
@@ -134,6 +134,12 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    return r.length===8&&r.filter(t=>/YosemiteNP/.test(t)).length===7&&r.some(t=>/California State Parks/.test(t))&&ks==='park,des,name,step,odate,otime,stat,access,cdate,type,sys'&&(await h.$$('#pmAll thead .fb')).length===11&&!(await h.$('#pmLoc'))});
  await check('permits: Yosemite wilderness shows this week\'s lottery and the leftovers on sale, each with the start dates it covers',async()=>{const r=(await pm()).filter(t=>/wilderness/.test(t));
    return r.some(t=>/Weekly lottery/.test(t)&&/\d\d\/\d\d\/20\d\d – \d\d\/\d\d\/20\d\d/.test(t))&&r.some(t=>/Lottery leftovers/.test(t)&&/Open now/.test(t))});
+ await check('permits: Yosemite wilderness rolling schedule: one row per start week, 24 weeks after its lottery; leftovers 12 days after; 7-day release 7 days before',async()=>{
+   const rows=await h.evaluate(()=>PermitsApp.ywRollRows(new Date()));const shown=await h.$$eval('#ywRoll tbody tr',a=>a.length);
+   const ok=rows.every(x=>{const d=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);return d(x.sun,x.from)===168&&d(x.from,x.to)===6})&&rows.every((x,i)=>!i||Date.parse(x.from)-Date.parse(rows[i-1].from)===7*864e5);
+   return rows.length>=10&&shown===rows.length&&ok&&rows.some(x=>/on sale now|open now|opens/i.test(x.txt))});
+ await check('permits: Half Dome preseason runs on Eastern time (opens 9:00 PM Pacific the day before, closes 8:59 PM Pacific on 03/31)',async()=>{const r=(await pm()).filter(t=>/Half Dome/.test(t)&&/Preseason/.test(t))[0]||'';
+   return /Feb 2[89]/.test(r)&&/9:00 PM P[SD]T/.test(r)&&/Mar 31/.test(r)&&/8:59 PM P[SD]T/.test(r)});
  await check('permits: Half Dome access dates are the cables-up season (May 15 – Oct 13)',async()=>{const r=(await pm()).filter(t=>/Half Dome/.test(t));return r.length===2&&r.every(t=>/05\/15\/20\d\d – 10\/13\/20\d\d/.test(t))});
  await check('permits: the top-bar search narrows to Half Dome',async()=>{await h.fill('#q','half dome');await h.waitForTimeout(150);const r=await pm();return r.length===2&&r.every(t=>/Half Dome/.test(t))&&(await h.$$('#pmList .pm-card')).length===1});
  await check('permits: heading filter (Booking site, "only") narrows rows; Clear filters restores',async()=>{await h.fill('#q','');await h.waitForTimeout(100);
