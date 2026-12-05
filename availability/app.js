@@ -132,7 +132,9 @@ function seasonFor(s, Y) {
 }
 // the season's first night in year Y: the open months give the month, a "Mon D" in the season text gives the day; year-round starts Jan 1
 function seasonStart(s, Y) {
-  const ms = s.resMonths || s.open, t = seasonFor(s, Y).t;
+  const sf = seasonFor(s, Y), ty = (window.YOSE_TYPICAL || {})[s.id];
+  if (sf.k === "old" && ty && ty.open) return E.iso(Y, ty.open[0], ty.open[1]);   // not published yet: its usual opening (official history)
+  const ms = s.resMonths || s.open, t = sf.t;
   const rg = String(t || "").match(/^(?:Early |Mid-|Late )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*(\d{1,2})?\s*[–-]/);   // "Jul 1 – Sep 27, 2026": the season's own first night
   if (rg) return E.iso(Y, MON3.indexOf(rg[1]) + 1, Math.min(+(rg[2] || 1), 28));
   if (!ms || !ms.length || ms.length === 12) return E.iso(Y, 1, 1);
@@ -248,6 +250,13 @@ function staleNote(text) {
   return ys.length && Math.max(...ys) < ty ? '<small class="stale">' + Math.max(...ys) + " dates; " + ty + " not published yet</small>" : "";
 }
 const openCell = text => esc(text) + staleNote(text);
+// Yosemite seasonal campgrounds: NPS's history of opening and closing dates gives the usual season until the year is published
+const MD3 = a => MON3[a[0] - 1] + " " + a[1];
+function typicalNote(s) {
+  const ty = (window.YOSE_TYPICAL || {})[s.id]; if (!ty || seasonFor(s, st.year).k !== "old") return "";
+  return '<small class="typ">Usually opens about ' + MD3(ty.open) + (ty.close ? ", closes about " + MD3(ty.close) : "") + " (" + ty.years[0] + "–" + ty.years[1] + ": opened " + MD3(ty.openRange[0]) + " to " + MD3(ty.openRange[1]) +
+    (ty.notOpened ? "; did not open " + ty.notOpened + " of " + (ty.seasons + ty.notOpened) + " years" : "") + ', <a href="https://www.nps.gov/yose/planyourvisit/seasonal.htm" target="_blank" rel="noopener">NPS history</a>)</small>';
+}
 const sitesTxt = s => s.sites == null ? "" : String(s.sites);
 const peakText = s => s.peak ? E.monthsLabel(s.peak) : "";
 const ruleTxt = s => E.ruleText(s.rule) + (s.check.includes("rule") && s.rule.kind !== "none" ? " (assumed)" : "");
@@ -387,7 +396,7 @@ function renderParks() {
       '<td data-l="City">' + (x.r.city ? esc(x.r.city) : NF) + '</td><td data-l="Region">' + esc(x.p.region) + "</td>" +
       '<td data-l="Bookable today">' + bookCell(x.r) + "</td>" +
       '<td data-l="Open date">' + oc[2] + '</td><td data-l="Open time">' + oc[3] + '</td><td data-l="Days out">' + oc[0] + "</td>" +
-      '<td data-l="Availability period">' + (x.openD ? openCell(x.openD) : NF) + "</td>" +
+      '<td data-l="Availability period">' + (x.openD ? openCell(x.openD) : NF) + typicalNote(x.r) + "</td>" +
       '<td data-l="Currently available through">' + thruCell(x.r) + "</td>" +
       '<td data-l="How it opens">' + esc(x.rules.length > 1 ? "Varies by campground" : x.rules[0]) + "</td>" +
       '<td data-l="Booking site">' + esc(x.sys) + "</td>" +

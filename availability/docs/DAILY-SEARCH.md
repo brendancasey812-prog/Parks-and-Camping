@@ -54,6 +54,13 @@ information supports, and opens a pull request for the owner to review. Nothing 
 In the pull request, list campgrounds that were added or dropped and any that changed site count, booking window or closure notice (`git diff data/federal.js`).
 A campground that Recreation.gov lists twice under different names goes in the `SAME` table in `tools/build_federal.py`, not in the data.
 
+## Yosemite seasonal history (NPS), refreshed when NPS adds a year
+NPS publishes every year's actual opening and closing dates for Yosemite's seasonal campgrounds, Tioga and Glacier Point roads and
+the Half Dome cables since 2000: https://www.nps.gov/yose/planyourvisit/seasonal.htm ("Download This Dataset" under each table).
+Each run, check whether the tables have a new year; if so save them to tools/sources/yosemite/ (Campgrounds.csv, Roads.csv, Trails.csv)
+and run python3 -I tools/yose_history.py tools/sources/yosemite/Campgrounds.csv tools/sources/yosemite/Roads.csv tools/sources/yosemite/Trails.csv data/yose-history.js <today>.
+The site uses it for the usual season (median and range) until NPS posts a year's dates on campgrounds.htm, then the posted dates win.
+
 ## Bookable today (Recreation.gov), refreshed every run
 After the release readings: `python3 -I tools/bookable_now.py tools/readings/<today>.jsonl data/bookable.js <today>` (about 8 minutes).
 It reads each campground's live booking calendar from today to the edge of its released window and writes whether a night can be
