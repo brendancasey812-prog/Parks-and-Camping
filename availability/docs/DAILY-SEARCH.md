@@ -1,6 +1,6 @@
-# Weekly update
+# Daily update
 
-A scheduled Claude task runs every Monday at 8:41 AM Pacific. It re-checks the campground data, changes only what new
+A scheduled Claude task runs every day at 7:30 AM Pacific. It re-checks the campground data, changes only what new
 information supports, and opens a pull request for the owner to review. Nothing goes live until that pull request is merged.
 
 ## What a run does
@@ -45,6 +45,26 @@ information supports, and opens a pull request for the owner to review. Nothing 
 - Review and merge the weekly pull request.
 - Keep network access for `www.nps.gov`, `www.recreation.gov`, `ridb.recreation.gov`, `www.parks.ca.gov` and `www.reservecalifornia.com` in the environment settings.
 - Keep the RIDB key in the environment variable `RIDB_API_KEY` (set up 2026-11-02). If it stops working (401), regenerate it at ridb.recreation.gov and update the variable.
+
+## Where release dates are published each year (check here first)
+Peak-season nights on Recreation.gov follow each campground's booking rule, which the daily calendar readings already measure.
+What changes year to year is the **opening release date** of a season, a lottery or a permit. This is where each one is announced,
+and roughly when the next year's dates appear. Record each new date in `data/permits.js` or under `years` in `data/seasons.js`, with the page in `src`/`sources`.
+
+| What | Official source (read this) | Field / where on the page | Next year's dates usually appear |
+|---|---|---|---|
+| Recreation.gov campground booking window and release time | `www.recreation.gov/api/camps/campgrounds/<id>` | `facility_rules` (booking window), `notices`; confirm with the daily readings | Any time; the readings catch changes |
+| Yosemite campground releases (15th of the month, 7 AM PT, 5 months ahead; Tuolumne 2 months + 14 days; first-come lists) | `www.nps.gov/yose/planyourvisit/campgrounds.htm` (table) | "Reservations" column | Fall, once the season dates are set (2026 page updated Nov 10) |
+| Yosemite campground season dates | same campgrounds.htm table; history in `/seasonal.htm` (CSVs since 2000) | "Dates" column; footnote * = estimated | Fall (Valley) to spring (high country) |
+| North Pines early-access lottery | `www.recreation.gov/api/camps/campgrounds/232449` and `www.nps.gov/yose/planyourvisit/lottery.htm` | `queue_lotteries` (application open/close, booking window, stay dates; UTC) | Fall; 2027 lottery ran Nov 23 – Dec 14, 2026 |
+| Half Dome cables (preseason lottery in March, daily lottery) | `www.recreation.gov/api/permitcontent/234652` and `www.nps.gov/yose/planyourvisit/hdpermits.htm` | `important_dates`; preseason times are Eastern | Winter, before March 1 |
+| Yosemite wilderness permits (weekly lottery 24 weeks ahead, 7-day release) | `www.recreation.gov/api/permitcontent/445859` and `www.nps.gov/yose/planyourvisit/wpres.htm` | `important_dates`, `divisions` | Winter/spring, before the late-April start |
+| High Sierra Camps lottery and Yosemite lodging (366 days ahead) | `www.travelyosemite.com/stay/high-sierra-camps/high-sierra-camp-lottery` and `/stay/<lodge>` | lottery window (December), camp opening list | Late November / December |
+| California State Parks (6 months to the day, 8 AM PT) and reservation drawings | `www.reservecalifornia.com`, `www.parks.ca.gov/31271` (drawings), park pages and news releases | drawing schedule per arrival date | Any time; news releases announce new drawings |
+| Closures and one-off openings everywhere | NPS alerts and news releases (`www.nps.gov/<park>/learn/news/`), Recreation.gov `notices` | — | Any time |
+
+If a date is announced only in a news release or social post, keep it as "announced" with that link until the booking site shows it.
+Recreation.gov's stated default is 10 AM Eastern (7 AM PT); the readings show new rolling dates appearing by 5:00 AM PT, so keep both in mind when a release time is questioned.
 
 ## Federal campgrounds (Recreation.gov), refreshed each run
 `data/federal.js` lists every California campground on Recreation.gov that is not already a hand-checked row. It is generated, never edited by hand:
