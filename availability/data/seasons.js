@@ -7,7 +7,7 @@
      peakDates  busiest season; for state parks the default is California State Parks' peak-rate season, May 15 – Sep 15
      sites      individual campsites at this listing (released for booking unless the note says first-come); null when not found
      years      optional: a coming season's dates once published, by year, e.g. {"2027": "May 21 – Sep 12, 2027"} (the Year picker uses them) */
-window.DATA_SEASONS = "2026-12-04";
+window.DATA_SEASONS = "2026-12-05";
 window.SEASONS = {
   "rg-15083": {"openDates": "Year-round", "peakDates": "", "sites": null, "sitesNote": "", "src": [{"t": "Recreation.gov / RIDB facility record: \"a year-round facility\"", "u": "https://www.recreation.gov/camping/campgrounds/15083"}], "checked": "2026-12-05"},
   "rg-273846": {"openDates": "Year-round", "peakDates": "", "sites": null, "sitesNote": "", "src": [{"t": "Recreation.gov / RIDB facility record: \"Open daily and year-round\"", "u": "https://www.recreation.gov/camping/campgrounds/273846"}], "checked": "2026-12-05"},
