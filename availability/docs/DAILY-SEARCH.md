@@ -64,7 +64,7 @@ and roughly when the next year's dates appear. Record each new date in `data/per
 | Closures and one-off openings everywhere | NPS alerts and news releases (`www.nps.gov/<park>/learn/news/`), Recreation.gov `notices` | — | Any time |
 
 If a date is announced only in a news release or social post, keep it as "announced" with that link until the booking site shows it.
-Recreation.gov's stated default is 10 AM Eastern (7 AM PT); the readings show new rolling dates appearing by 5:00 AM PT, so keep both in mind when a release time is questioned.
+The site shows Recreation.gov's published release time, 10 AM Eastern (7 AM PT), by the owner's choice (2026-12-05). The readings have seen new rolling dates appear earlier, by about 5:00 AM PT; keep showing the published time unless Recreation.gov changes it.
 
 ## Federal campgrounds (Recreation.gov), refreshed each run
 `data/federal.js` lists every California campground on Recreation.gov that is not already a hand-checked row. It is generated, never edited by hand:
