@@ -88,7 +88,7 @@
   [["yose-camp4", "Camp 4: one week ahead on a rolling daily window (7 days before arrival), mid-April to late November"],
    ["yose-tuolumne", "Tuolumne Meadows: half the sites released two months ahead on the 15th, the other half on a rolling 14-day window"]].forEach(([id, t]) => {
     const r = S.find(s => s.id === id); if (r) { r.check = r.check.filter(c => c !== "rule"); r.sources = [{ t: "NPS Yosemite campground reservations (read 11/17/2026): " + t, u: "https://www.nps.gov/yose/planyourvisit/camping.htm" }].concat(r.sources); } });
-  { const c4 = S.find(s => s.id === "yose-camp4"); if (c4) { c4.resMonths = [4, 5, 6, 7, 8, 9, 10, 11]; c4.walkupNote = "Reservations one week ahead from mid-April through mid to late November; first-come the rest of the year (NPS)"; } }
+  { const c4 = S.find(s => s.id === "yose-camp4"); if (c4) { c4.open = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; c4.openNote = "Open all year: first-come about mid-November to mid-April (NPS)"; c4.walkup = "some"; c4.resMonths = [4, 5, 6, 7, 8, 9, 10, 11]; c4.walkupNote = "Reservations one week ahead from mid-April through mid to late November; first-come the rest of the year (NPS)"; } }
 
   // ---------- state parks ----------
   // campgrounds named on each park's parks.ca.gov page that were missing, and rows that carried the park's name instead of the campground's (2026-11-02)

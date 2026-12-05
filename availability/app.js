@@ -275,6 +275,7 @@ function bookOf(s) {
   const closedTxt = /^closed\b|\bclosed (for|since|until|through)|closed;|^not opening/i.test(openTxt(s) || "");
   if (s.status === "closed" || closedTxt) return { k: "Closed", t: "Closed", n: (openTxt(s) || s.openNote || "no reopening date published").slice(0, 110) };
   if (s.system === "fcfs" || (B && B.st === "fcfs")) return { k: "First-come only", t: "No reservations", n: "first-come, first-served" };
+  if (s.resMonths && !s.resMonths.includes(m) && s.open && s.open.includes(m)) { const r = c.at && c.at > now ? c.at : null; return { k: "First-come only", t: "First-come now", n: "no reservations this time of year" + (r ? "; reservations for " + isoMdy(c.first) + " open " + fmtDOnly(r) + " " + fmtTime(r) + " (" + countdown(r) + ")" : ""), ok: 1 }; }
   if (B) {
     if (B.st === "open") return { k: "Yes", t: "Yes", n: B.a.toLocaleString() + " site-night" + (B.a === 1 ? "" : "s") + " open, first " + isoMdy(B.f) + (B.t ? "; released through " + isoMdy(B.t) : ""), ok: 1 };
     if (B.st === "full") return { k: "Booked up", t: "Booked up", n: "every released night is taken" + (B.t ? " (through " + isoMdy(B.t) + ")" : "") + (at ? "; more open " + when : "") };
