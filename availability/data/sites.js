@@ -17,6 +17,7 @@ window.DATA_CHECKED = "2026-12-05";
 window.SYSTEMS = {
   rec: { name: "Recreation.gov", url: "https://www.recreation.gov/", tz: "America/Los_Angeles", note: "Federal lands: national parks, forests, BLM. Default rolling 6 months, new date opens 7:00 AM Pacific (10:00 AM Eastern). Individual campgrounds can differ." },
   rc: { name: "ReserveCalifornia", url: "https://www.reservecalifornia.com/", tz: "America/Los_Angeles", note: "California State Parks. Rolling 6 months to the day, new date opens 8:00 AM Pacific." },
+  osp: { name: "Oregon State Parks", url: "https://oregonstateparks.reserveamerica.com/", tz: "America/Los_Angeles", note: "Oregon State Parks, booked on ReserveAmerica. Same day through 6 months ahead; new dates open each day at 6:00 AM Pacific. Same-day online booking at most campgrounds (no $10 fee)." },
   fcfs: { name: "First-come, first-served", url: "", tz: "America/Los_Angeles", note: "No advance booking. Arrive early; weekends and holidays fill fast." },
   ty: { name: "Travel Yosemite (park lodging)", url: "https://www.travelyosemite.com/stay", tz: "America/Los_Angeles", note: "Yosemite's lodging concessioner (Yosemite Hospitality). Rooms and cabins book 366 days ahead; High Sierra Camps by a yearly lottery each December." },
   other: { name: "Other / concessionaire", url: "", tz: "America/Los_Angeles", note: "Booked outside Recreation.gov and ReserveCalifornia." }

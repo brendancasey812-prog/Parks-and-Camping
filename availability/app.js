@@ -93,19 +93,19 @@ let edits = store.get("cc-edits", {});
   if (moved) { Object.values(SF).forEach(o => delete edits[o]); store.set("cc-edits", edits); }
 }
 const FED = new Set(["BLM", "USACE", "BOR", "FWS", "Presidio Trust"]);
-const kindOf = s => s.agency === "California State Parks" ? "state" : s.agency === "USFS" ? "forest" : s.agency === "NPS" ? "nps" : FED.has(s.agency) ? "fed" : "default";
+const kindOf = s => s.agency === "California State Parks" || s.agency === "Oregon State Parks" ? "state" : s.agency === "USFS" ? "forest" : s.agency === "NPS" ? "nps" : FED.has(s.agency) ? "fed" : "default";
 function eff(s) { const e = edits[s.id]; return e ? Object.assign({}, s, e, { edited: true }) : Object.assign({}, s, { edited: false }); }
 const rows = () => BASE.map(eff);
 // "Yosemite National Park" -> name "Yosemite", designation NP (full name kept for tooltips and filters)
 const DES = [["National and State Parks", "NP & SP"], ["National Parks", "NP"], ["National Park", "NP"], ["National Monument", "NM"], ["National Preserve", "NPres"], ["National Seashore", "NS"],
   ["National Recreation Area", "NRA"], ["National Forest", "NF"], ["State Vehicular Recreation Area", "SVRA"], ["State Recreation Area", "SRA"], ["State Historic Park", "SHP"],
-  ["State Natural Reserve", "SNR"], ["State Beach", "SB"], ["State Park", "SP"]];
-const AGENCY_DES = [[/\(BLM\)$|^Bureau of Land Management$/, "BLM", "Bureau of Land Management"], [/\(Army Corps\)$/, "USACE", "US Army Corps of Engineers lake"], [/\(Reclamation\)$/, "BOR", "Bureau of Reclamation reservoir"]];
+  ["State Natural Reserve", "SNR"], ["State Beach", "SB"], ["State Recreation Site", "SRS"], ["State Heritage Area", "SHA"], ["State Natural Area", "SNA"], ["State Scenic Corridor", "SSC"], ["State Wayside", "SW"], ["State Park", "SP"]];
+const AGENCY_DES = [[/\(BLM\)$|^Bureau of Land Management$/, "BLM", "Bureau of Land Management"], [/\(Oregon State Parks\)$/, "SC", "State campground"], [/\(Army Corps\)$/, "USACE", "US Army Corps of Engineers lake"], [/\(Reclamation\)$/, "BOR", "Bureau of Reclamation reservoir"]];
 const DES_FULL = Object.assign(Object.fromEntries(DES.map(d => [d[1], d[0].replace(/s$/, "")])), Object.fromEntries(AGENCY_DES.map(d => [d[1], d[2]])));
 function splitName(park) {
   const m = park.match(/^(.*?)\s*(\([^)]*\))?$/), base = m[1], extra = m[2] ? " " + m[2] : "";
   for (const [full, ab] of DES) if (base.endsWith(" " + full)) return { name: base.slice(0, -full.length - 1) + extra, des: ab };
-  for (const [rx, ab] of AGENCY_DES) if (rx.test(park)) return { name: park.replace(/\s*\((?:BLM|Army Corps|Reclamation)\)$/, ""), des: ab };
+  for (const [rx, ab] of AGENCY_DES) if (rx.test(park)) return { name: park.replace(/\s*\((?:BLM|Army Corps|Reclamation|Oregon State Parks)\)$/, ""), des: ab };
   if (/Management Unit$/.test(park)) return { name: park, des: "NF" };
   return { name: park, des: /forest/i.test(park) ? "NF" : /state park/i.test(park) ? "SP" : park.startsWith("All ") ? "All" : "" };   // statewide "All …" rows
 }
@@ -297,7 +297,7 @@ function bookOf(s) {
     if (B.st === "nyr") return { k: "Not yet", t: "Not yet", n: at ? (offSeason ? "off season; " + next : "opens " + when) : "next release not published" };
     if (B.st === "closed") return { k: "Closed", t: "Closed", n: next || "calendar shows closed" };
   }
-  if (s.system === "rc") { const t = thruOf(s); return t.k === "date" && !t.off && !offSeason ? { k: "Likely (not checked)", t: "Likely", n: "ReserveCalifornia rule: booking through " + t.t + " (its live calendar can't be read from here)" } : { k: "Not yet", t: "Not yet", n: next || "off season" }; }
+  if (s.system === "rc" || s.system === "osp") { const t = thruOf(s); return t.k === "date" && !t.off && !offSeason ? { k: "Likely (not checked)", t: "Likely", n: SYSTEMS[s.system].name + " rule: booking through " + t.t + " (its live calendar can't be read from here)" } : { k: "Not yet", t: "Not yet", n: next || "off season" }; }
   return { k: "Not checked", t: "Not checked", n: (s.rg ? "no booking calendar on Recreation.gov" : "booked outside Recreation.gov") + (next ? "; " + next : "") };
 }
 function bookCell(s) { const b = bookOf(s); return '<span class="st ' + (b.ok ? "open" : b.k === "Not yet" || b.k === "Booked up" ? "later" : "none") + '">' + esc(b.t) + "</span>" + (b.n ? '<small>' + esc(b.n) + "</small>" : ""); }
@@ -328,7 +328,7 @@ function show() {
   $("#q").value = R.v === "permits" ? (CC.permitQuery ? CC.permitQuery() : "") : st.q;
   closeNav(); render();
   const titles = { parks: "Parks", permits: "Permits and lotteries", data: "Data and edits", park: "" };
-  document.title = (R.v === "park" ? (ALLPARKS.find(p => p.key === R.key) || { name: "Park" }).name : titles[R.v]) + " | Campsite release dates, California";
+  document.title = (R.v === "park" ? (ALLPARKS.find(p => p.key === R.key) || { name: "Park" }).name : titles[R.v]) + " | Campsite release dates, California & Oregon";
 }
 function nav(hash) { if (location.hash === hash) show(); else location.hash = hash; }
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); $("#content").focus({ preventScroll: true }); });
@@ -559,7 +559,7 @@ async function loadPhoto(id) {
 }
 
 // ---------- natural-language search: turns a phrase into filters ----------
-const REGIONS = { "channel islands": "Channel Islands", "central valley": "Central Valley", "southern california": "Southern California", "north coast": "North Coast", "central coast": "Central Coast", "bay area": "Bay Area", "sierra nevada": "Sierra Nevada", "sierra": "Sierra Nevada", "cascades": "Cascades", "desert": "Desert" };
+const REGIONS = { "channel islands": "Channel Islands", "central valley": "Central Valley", "southern california": "Southern California", "north coast": "North Coast", "central coast": "Central Coast", "bay area": "Bay Area", "sierra nevada": "Sierra Nevada", "sierra": "Sierra Nevada", "oregon coast": "Oregon Coast", "columbia river gorge": "Columbia River Gorge", "columbia gorge": "Columbia River Gorge", "willamette valley": "Willamette Valley & Portland", "portland": "Willamette Valley & Portland", "central oregon": "Central Oregon & Cascades", "eastern oregon": "Eastern Oregon", "southern oregon": "Southern Oregon", "cascades": "Cascades", "desert": "Desert" };
 function interpret(text) {
   let t = " " + text.toLowerCase().replace(/[?!.]/g, " ") + " ", set = {};
   const take = re => { const m = t.match(re); if (m) { t = t.replace(re, " "); return m; } return null; };
@@ -573,7 +573,7 @@ function interpret(text) {
   if (take(/ (?:opens?|opening) (?:this|next) month | within 30 days | opening soon /)) set.avail = "30d";
   if (take(/ verified /)) set.conf = "good";
   if (take(/ state parks? | state beaches? /)) set.kind = "state"; else if (take(/ national forests? | forests? /)) set.kind = "forest"; else if (take(/ national parks? | nps /)) set.kind = "nps";
-  if (take(/ recreation\.gov /)) set.sys = "rec"; if (take(/ reservecalifornia | reserve california /)) set.sys = "rc";
+  if (take(/ recreation\.gov /)) set.sys = "rec"; if (take(/ reservecalifornia | reserve california /)) set.sys = "rc"; if (take(/ oregon state parks? | reserveamerica | reserve america /)) set.sys = "osp";
   Object.keys(REGIONS).forEach(k => { if (take(new RegExp(" " + k + " "))) set.region = REGIONS[k]; });
   let m = take(/ (20\d\d) /); if (m && SEASON_YEARS.includes(+m[1])) set.year = +m[1];
   m = take(/ (jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?: (\d{1,2}))?(?:,? (\d{4}))? /);

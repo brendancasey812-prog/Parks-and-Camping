@@ -43,7 +43,7 @@ information supports, and opens a pull request for the owner to review. Nothing 
 
 ## What the owner may be asked to do
 - Review and merge the weekly pull request.
-- Keep network access for `www.nps.gov`, `www.recreation.gov`, `ridb.recreation.gov`, `www.parks.ca.gov` and `www.reservecalifornia.com` in the environment settings.
+- Keep network access for `www.nps.gov`, `www.recreation.gov`, `ridb.recreation.gov`, `www.parks.ca.gov`, `www.reservecalifornia.com`, `stateparks.oregon.gov`, `oregonstateparks.reserveamerica.com` and `www.oregon.gov` in the environment settings.
 - Keep the RIDB key in the environment variable `RIDB_API_KEY` (set up 2026-11-02). If it stops working (401), regenerate it at ridb.recreation.gov and update the variable.
 
 ## Where release dates are published each year (check here first)
@@ -60,11 +60,20 @@ and roughly when the next year's dates appear. Record each new date in `data/per
 | Half Dome cables (preseason lottery in March, daily lottery) | `www.recreation.gov/api/permitcontent/234652` and `www.nps.gov/yose/planyourvisit/hdpermits.htm` | `important_dates`; preseason times are Eastern | Winter, before March 1 |
 | Yosemite wilderness permits (weekly lottery 24 weeks ahead, 7-day release) | `www.recreation.gov/api/permitcontent/445859` and `www.nps.gov/yose/planyourvisit/wpres.htm` | `important_dates`, `divisions` | Winter/spring, before the late-April start |
 | High Sierra Camps lottery and Yosemite lodging (366 days ahead) | `www.travelyosemite.com/stay/high-sierra-camps/high-sierra-camp-lottery` and `/stay/<lodge>` | lottery window (December), camp opening list | Late November / December |
+| Oregon State Parks (same day through 6 months ahead, new dates 6 AM PT daily) | `stateparks.oregon.gov/index.cfm?do=reserve.make` ("Now accepting reservations for arrival … to …"; "New sites come online at 6 a.m. daily"), park pages `index.cfm?do=park.profile&parkId=<id>`, news at `apps.oregon.gov/oregon-newsroom/OR/OPRD` | "Open for camping" season on each park page; advisories ("Effective …") for closures | Season dates any time; fee and rule changes announced each fall for Jan 1 / May 1 |
 | California State Parks (6 months to the day, 8 AM PT) and reservation drawings | `www.reservecalifornia.com`, `www.parks.ca.gov/31271` (drawings), park pages and news releases | drawing schedule per arrival date | Any time; news releases announce new drawings |
 | Closures and one-off openings everywhere | NPS alerts and news releases (`www.nps.gov/<park>/learn/news/`), Recreation.gov `notices` | — | Any time |
 
 If a date is announced only in a news release or social post, keep it as "announced" with that link until the booking site shows it.
 The site shows Recreation.gov's published release time, 10 AM Eastern (7 AM PT), by the owner's choice (2026-12-05). The readings have seen new rolling dates appear earlier, by about 5:00 AM PT; keep showing the published time unless Recreation.gov changes it.
+
+## Oregon State Parks, rebuilt every run
+`python3 -I tools/build_oregon.py data/oregon.js <today>` (about 1 minute). It reads the official park list
+(`https://stateparks.oregon.gov/services/park.cfc?method=getAll`: overnight, reservable, first-come and open/closed flags, booking link)
+and every camping park's page (camping season, campsite list, closure advisories), and rewrites `data/oregon.js`.
+The booking rule (same day through 6 months ahead, 6:00 AM Pacific) is from `index.cfm?do=reserve.make`; if that page changes its wording,
+change `OSP6` in the tool and say so in the pull request. Rows whose page shows a date range but also says "Year-round Camping" are marked
+"Needs checking". Bookings are on `oregonstateparks.reserveamerica.com`. Oregon federal campgrounds (Recreation.gov) are not on the site yet.
 
 ## Federal campgrounds (Recreation.gov), refreshed each run
 `data/federal.js` lists every California campground on Recreation.gov that is not already a hand-checked row. It is generated, never edited by hand:

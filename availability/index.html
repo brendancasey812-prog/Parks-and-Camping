@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf8">
-<title>Campsite release dates, California</title>
-<meta name="description" content="When California campgrounds open for booking, with season, peak season and walk-up information for each park.">
+<title>Campsite release dates, California &amp; Oregon</title>
+<meta name="description" content="When California and Oregon campgrounds open for booking, with season, peak season and walk-up information for each park.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>/* inside the Parks & Camping site (Camping tab) the page is "embedded": no sidebar, section tabs on top, and the site's theme */
 var EMBED=window.self!==window.top||/[?&]embed\b/.test(location.search);if(EMBED)document.documentElement.classList.add("embed");
@@ -16,7 +16,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
 <a class="skip" href="#content">Skip to content</a>
 <div class="shell">
   <aside class="side" id="side" aria-label="Navigation">
-    <div class="brand"><span class="mark" aria-hidden="true"></span><span class="brand-t">California camping</span></div>
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span class="brand-t">California &amp; Oregon camping</span></div>
     <nav class="nav" aria-label="Sections">
       <a href="#/" class="nav-i" data-nav="parks">Parks</a>
       <a href="#/permits" class="nav-i" data-nav="permits">Permits and lotteries</a>
@@ -108,7 +108,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
               <td><select aria-label="Walk-up" id="fWalk"><option value="">Any walk-up</option><option value="any">Walk-up sites available</option><option value="none">Reservation only</option><option value="only">Walk-up only</option></select></td>
               <td></td>
               <td><select aria-label="Data" id="fConf"><option value="">Any data status</option><option value="good">Verified</option><option value="check">Needs checking</option><option value="assumed">Not yet researched</option></select></td>
-              <td><select aria-label="Booking site" id="fSys"><option value="">All sites</option><option value="rec">Recreation.gov</option><option value="rc">ReserveCalifornia</option><option value="fcfs">First-come only</option><option value="ty">Travel Yosemite (park lodging)</option></select></td>
+              <td><select aria-label="Booking site" id="fSys"><option value="">All sites</option><option value="rec">Recreation.gov</option><option value="rc">ReserveCalifornia</option><option value="osp">Oregon State Parks</option><option value="fcfs">First-come only</option><option value="ty">Travel Yosemite (park lodging)</option></select></td>
               <td></td>
               <td></td>
               <td></td>
@@ -173,12 +173,13 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
           <table class="tbl simple"><tbody>
             <tr><th scope="row">Recreation.gov</th><td>Usually 6 months ahead. A new date opens each day at 7:00 AM Pacific (10:00 AM Eastern). Some campgrounds use monthly blocks, shorter windows or lotteries.</td></tr>
             <tr><th scope="row">ReserveCalifornia</th><td>6 months to the day, with a new date each day at 8:00 AM Pacific.</td></tr>
+            <tr><th scope="row">Oregon State Parks</th><td>Same day through 6 months ahead, with a new date each day at 6:00 AM Pacific, on oregonstateparks.reserveamerica.com. Most campgrounds also take same-day online bookings.</td></tr>
             <tr><th scope="row">Month-end dates</th><td>If the date 6 months earlier does not exist (for example Aug 31), the last day of that month is used.</td></tr>
             <tr><th scope="row">Verified</th><td>An official page or several agreeing sources.</td></tr>
             <tr><th scope="row">Needs checking</th><td>A secondary or conflicting source. The fields to confirm are listed on each campground.</td></tr>
             <tr><th scope="row">Not yet researched</th><td>The booking site's standard release rule is applied. Season, peak season and walk-up are unknown.</td></tr>
           </tbody></table>
-          <p class="foot-note">Built from a web search on <span id="aboutDate"></span>. Unofficial and not affiliated with Recreation.gov, ReserveCalifornia, the National Park Service or California State Parks. Confirm on the booking site before you rely on a date.</p>
+          <p class="foot-note">Built from a web search on <span id="aboutDate"></span>. Unofficial and not affiliated with Recreation.gov, ReserveCalifornia, the National Park Service, California State Parks or Oregon State Parks. Confirm on the booking site before you rely on a date.</p>
         </div>
         <div class="card"><h2>Your edits</h2>
           <p class="sub" id="editSummary"></p>
@@ -196,6 +197,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
 <script src="data/seasons.js"></script>
 <script src="data/campgrounds.js"></script>
 <script src="data/federal.js"></script>
+<script src="data/oregon.js"></script>
 <script src="data/windows.js"></script>
 <script src="data/bookable.js"></script>
 <script src="data/yose-history.js"></script>
