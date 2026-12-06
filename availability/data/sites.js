@@ -31,8 +31,9 @@ window.SITES = [
   /* ---------- system-wide defaults (cover every campground that has no row of its own) ---------- */
   { id: "sys-rec", name: "Any Recreation.gov campground (default rule)", park: "All federal campgrounds in California", region: "Statewide", agency: "NPS / USFS / BLM", system: "rec", rule: REC6,
     open: null, openNote: "Varies by campground", peak: null, peakNote: "Varies by campground", walkup: "some", walkupNote: "Many campgrounds keep first-come sites; their availability is not shown live on Recreation.gov",
-    conf: "good", check: [], notes: "Individual campgrounds can use a different window (monthly blocks, shorter windows, lotteries). Check the row for the park or the campground page.",
-    sources: [S("Outdoorithm 2026 booking-window guide", "https://outdoorithm.com/blog/when-do-campground-reservations-open-2026"), S("Recreation.gov", "https://www.recreation.gov/")] },
+    conf: "good", check: [], notes: "Standard sites up to 6 months ahead; group sites up to 12 months (Forest Service). Individual campgrounds can use a different window (monthly blocks, shorter windows, lotteries). Forest Service and BLM sites not listed as reservable are first-come; stays are usually limited to 14 days.",
+    sources: [S("Recreation.gov", "https://www.recreation.gov/"), S("Forest Service (Inyo NF): standard sites 6 months, group sites 12 months ahead", "https://www.fs.usda.gov/r05/inyo/recreation/camping-cabins"),
+      S("Forest Service (Angeles NF): first-come unless listed as reservable", "https://www.fs.usda.gov/r05/angeles/recreation/camping-cabins"), S("BLM: camping on public lands", "https://www.blm.gov/programs/recreation/camping")] },
   { id: "sys-rc", name: "Any California State Parks campground (default rule)", park: "All state park campgrounds", region: "Statewide", agency: "California State Parks", system: "rc", rule: RC6,
     open: null, openNote: "Varies by park", peak: null, peakNote: "Summer, holiday weekends and school breaks fill first; coastal parks fill year-round on weekends", walkup: "some",
     walkupNote: "Many parks keep a few first-come or same-day sites; availability comes from cancellations and is not guaranteed", conf: "good", check: ["peak"],

@@ -43,7 +43,7 @@ information supports, and opens a pull request for the owner to review. Nothing 
 
 ## What the owner may be asked to do
 - Review and merge the weekly pull request.
-- Keep network access for `www.nps.gov`, `www.recreation.gov`, `ridb.recreation.gov`, `www.parks.ca.gov`, `www.reservecalifornia.com`, `stateparks.oregon.gov`, `oregonstateparks.reserveamerica.com` and `www.oregon.gov` in the environment settings.
+- Keep network access for `www.nps.gov`, `www.recreation.gov`, `ridb.recreation.gov`, `www.parks.ca.gov`, `www.reservecalifornia.com`, `stateparks.oregon.gov`, `oregonstateparks.reserveamerica.com`, `www.oregon.gov`, `www.fs.usda.gov` and `www.blm.gov` in the environment settings.
 - Keep the RIDB key in the environment variable `RIDB_API_KEY` (set up 2026-11-02). If it stops working (401), regenerate it at ridb.recreation.gov and update the variable.
 
 ## Where release dates are published each year (check here first)
@@ -62,6 +62,8 @@ and roughly when the next year's dates appear. Record each new date in `data/per
 | High Sierra Camps lottery and Yosemite lodging (366 days ahead) | `www.travelyosemite.com/stay/high-sierra-camps/high-sierra-camp-lottery` and `/stay/<lodge>` | lottery window (December), camp opening list | Late November / December |
 | Oregon State Parks (same day through 6 months ahead, new dates 6 AM PT daily) | `stateparks.oregon.gov/index.cfm?do=reserve.make` ("Now accepting reservations for arrival … to …"; "New sites come online at 6 a.m. daily"), park pages `index.cfm?do=park.profile&parkId=<id>`, news at `apps.oregon.gov/oregon-newsroom/OR/OPRD` | "Open for camping" season on each park page; advisories ("Effective …") for closures | Season dates any time; fee and rule changes announced each fall for Jan 1 / May 1 |
 | California State Parks (6 months to the day, 8 AM PT) and reservation drawings | `www.reservecalifornia.com`, `www.parks.ca.gov/31271` (drawings), park pages and news releases | drawing schedule per arrival date | Any time; news releases announce new drawings |
+| National forest campgrounds (Forest Service) | each forest's camping page `www.fs.usda.gov/<r05 or r06>/<forest>/recreation/camping-cabins` and the campground's own page (Site Open / Site Closed, Reservations line) | "Standard campsites can be reserved up to 6 months in advance", "Group campgrounds … up to 12 months" (Inyo); first-come unless listed as reservable | Any time; the campground page shows open/closed now |
+| BLM campgrounds | `www.blm.gov/programs/recreation/camping`, then the campground's Recreation.gov page | mostly first-come; Recreation.gov window where reservable | Any time |
 | Closures and one-off openings everywhere | NPS alerts and news releases (`www.nps.gov/<park>/learn/news/`), Recreation.gov `notices` | — | Any time |
 
 If a date is announced only in a news release or social post, keep it as "announced" with that link until the booking site shows it.
@@ -74,6 +76,32 @@ and every camping park's page (camping season, campsite list, closure advisories
 The booking rule (same day through 6 months ahead, 6:00 AM Pacific) is from `index.cfm?do=reserve.make`; if that page changes its wording,
 change `OSP6` in the tool and say so in the pull request. Rows whose page shows a date range but also says "Year-round Camping" are marked
 "Needs checking". Bookings are on `oregonstateparks.reserveamerica.com`. Oregon federal campgrounds (Recreation.gov) are not on the site yet.
+
+## Forest Service and BLM: general rules and where they are stated (read 2026-12-06)
+Reservable Forest Service and BLM campgrounds are booked on Recreation.gov and follow its rules (6 months ahead, new dates at 10 AM Eastern / 7 AM Pacific;
+the campground's own `facility_rules` on `www.recreation.gov/api/camps/campgrounds/<id>` wins). The agencies' own pages add:
+
+| Rule | Official wording | Source |
+|---|---|---|
+| Booking window, standard sites | "Standard campsites can be reserved up to 6 months in advance." | https://www.fs.usda.gov/r05/inyo/recreation/camping-cabins |
+| Booking window, group sites | "Group campgrounds can be reserved up to 12 months in advance." | same Inyo page (Recreation.gov group-site rule) |
+| First-come is the default | "Campsites are first-come, first-served, unless listed as reservable." | https://www.fs.usda.gov/r05/angeles/recreation/camping-cabins |
+| First-come sites | "For sites that do not accept reservations, select an empty site and self-register when you arrive." | Inyo page |
+| Forest Service stay limits | 14 consecutive days per campground, 21 days a year per forest (Angeles); 14 days at one spot, 28 a year (Inyo); 14 in any 30 (Sequoia, Siuslaw developed); 14 in any 60 (Willamette, Siuslaw dispersed) | each forest's camping-cabins page |
+| Short-notice cutoff (some sites) | e.g. Big Cove Boat-In (Deschutes): "Reservations can be made up to one day in advance of arrival date." | https://www.fs.usda.gov/r06/deschutes/recreation/camping-cabins |
+| Oregon Dunes NRA | "All campgrounds and sand camping sites … require an electronic reservation and payment." | https://www.fs.usda.gov/r06/siuslaw/recreation/camping-cabins |
+| Malheur NF | "All camping on the Malheur National Forest is first-come, first served." (only Magone Lake group site and two pavilions reservable) | https://www.fs.usda.gov/r06/malheur/recreation/camping-cabins |
+| BLM selection | "Campsite selection is typically first-come, first-served, although some locations accept reservations through recreation.gov." | https://www.blm.gov/programs/recreation/camping |
+| BLM stay limits | "many areas limit camping to about 14 days within a 28-day period"; dispersed: move "often at least 25 to 30 miles away" | same BLM page |
+| BLM seasons | "Some campgrounds are open only seasonally due to weather—confirm operating dates before traveling." | same BLM page |
+| BLM long-term areas | Long-Term Visitor Areas in California and Arizona: "up to seven consecutive months with a permit" | same BLM page |
+
+Each forest's camping page lists every campground with its current status ("Site Open" / "Site Closed"), and each campground page has a
+"Reservations" line (first-come or Recreation.gov). Use these for rows without a Recreation.gov calendar; season dates are usually only in the
+campground's description text, so record a season only when the page states one. Forest page slugs: California (r05) angeles, cleveland, eldorado,
+inyo, klamath, lassen, lospadres, mendocino, modoc, plumas, sequoia, sierra, stanislaus, tahoe (San Bernardino, Shasta-Trinity, Six Rivers and Lake
+Tahoe Basin use other slugs; find them from www.fs.usda.gov/r05); Oregon (r06) deschutes, fremont-winema, malheur, mthood, ochoco, rogue-siskiyou,
+siuslaw, umatilla, umpqua, wallowa-whitman, willamette.
 
 ## Federal campgrounds (Recreation.gov), refreshed each run
 `data/federal.js` lists every California campground on Recreation.gov that is not already a hand-checked row. It is generated, never edited by hand:
