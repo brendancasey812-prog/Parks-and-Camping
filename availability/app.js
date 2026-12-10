@@ -10,6 +10,7 @@ const pad = n => String(n).padStart(2, "0");
 
 // ---------- dates and formatting ----------
 const ptParts = d => { const p = {}; new Intl.DateTimeFormat("en-US", { timeZone: E.TZ, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(d).forEach(x => p[x.type] = +x.value); return p; };
+const addDaysISO = (iso, n) => { const t = new Date(iso + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const todayPT = () => { const p = ptParts(new Date()); return E.iso(p.year, p.month, p.day); };
 const saved = store.get("cc-state", {});
 const st = Object.assign({ year: 0, tz: "pt", q: "", kind: "", sys: "", region: "", avail: "", season: "", month: "", peak: "", walk: "", conf: "", saved: "", unk: true, sort: "name", dir: 1, des: "", csort: "name", cdir: 1, cq: "", cmode: "all", cf: {}, ccf: { park: "", f: {} } }, saved);
@@ -295,7 +296,7 @@ function bookOf(s) {
     if (B.st === "open") return { k: "Yes", t: "Yes", n: B.a.toLocaleString() + " site-night" + (B.a === 1 ? "" : "s") + " open, first " + isoMdy(B.f) + (B.t ? "; released through " + isoMdy(B.t) : ""), ok: 1 };
     if (B.st === "full") return { k: "Booked up", t: "Booked up", n: "every released night is taken" + (B.t ? " (through " + isoMdy(B.t) + ")" : "") + (at ? "; more open " + when : "") };
     if (B.st === "nyr") return { k: "Not yet", t: "Not yet", n: at ? (offSeason ? "off season; " + next : "opens " + when) : "next release not published" };
-    if (B.st === "closed") return { k: "Closed", t: "Closed", n: next || "calendar shows closed" };
+    if (B.st === "closed") return { k: "Closed", t: "Closed", n: B.n && B.n > addDaysISO(todayPT(), 380) ? "every night for the next year shows closed on the booking calendar" : next || "calendar shows closed" };
   }
   if (s.system === "rc" || s.system === "osp") { const t = thruOf(s); return t.k === "date" && !t.off && !offSeason ? { k: "Likely (not checked)", t: "Likely", n: SYSTEMS[s.system].name + " rule: booking through " + t.t + " (its live calendar can't be read from here)" } : { k: "Not yet", t: "Not yet", n: next || "off season" }; }
   return { k: "Not checked", t: "Not checked", n: (s.rg ? "no booking calendar on Recreation.gov" : "booked outside Recreation.gov") + (next ? "; " + next : "") };

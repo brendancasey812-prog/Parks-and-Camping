@@ -54,6 +54,7 @@ def probe(row):
         time.sleep(0.15)
     if avail: s = "open"
     elif last_rel: s = "full"
+    elif first_nyr and first_nyr > (today + dt.timedelta(days=380)).isoformat(): s = "closed"   # every night for the next year is closed; the next unreleased night is over a year out
     elif first_nyr: s = "nyr"
     elif "Not Reservable" in seen: s = "fcfs"
     else: s = "closed"
