@@ -320,8 +320,9 @@ function route() {
 }
 let R = route();
 function show() {
-  R = route(); closeMenu(); closeEditor(); document.documentElement.classList.remove("barhide");
+  R = route(); closeMenu(); closeEditor();
   ["parks", "park", "permits", "data"].forEach(v => $("#v" + v[0].toUpperCase() + v.slice(1)).hidden = v !== R.v);
+  { const d = $("#dLink"); if (d) { const on = R.v === "data"; d.href = on ? "#/" : "#/data"; d.textContent = on ? "Back to table" : "Sources"; } }
   $$(".nav-i").forEach(a => { const on = a.dataset.nav === (R.v === "park" ? "parks" : R.v); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   $(".ask").style.visibility = R.v === "parks" || R.v === "permits" ? "visible" : "hidden";
   $("#q").placeholder = R.v === "permits" ? "Search permits, parks or steps" : "Search a park, or ask: walk-up sites in July, Yosemite peak season";
@@ -397,8 +398,9 @@ function renderParks() {
     const dc = CONF[x.r.conf][1];
     const nm = splitName(x.p.name), oc = opensCells(x);
     return '<tr class="link" data-park="' + esc(x.p.key) + '" data-id="' + esc(x.r.id) + '"><th scope="row" data-l="Park"><a class="nm link-cell" href="#/park/' + esc(x.p.key) + '" title="' + esc(x.p.name) + '">' + esc(nm.name) + "</a>" +
-      "</th>" + '<td data-l="Type">' + (nm.des ? '<abbr class="des" title="' + esc(DES_FULL[nm.des] || "Statewide") + '">' + esc(nm.des) + "</abbr>" : "") + "</td>" + '<td data-l="Campground" class="cgc">' + starHtml(x.r) + '<a class="cg link-cell" href="#/park/' + esc(x.p.key) + "/" + esc(x.r.id) + '">' + esc(x.r.name) + "</a>" + (x.r.edited ? '<span class="tag edit">Edited</span>' : "") +
-        '<small class="pk">' + esc(splitName(x.p.name).name) + "</small></td>" +
+      "</th>" + '<td data-l="Campground" class="cgc">' + starHtml(x.r) + '<a class="cg link-cell" href="#/park/' + esc(x.p.key) + "/" + esc(x.r.id) + '">' + esc(x.r.name) + "</a>" + (x.r.edited ? '<span class="tag edit">Edited</span>' : "") +
+        "</td>" + '<td data-l="Type">' + (nm.des ? '<abbr class="des" title="' + esc(DES_FULL[nm.des] || "Statewide") + '">' + esc(nm.des) + "</abbr>" : "") + "</td>" + 
+     
       '<td data-l="City">' + (x.r.city ? esc(x.r.city) : NF) + '</td><td data-l="Region">' + esc(x.p.region) + "</td>" +
       '<td data-l="Bookable today">' + bookCell(x.r) + "</td>" +
       '<td data-l="Open date">' + oc[2] + '</td><td data-l="Open time">' + oc[3] + '</td><td data-l="Days out">' + oc[0] + "</td>" +
@@ -789,13 +791,6 @@ function render() {
   decorateFilters(); fsDoneText();
   CC.subs.forEach(f => { try { f(); } catch (e) {} });
 }
-// phones: scrolling a table down folds the search bar away so the table gets the screen; scrolling up brings it back
-{ const PH = matchMedia("(max-width:700px)"), H = document.documentElement; let last = 0, acc = 0;
-  document.addEventListener("scroll", e => { const t = e.target; if (!PH.matches || !t.closest || !t.closest(".tw")) return;
-    const y = t.scrollTop, d = y - last; last = y;
-    if (y < 30) { acc = 0; H.classList.remove("barhide"); return; }
-    if (Math.sign(d) !== Math.sign(acc)) acc = 0; acc += d;
-    if (acc > 24) H.classList.add("barhide"); else if (acc < -24) H.classList.remove("barhide"); }, { capture: true, passive: true }); }
 const CC = { subs: [], colMenu: (k, btn, ext) => { const open = !menu.hidden && M && M.btn === btn; closeMenu(); if (!open) openMenu("x", k, btn, ext); }, st, fmtAt, fmtShort, fmtDate, fmtDay, fmtTime, splitName, countdown, ics, download, toast, todayPT, esc };
 window.CC = CC;
 $("#fMonth").insertAdjacentHTML("beforeend", MONTHS.map((m, i) => '<option value="' + (i + 1) + '">' + m + "</option>").join(""));

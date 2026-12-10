@@ -825,3 +825,23 @@ body.camping .filters{display:none}
 
 /* the visited counter shows on the Dashboard only */
 body:not(.dash) #progress{display:none}
+
+/* ================= Camping / Permits: an app shell. The header and (on phones) the bottom bar stay put, never slide or bounce;
+   the camping frame fills exactly the space between them, and only its table scrolls ================= */
+body.camping{height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none}
+html:has(body.camping){overflow:hidden;overscroll-behavior:none}
+body.camping main{flex:1 1 auto;min-height:0;overflow:hidden}
+body.camping #tab-camping.active{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;padding:0}
+body.camping #campFrame{flex:1 1 auto;min-height:0;height:auto!important}
+body.hd .top,body.camping.hd .top{transform:none!important;margin-top:0!important}
+/* tablets and small laptops: the header is one row (the tabs no longer wrap onto a second line) */
+@media(min-width:701px) and (max-width:1180px){
+  .top{flex-wrap:nowrap;gap:.6rem;padding:.4rem .8rem;padding-top:calc(.4rem + env(safe-area-inset-top))}
+  .top h1{font-size:1.02rem;white-space:nowrap;flex:none}.logo{width:22px;height:22px}
+  .top .progress{flex:none}.savestate{display:none}
+  .tabs{flex-wrap:nowrap;width:auto;margin-left:auto;gap:.1rem}
+  .tab{padding:.36rem .62rem;font-size:.88rem;white-space:nowrap}
+}
+@media(min-width:1181px){.top{padding-top:.45rem;padding-bottom:.45rem}.top h1{font-size:1.2rem}}
+/* narrow tablets: logo only, so every tab fits on the one header row */
+@media(min-width:701px) and (max-width:900px){.top h1{font-size:0;gap:0}.top h1 .logo{width:24px;height:24px}}

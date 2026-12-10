@@ -104,8 +104,8 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const v=await h.evaluate(()=>{const g=id=>{const c=document.querySelector('#parksBody tr[data-id="'+id+'"] td[data-l="Currently available through"]');return c?c.textContent:null};return [g('deva-furnace-creek'),g('nps-joshua-tree-national-park-ryan'),g('jotr-fcfs--belle')]});
    const want=await h.evaluate(()=>{const d=Engine.bookableThrough({kind:'rolling',months:6,time:'07:00'},new Date());const [y,m,dd]=d.split('-').map(Number);return String(m).padStart(2,'0')+'/'+String(dd).padStart(2,'0')+'/'+y});
    return /11\/21\/2027/.test(v[0])&&/released block/.test(v[0])&&v[1]&&v[1].startsWith(want)&&/moves daily/.test(v[1])&&/No reservations/.test(v[2]||'No reservations')});
- await check('slim column order: park, type, campground, city, region, bookable today, open date, open time, days out, availability period, available through, how it opens, booking site, sites',async()=>{
-   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|des|camp|city|region|book|date|time|days|openD|thru|rule|sys|sites'});
+ await check('slim column order: park, campground (park right next to it, on the left), type, city, region, bookable today, open date, open time, days out, availability period, available through, how it opens, booking site, sites',async()=>{
+   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|camp|des|city|region|book|date|time|days|openD|thru|rule|sys|sites'});
  await check('Bookable today: from the live calendar (Yes with open nights; closed parks say why; off season gives when next season opens)',async()=>{
    const g=id=>h.$eval('#parksBody tr[data-id="'+id+'"] td[data-l="Bookable today"]',e=>e.innerText.replace(/\s+/g,' ')).catch(()=>'');
    const up=await g('yose-upper-pines'),bb=await g('sp-big-basin-redwoods-state-park-big-basin'),c4=await g('yose-camp4');
@@ -135,7 +135,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  const pm=()=>h.$$eval('#pmAll tbody tr',a=>a.map(r=>r.textContent));
  await check('permits: one row per step, with booking opens, open time, booking closes and access dates columns like the camping table',async()=>{const r=await pm();
    const ks=await h.$$eval('#pmAll thead th[data-k]',a=>a.map(x=>x.dataset.k).join(','));
-   return r.length===8&&r.filter(t=>/YosemiteNP/.test(t)).length===7&&r.some(t=>/California State Parks/.test(t))&&ks==='park,des,name,step,odate,otime,stat,access,cdate,type,sys'&&(await h.$$('#pmAll thead .fb')).length===11&&!(await h.$('#pmLoc'))});
+   return r.length===8&&r.filter(t=>/^Yosemite/.test(t)&&/NP/.test(t)).length===7&&r.some(t=>/California State Parks/.test(t))&&ks==='park,name,des,step,odate,otime,stat,access,cdate,type,sys'&&(await h.$$('#pmAll thead .fb')).length===11&&!(await h.$('#pmLoc'))});
  await check('permits: Yosemite wilderness shows this week\'s lottery and the leftovers on sale, each with the start dates it covers',async()=>{const r=(await pm()).filter(t=>/wilderness/.test(t));
    return r.some(t=>/Weekly lottery/.test(t)&&/\d\d\/\d\d\/20\d\d – \d\d\/\d\d\/20\d\d/.test(t))&&r.some(t=>/Lottery leftovers/.test(t)&&/Open now/.test(t))});
  await check('permits: Yosemite wilderness rolling schedule: one row per start week, 24 weeks after its lottery; leftovers 12 days after; 7-day release 7 days before',async()=>{
@@ -153,7 +153,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  await check('permits: clicking a permit jumps to its card',async()=>{await h.click('#pmAll [data-goperm=yose-wilderness]');await h.waitForTimeout(500);return await h.evaluate(()=>document.activeElement.id)==='yose-wilderness'});
  // ---- embedded (inside the Parks & Camping site)
  await h.goto(URL_+'?embed=1#/');await h.waitForTimeout(400);
- await check('embedded: no sidebar, section tabs on top that switch views',async()=>{const side=await h.isVisible('#side');await h.click('.vtabs [data-nav=permits]');await h.waitForTimeout(250);return !side&&await h.isVisible('.vtabs')&&await h.isVisible('#vPermits')&&await h.getAttribute('.vtabs [data-nav=permits]','aria-current')==='page'});
+ await check('embedded: no sidebar and no second row of tabs (the site has Camping and Permits); Sources opens the data page and goes back; #/permits shows permits',async()=>{const side=await h.isVisible('#side'),vt=await h.isVisible('.vtabs');await h.click('#dLink');await h.waitForTimeout(250);const data=await h.isVisible('#vData')&&(await h.textContent('#dLink'))==='Back to table';await h.click('#dLink');await h.waitForTimeout(250);const back=await h.isVisible('#vParks');await h.evaluate(()=>{location.hash='#/permits'});await h.waitForTimeout(250);return !side&&!vt&&data&&back&&await h.isVisible('#vPermits')});
  await check('no errors in layout / permits / embed session',async()=>h.errs.length===0);
  await check('no runtime errors across session',async()=>p.errs.length===0);
  const m=await open({viewport:{width:390,height:800},isMobile:true,hasTouch:true},{target:plus(240)});

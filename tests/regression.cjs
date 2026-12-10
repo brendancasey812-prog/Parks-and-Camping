@@ -86,7 +86,7 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   p=await open();
   const openCamp=async()=>{await p.click('.tab[data-tab=camping]')};
   await check('Camping','Camping and Permits are top-level tabs right after Dashboard; Camping shows the tracker inside the site, header kept',async()=>{const order=await p.$$eval('#mainNav > .tab, #mainNav > .tabgroup > .tab',a=>a.map(x=>x.textContent.trim()));if(order.slice(0,4).join('|')!=='Dashboard|Camping|Permits|National Parks')return false;await openCamp();await p.waitForTimeout(1200);const f=p.frame({url:/availability/});
-    return await p.isVisible('#campFrame')&&await p.isVisible('.tabs')&&!!f&&(await f.$$('#parksBody tr')).length>=30&&!(await f.isVisible('#side'))&&await f.isVisible('.vtabs')});
+    return await p.isVisible('#campFrame')&&await p.isVisible('.tabs')&&!!f&&(await f.$$('#parksBody tr')).length>=30&&!(await f.isVisible('#side'))&&!(await f.isVisible('.vtabs'))});
   await check('Camping','the tracker fills the space under the header',async()=>{const b=await p.$eval('#campFrame',e=>e.getBoundingClientRect());return Math.abs(b.bottom-800)<=2&&b.top>50});
   await check('Camping','Camping opens it again from another tab, and Permits opens the permits page',async()=>{await p.click('.tab[data-tab=dashboard]');await openCamp();await p.waitForTimeout(300);const a=await p.isVisible('#campFrame');await p.click('.tab[data-tab=permits]');await p.waitForTimeout(900);const f=p.frame({url:/availability/});const onPm=f&&/#\/permits/.test(f.url())&&await f.isVisible('#pmAll');await openCamp();await p.waitForTimeout(600);return a&&onPm&&!/#\/permits/.test(p.frame({url:/availability/}).url())});
   await check('Camping','the site theme carries into the tracker',async()=>{await p.click('.tab[data-tab=about]');await p.click('#theme [data-t=dark]');await openCamp();await p.waitForTimeout(300);const f=p.frame({url:/availability/});
@@ -294,10 +294,13 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
      return h<60&&bn.b===800&&bn.n===5&&bn.on==='dashboard'&&!(await m.isVisible('#mainNav'))});
    await check('Phone','More opens every tab above the bar; Camping in the bar opens the Camping tab',async()=>{await m.tap('#bnav [data-bt=more]');await m.waitForTimeout(200);const open=await m.isVisible('#mainNav')&&await m.isVisible('#mainNav .tab[data-tab=passes]');
      await m.tap('#bnav [data-bt=more]');await m.tap('#bnav [data-bt=camping]');await m.waitForTimeout(1500);return open&&!(await m.isVisible('#mainNav'))&&await m.isVisible('#campFrame')&&(await m.$eval('#bnav .on',e=>e.dataset.bt))==='camping'});
-   await check('Phone','scrolling the campground table slides the site header and the search bar away and the table fills the screen; scrolling back up brings them back',async()=>{const f=m.frame({url:/availability/});
-     const sc=y=>f.evaluate(y=>{document.querySelector('#vParks .tw').scrollTop=y},y);   // the table scrolls in its own box (headings stay at the top)
-     await sc(400);await m.waitForTimeout(150);await sc(800);await m.waitForTimeout(500);const hid=await m.evaluate(()=>document.body.classList.contains('hd'))&&await f.evaluate(()=>document.documentElement.classList.contains('barhide'));const fh=await m.$eval('#campFrame',e=>e.getBoundingClientRect());
-     await sc(600);await m.waitForTimeout(150);await sc(300);await m.waitForTimeout(500);const back=!(await m.evaluate(()=>document.body.classList.contains('hd')));const bnt=await m.$eval('#bnav',e=>e.getBoundingClientRect().top);return hid&&fh.top<=1&&Math.abs(fh.bottom-bnt)<=2&&back});
+   await check('Phone','scrolling the campground table moves only the table: the site header, the search bar and the bottom bar stay put, nothing else scrolls or bounces',async()=>{const f=m.frame({url:/availability/});
+     const fh0=await m.$eval('#campFrame',e=>e.getBoundingClientRect().toJSON());const bar0=await f.$eval('.bar',e=>e.getBoundingClientRect().top);
+     await f.evaluate(()=>{document.querySelector('#vParks .tw').scrollTop=800});await m.waitForTimeout(400);
+     const st=await f.evaluate(()=>document.querySelector('#vParks .tw').scrollTop);const fh=await m.$eval('#campFrame',e=>e.getBoundingClientRect().toJSON());const bar=await f.$eval('.bar',e=>e.getBoundingClientRect().top);
+     const still=await m.evaluate(()=>!document.body.classList.contains('hd')&&document.scrollingElement.scrollTop===0)&&await f.evaluate(()=>document.scrollingElement.scrollTop===0);
+     const bnt=await m.$eval('#bnav',e=>e.getBoundingClientRect().top);await f.evaluate(()=>{document.querySelector('#vParks .tw').scrollTop=0});
+     return st>=700&&still&&fh.top===fh0.top&&bar===bar0&&Math.abs(fh.bottom-bnt)<=2&&await m.isVisible('.top')});
    await check('Phone','Camping: one search row and one Filters sheet (year, park type, quick picks, every filter); x clears one, Clear all clears everything',async()=>{const f=m.frame({url:/availability/});await f.evaluate(()=>scrollTo(0,0));
      const inPage=await f.isVisible('#fRegion')||await f.isVisible('#kindTabs')||await f.isVisible('#sugg')||await f.isVisible('#year');await f.tap('#fsBtn');await m.waitForTimeout(300);
      const inSheet=await f.isVisible('#fsheet #fRegion')&&await f.isVisible('#fsheet #kindTabs')&&await f.isVisible('#fsheet #sugg')&&await f.isVisible('#fsheet #year');
@@ -305,12 +308,12 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
      await f.selectOption('#fRegion','Desert');await f.tap('#fsheet #kindTabs [data-kind=state]');await f.tap('#fsDone');await m.waitForTimeout(300);const chips=(await f.$$('#chips .chip')).length;await f.tap('#chips .clrall');await m.waitForTimeout(300);
      return !inPage&&inSheet&&n>0&&one&&chips===3&&(await f.inputValue('#fRegion'))===''&&await f.evaluate(()=>document.getElementById('chips').hidden)});
    await check('Phone','no sideways scrolling on the Camping tab',async()=>{const f=m.frame({url:/availability/});return await f.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)});
-   await check('Phone','Parks list: the page scrolls (header folds away, search stays on top); one Filters sheet holds every list setting; one tap clears all',async()=>{await m.tap('#bnav [data-bt=explore]');await m.waitForTimeout(700);
+   await check('Phone','Parks list: the page scrolls (header stays, search stays right under it); one Filters sheet holds every list setting; one tap clears all',async()=>{await m.tap('#bnav [data-bt=explore]');await m.waitForTimeout(700);
      const box=await m.evaluate(()=>!![...document.querySelectorAll('#tab-list *')].find(e=>/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+5));
      await m.evaluate(()=>scrollTo(0,300));await m.waitForTimeout(150);await m.evaluate(()=>scrollTo(0,800));await m.waitForTimeout(500);const hd=await m.evaluate(()=>document.body.classList.contains('hd'));const qTop=await m.$eval('#q',e=>e.getBoundingClientRect().top);
      await m.evaluate(()=>scrollTo(0,0));await m.tap('#moreBtn');await m.waitForTimeout(300);const sheet=await m.isVisible('#fState')&&await m.isVisible('#dataset')&&await m.isVisible('#cardSort')&&await m.isVisible('#clear');await m.tap('#fsClose');
      await m.fill('#q','yose');await m.waitForTimeout(300);const n1=(await m.$$('#cardlist .rc')).length;await m.tap('#clear');await m.waitForTimeout(300);const n2=(await m.$$('#cardlist .rc')).length;
-     return !box&&hd&&qTop<20&&sheet&&n1===1&&n2>60&&(await m.inputValue('#q'))===''&&!(await m.isVisible('#tab-list .toolbar'))});
+     const hh=await m.$eval('.top',e=>e.getBoundingClientRect().bottom);return !box&&!hd&&Math.abs(qTop-hh)<=12&&sheet&&n1===1&&n2>60&&(await m.inputValue('#q'))===''&&!(await m.isVisible('#tab-list .toolbar'))});
    await ctx.close()}
   const bad=results.filter(r=>!r.ok);console.log(`\n${results.length-bad.length}/${results.length} passed`);
   await b.close();srv.close();process.exit(bad.length?1:0);

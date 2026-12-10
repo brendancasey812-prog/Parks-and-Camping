@@ -149,10 +149,13 @@ document.addEventListener("click",e=>{if(document.body.classList.contains("fshee
 $("#navBtn")?.addEventListener("click",e=>{e.stopPropagation();setNav(!document.body.classList.contains("navopen"))});
 document.addEventListener("click",e=>{if(document.body.classList.contains("navopen")&&!e.target.closest("#mainNav,#navBtn,#bnav"))setNav(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")setNav(false)});
-function headTrack(getY){let last=getY(),acc=0;return()=>{if(!phoneMQ.matches||document.body.classList.contains("navopen"))return;const y=getY(),d=y-last;last=y;
+function headTrack(getY){return()=>{};   // the header stays put (it used to fold away while scrolling)
+  let last=getY(),acc=0;return()=>{if(!phoneMQ.matches||document.body.classList.contains("navopen"))return;const y=getY(),d=y-last;last=y;
   if(y<40){acc=0;setHd(false);return}if(Math.sign(d)!==Math.sign(acc))acc=0;acc+=d;if(acc>24)setHd(true);else if(acc<-24)setHd(false)}}
 function setHd(on){const b=document.body,top=$(".top");if(!top||b.classList.contains("hd")===on)return;top.style.setProperty("--toph",top.offsetHeight+"px");b.classList.toggle("hd",on);
   if(b.classList.contains("camping")){sizeCamping();setTimeout(sizeCamping,260)}}
+// the search bar sits right under the (fixed) header
+{const th=()=>{const t=$(".top");if(t)document.documentElement.style.setProperty("--toph",t.offsetHeight+"px")};th();addEventListener("resize",th);phoneMQ.addEventListener("change",th)}
 // any scroll on the page (the page itself, a list, a table) folds the header away on phones
 {const tr=new WeakMap();document.addEventListener("scroll",e=>{const t=e.target===document?document.scrollingElement:e.target;if(!t||t.nodeType!==1)return;
   if(t.closest&&t.closest(".tabs,.filters,.mmsheet,.tabmenu,dialog,.drawer"))return;let f=tr.get(t);if(!f){f=headTrack(()=>t.scrollTop);tr.set(t,f)}f()},{capture:true,passive:true})}
@@ -161,9 +164,10 @@ $("#campFrame").addEventListener("load",()=>{try{const w=$("#campFrame").content
 function showCamping(t){const f=$("#campFrame");   // one Camping app; the Permits tab opens its permits page
   const want=t==="permits"?"#/permits":null;
   if(!f.src){f.src=f.dataset.src.split("#")[0]+(want||(f.dataset.src.includes("#")?"#"+f.dataset.src.split("#")[1]:""))}
-  else try{const h=f.contentWindow.location.hash;if(want&&h!==want)f.contentWindow.location.hash=want;else if(!want&&/^#\/permits/.test(h))f.contentWindow.location.hash="#/"}catch(e){}
+  else try{const h=f.contentWindow.location.hash;if(want&&h!==want)f.contentWindow.location.hash=want;else if(!want&&/^#\/(permits|data)/.test(h))f.contentWindow.location.hash="#/"}catch(e){}
   requestAnimationFrame(sizeCamping)}
-function sizeCamping(){const f=$("#campFrame");if(!document.body.classList.contains("camping"))return;
+function sizeCamping(){const f=$("#campFrame");if(f)f.style.height="";return;   // the frame now fills the space with CSS
+  if(!document.body.classList.contains("camping"))return;
   const hd=phoneMQ.matches&&document.body.classList.contains("hd");const bn=phoneMQ.matches?($("#bnav")?.offsetHeight||0):0;f.style.height=Math.max(320,innerHeight-bn-(hd?0:Math.max(0,f.getBoundingClientRect().top)))+"px"}
 window.addEventListener("resize",sizeCamping);
 // Settings / backup / edits / about live in a side drawer so the table + map stay on screen

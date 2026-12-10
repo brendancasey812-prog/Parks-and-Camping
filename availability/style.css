@@ -439,3 +439,73 @@ label.fxw>button.fx{top:auto;bottom:5px;transform:none}
 #parksTable td[data-l="Bookable today"] small{display:block;margin-top:.15rem;color:var(--muted);font-size:.76rem}
 
 .typ{display:block;margin-top:.2rem;color:var(--ink-2);font-size:.76rem}
+
+/* ================= app shell: the page never scrolls or bounces; each view has one scroll area =================
+   Like Google Sheets / Airtable / Google Maps: a fixed toolbar on top, the table fills the rest of the screen,
+   and only the table scrolls (headings stay at the top, Park + Campground stay at the left). */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+.shell{height:100dvh;min-height:0}
+.main{display:flex;flex-direction:column;height:100dvh;min-height:0}
+.bar,.vtabs{flex:none}
+#content{flex:1 1 auto;min-height:0;width:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;container-type:size}
+/* Parks: the table is the only thing that scrolls */
+#content:has(#vParks:not([hidden])){display:flex;flex-direction:column;overflow:hidden;padding-top:.7rem;padding-bottom:.5rem}
+#vParks:not([hidden]){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:.5rem}
+#vParks>*{flex:none}
+#vParks>.card.flush{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#vParks .tw,#vParks .tw:has(#parksTable){flex:1 1 auto;min-height:0;max-height:none!important;overflow:auto;overscroll-behavior:contain}
+#parksCount{margin:0;font-size:.78rem}
+/* Permits: the main table fits the screen; the cards below it scroll with the page area */
+#vPermits .tw:has(#pmAll){max-height:calc(100cqh - 3.6rem)!important;overflow:auto;overscroll-behavior:contain}
+/* no page titles inside the site: the tabs above already name the page */
+.embed #vParks>.page-h,.embed #vPermits>.page-h{display:none}
+.embed #content{padding-left:1rem;padding-right:1rem}
+/* one compact toolbar row: search, settings, year, times; the section links sit at its right */
+.embed .bar{position:static;flex-wrap:nowrap;gap:.6rem;padding:.5rem 1rem;backdrop-filter:none;background:var(--bg)}
+.embed .ask input{height:40px}.embed .ask-go{height:32px}
+.embed .fsbtn{height:40px}
+.embed .when{gap:.5rem}.embed .mini{display:flex;align-items:center;gap:.35rem;white-space:nowrap}
+.embed .mini select{height:36px}
+.embed .vtabs{display:none!important}
+.dlink{display:none}
+.embed .dlink{display:inline-flex;align-items:center;flex:none;height:40px;padding:0 .8rem;border:1px solid var(--line-2);border-radius:12px;background:var(--panel);color:var(--ink-2);font:600 .85rem var(--font);text-decoration:none;white-space:nowrap}
+.embed .dlink:hover,.embed .dlink[aria-current=page]{border-color:var(--accent);color:var(--accent)}
+/* Park, then Campground (or Permit), always next to each other; both stay at the left while you scroll sideways */
+#parksTable thead th[data-k=name],#parksTable tbody th[data-l=Park],#pmAll thead th[data-k=park],#pmAll tbody th[data-l=Park]{display:table-cell;position:sticky;left:0;z-index:2;background:var(--panel);width:10rem;min-width:10rem;max-width:10rem}
+#parksTable thead th[data-k=camp],#parksTable td[data-l=Campground],#pmAll thead th[data-k=name],#pmAll td[data-l=Permit]{position:sticky;left:10rem;z-index:2;background:var(--panel);min-width:10rem;max-width:14rem;box-shadow:1px 0 0 var(--line-2)}
+#parksTable thead th[data-k=name],#parksTable thead th[data-k=camp],#pmAll thead th[data-k=park],#pmAll thead th[data-k=name]{z-index:5}
+#parksTable tbody tr.link:hover>*,#parksTable tbody tr.sel>*{background:var(--hover)}
+.cgc .pk,.pmn .pk{display:none!important}
+@media(max-width:860px){
+  .embed .bar{padding:.45rem .6rem;gap:.4rem}
+  .embed #content{padding-left:.5rem;padding-right:.5rem}
+}
+@media(max-width:700px){
+  #content:has(#vParks:not([hidden])){padding:.4rem .4rem .3rem}
+  #vParks:not([hidden]){gap:.3rem}
+  .embed .dlink{height:38px;padding:0 .65rem;font-size:.8rem}
+  /* phones: a narrow Park column and the Campground column stay put; the rest scrolls sideways */
+  #parksTable thead th[data-k=name],#parksTable tbody th[data-l=Park],#pmAll thead th[data-k=park],#pmAll tbody th[data-l=Park]{width:5.4rem;min-width:5.4rem;max-width:5.4rem}
+  #parksTable tbody th[data-l=Park] .nm,#pmAll tbody th[data-l=Park]{font-size:.72rem;line-height:1.25;font-weight:600}
+  #parksTable tbody th[data-l=Park] .nm{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink-2)}
+  #parksTable thead th[data-k=camp],#parksTable td[data-l=Campground],#pmAll thead th[data-k=name],#pmAll td[data-l=Permit]{left:5.4rem;min-width:7.4rem;max-width:7.6rem}
+  #parksTable thead th[data-k=name] button,#pmAll thead th[data-k=park] button{padding-right:1.9rem}
+  #vPermits .tw:has(#pmAll){max-height:calc(100cqh - 3.2rem)!important}
+}
+#parksTable thead th[data-k=camp],#pmAll thead th[data-k=name]{box-shadow:1px 0 0 var(--line-2),0 1px 0 var(--line-2)}
+@media(max-width:700px){
+  #parksTable thead th[data-k=name] button,#parksTable thead th[data-k=camp] button,#pmAll thead th[data-k=park] button,#pmAll thead th[data-k=name] button{font-size:.72rem;padding-left:.5rem;padding-right:2.1rem;overflow:hidden;text-overflow:ellipsis}
+  #parksTable thead th[aria-sort] button:first-child::after,#pmAll thead th[aria-sort] button:first-child::after{margin-left:.2rem}
+}
+/* short screens (a phone on its side): a slimmer toolbar so the table keeps the room */
+@media(max-height:500px){
+  .embed .bar{padding-top:.3rem;padding-bottom:.3rem}
+  .embed .ask input,.embed .fsbtn,.embed .dlink{height:34px}
+  #content:has(#vParks:not([hidden])){padding-top:.3rem;padding-bottom:.2rem}
+  #parksCount{font-size:.7rem}
+}
+@media(max-width:860px){
+  .embed .bar>*{order:0}
+  .embed .bar .ask{flex:1 1 auto;flex-basis:auto}
+  .embed .bar .when{flex:none;flex-basis:auto}.embed .bar .mini{flex:none}.embed .bar .mini select{width:auto}
+}
