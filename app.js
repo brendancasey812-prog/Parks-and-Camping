@@ -1011,6 +1011,7 @@ syncCAChecks();setDataset(dataset);
 renderSaveState();setTimeout(maybeNag,2500);mainView.onReady(()=>setMapSize(store.get("mapSize",0)));
 {const zs=$("#zoomSens"),zo=$("#zoomSensOut"),names=["gentle","relaxed","balanced","quick","very fast"];
   const show=()=>{zo.textContent=zs.value+" · "+names[zs.value-1]};zs.value=clamp(+store.get("zoomSens",4),1,5);show();zs.oninput=()=>{store.set("zoomSens",+zs.value);show()}}
-setDot(dotScale);setCols(cols);refresh();showTab(store.get("tab","explore")==="about"?"explore":store.get("tab","explore"));renderEditsPanel();
+setDot(dotScale);setCols(cols);refresh();{const lt=()=>{const h=location.hash.slice(1).toLowerCase();return TAB_SECTION[h]&&h!=="about"?h:null};   // a link like …/#camping or …/#permits opens that tab
+ showTab(lt()||(store.get("tab","explore")==="about"?"explore":store.get("tab","explore")));window.addEventListener("hashchange",()=>{const t=lt();if(t&&t!==currentTab)showTab(t)})}renderEditsPanel();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
