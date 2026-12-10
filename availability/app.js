@@ -322,7 +322,7 @@ let R = route();
 function show() {
   R = route(); closeMenu(); closeEditor();
   ["parks", "park", "permits", "data"].forEach(v => $("#v" + v[0].toUpperCase() + v.slice(1)).hidden = v !== R.v);
-  { const d = $("#dLink"); if (d) { const on = R.v === "data"; d.href = on ? "#/" : "#/data"; d.textContent = on ? "Back to table" : "Sources"; } }
+  { const d = $("#dLink"); if (d) { const on = R.v === "data"; d.href = on ? "#/" : "#/data"; d.textContent = on ? "Back to table" : "Sources"; } } { const pb = $("#pinBtn"); if (pb) pb.hidden = !(R.v === "parks" || R.v === "permits"); }
   $$(".nav-i").forEach(a => { const on = a.dataset.nav === (R.v === "park" ? "parks" : R.v); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   $(".ask").style.visibility = R.v === "parks" || R.v === "permits" ? "visible" : "hidden";
   $("#q").placeholder = R.v === "permits" ? "Search permits, parks or steps" : "Search a park, or ask: walk-up sites in July, Yosemite peak season";
@@ -782,6 +782,12 @@ function fsPlace() {
 fsPlace(); PHONE.addEventListener("change", () => { fsPlace(); fsOpen(false); });
 function fsOpen(on) { $("#fsheet").hidden = !on; $("#fsScrim").hidden = !on; document.documentElement.classList.toggle("fs-on", on); $("#fsBtn").setAttribute("aria-expanded", String(on)); if (on) $("#fsX").focus(); }
 $("#fsBtn").addEventListener("click", () => fsOpen(true));
+// Park + Campground (or Permit) columns: pinned at the left by default; one tap lets them scroll away with the rest of the table
+function setPin(on) { document.documentElement.classList.toggle("unpin", !on); const b = $("#pinBtn"); if (!b) return; b.setAttribute("aria-pressed", String(on));
+  b.querySelector(".pin-t").textContent = on ? "Pinned" : "Unpinned";
+  b.title = on ? "Park and Campground stay at the left while you scroll sideways. Tap to let them scroll away" : "Park and Campground scroll away with the table. Tap to keep them at the left"; }
+setPin(store.get("cc-pin", true));
+$("#pinBtn").addEventListener("click", () => { const on = document.documentElement.classList.contains("unpin"); store.set("cc-pin", on); setPin(on); });
 ["#fsX", "#fsDone", "#fsScrim"].forEach(id => $(id).addEventListener("click", () => fsOpen(false)));
 $("#fsClear").addEventListener("click", () => $("#clear").click());
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#fsheet").hidden) fsOpen(false); });

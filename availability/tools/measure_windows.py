@@ -32,15 +32,18 @@ def month(eid, ym):
         for day, v in (s.get("availabilities") or {}).items():
             days.setdefault(day[:10], set()).add(v)
     return days
-MONTHS = [f"{y}-{m:02d}" for y, m in [(2026, 11), (2026, 12)] + [(2027, k) for k in range(1, 13)]]
+import datetime as _dt
+_t = _dt.date.today()
+# from last month through 13 months ahead, so a 12-month window's edge (plus the stay allowance) is inside what is read
+MONTHS = [f"{(_t.year * 12 + _t.month - 2 + i) // 12}-{(_t.month - 2 + i) % 12 + 1:02d}" for i in range(16)]
 def probe(eid):
     seen = {}
-    order = ["2027-05", "2027-06", "2027-04"]
+    order = [MONTHS[6], MONTHS[7], MONTHS[5]]          # around 6 months out, where most windows end
     def load(ym):
         if ym not in seen: seen[ym] = month(eid, ym)
         return seen[ym]
     for ym in order: load(ym)
-    budget = [5]
+    budget = [9]
     def summary():
         rel, nyr = [], []
         for ym, days in seen.items():
@@ -50,10 +53,10 @@ def probe(eid):
         return (max(rel) if rel else None), (min(nyr) if nyr else None)
     last, first = summary()
     # widen the search until the edge between released and not-yet-released is found, or the year runs out
-    i = MONTHS.index("2027-06")
+    i = MONTHS.index(order[1])
     while first is None and i + 1 < len(MONTHS) and budget[0] > 0:
         i += 1; budget[0] -= 1; load(MONTHS[i]); last, first = summary()
-    j = MONTHS.index("2027-04")
+    j = MONTHS.index(order[2])
     while last is None and j - 1 >= 0 and budget[0] > 0:
         j -= 1; budget[0] -= 1; load(MONTHS[j]); last, first = summary()
     if first and (last is None or last > first):

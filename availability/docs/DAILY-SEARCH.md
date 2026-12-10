@@ -67,6 +67,9 @@ and roughly when the next year's dates appear. Record each new date in `data/per
 | Closures and one-off openings everywhere | NPS alerts and news releases (`www.nps.gov/<park>/learn/news/`), Recreation.gov `notices` | — | Any time |
 
 If a date is announced only in a news release or social post, keep it as "announced" with that link until the booking site shows it.
+Owner decision (2026-12-10): Crystal Lake (Angeles National Forest, Recreation.gov 232336) is shown as reservable, as its booking
+calendar shows (6 months ahead, nights open). Its Recreation.gov description says first-come only; do not mark it first-come from that.
+
 The site shows Recreation.gov's published release time, 10 AM Eastern (7 AM PT), by the owner's choice (2026-12-05). The readings have seen new rolling dates appear earlier, by about 5:00 AM PT; keep showing the published time unless Recreation.gov changes it.
 
 ## Oregon State Parks, rebuilt every run
@@ -131,6 +134,11 @@ compared with the previous week's reading (kept in `tools/readings/<release day>
    Copy it to `tools/readings/<release day>.jsonl` (release day = today if it is after 5:10 AM Pacific, otherwise yesterday).
 2. `python3 -I tools/classify_releases.py tools/readings/<previous>.jsonl <previous day> tools/readings/<today>.jsonl <today> <tmp>/classes.json`
 3. `python3 -I tools/release_rules.py <tmp>/classes.json data/windows.js <previous day> <today>`
+   Apply its output every week (do not hold it back). The reader (fixed 2026-12-10) handles the patterns that used to be misread:
+   Yosemite's 15th-of-the-month releases come out as `monthly` (not a block), a reading that stops before a 12-month window's edge
+   comes out as `horizon`, and a reading that cannot measure a campground (unclear, horizon, next season not released yet, or a
+   12-month window whose whole season is open) keeps the rule already in data/windows.js. Measure with tools/measure_windows.py,
+   which now reads 13 months ahead.
 4. Re-run the audit (the calendar edge must sit 1-15 nights past the last arrival the site says is open) and list in the pull request
    every campground whose pattern changed: a block that moved (note the day it released: that is the block's release date), a
    season that started releasing, a window that changed length.

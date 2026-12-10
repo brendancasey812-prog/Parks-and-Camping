@@ -509,3 +509,16 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   .embed .bar .ask{flex:1 1 auto;flex-basis:auto}
   .embed .bar .when{flex:none;flex-basis:auto}.embed .bar .mini{flex:none}.embed .bar .mini select{width:auto}
 }
+
+/* pin button: Park + Campground stay at the left (default), or scroll away so the whole width shows the other columns */
+.pinbtn{display:inline-flex;align-items:center;gap:.35rem;flex:none;height:40px;padding:0 .75rem;border:1px solid var(--line-2);border-radius:12px;background:var(--panel);color:var(--ink-2);font:600 .85rem var(--font);cursor:pointer;white-space:nowrap}
+.pinbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.pinbtn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.pinbtn .pin-off,.pinbtn[aria-pressed=false] .pin-on{display:none}.pinbtn[aria-pressed=false] .pin-off{display:inline}
+.pinbtn[hidden]{display:none!important}
+html.unpin #parksTable thead th[data-k=name],html.unpin #parksTable tbody th[data-l=Park],html.unpin #parksTable thead th[data-k=camp],html.unpin #parksTable td[data-l=Campground],
+html.unpin #pmAll thead th[data-k=park],html.unpin #pmAll tbody th[data-l=Park],html.unpin #pmAll thead th[data-k=name],html.unpin #pmAll td[data-l=Permit]{left:auto;box-shadow:0 1px 0 var(--line-2)}
+html.unpin #parksTable tbody th[data-l=Park],html.unpin #parksTable td[data-l=Campground],html.unpin #pmAll tbody th[data-l=Park],html.unpin #pmAll td[data-l=Permit]{position:static;box-shadow:none}
+html.unpin #parksTable thead th[data-k=name],html.unpin #parksTable thead th[data-k=camp],html.unpin #pmAll thead th[data-k=park],html.unpin #pmAll thead th[data-k=name]{position:sticky;top:0;z-index:3}
+@media(max-width:700px){.pinbtn{height:38px;padding:0 .55rem}.pinbtn .pin-t{display:none}}
+@media(max-height:500px){.embed .pinbtn{height:34px}}
