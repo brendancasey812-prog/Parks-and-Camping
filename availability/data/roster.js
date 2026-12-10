@@ -84,7 +84,7 @@
   const USFS = { agency: "USFS", agencyKey: "usfs", system: "rec", rule: REC6, walkup: "some", walkupNote: "Many Forest Service campgrounds are first-come, first-served", check: ["rule", "season", "peak"],
     note: "Campground-by-campground rules vary. The Forest Service's regional FAQ says individual sites can be booked up to 240 days ahead and group sites 360 days ahead, while many sites are first-come. Treat the 6-month rule here as a placeholder.",
     sources: [S("Recreation.gov", "https://www.recreation.gov/"), S("Forest Service, Pacific Southwest Region FAQ", "https://www.fs.usda.gov/r05/about-area/faqs")] };
-  [["Angeles National Forest", "Southern California"], ["Cleveland National Forest", "Southern California"], ["San Bernardino National Forest", "Southern California"], ["Los Padres National Forest", "Central Coast"],
+  [["Angeles National Forest", "Southern California"], ["Cleveland National Forest", "Southern California"], ["John Wayne National Forest", "Southern California"], ["Los Padres National Forest", "Central Coast"],
     ["Inyo National Forest", "Sierra Nevada"], ["Sierra National Forest", "Sierra Nevada"], ["Sequoia National Forest", "Sierra Nevada"], ["Stanislaus National Forest", "Sierra Nevada"], ["Eldorado National Forest", "Sierra Nevada"],
     ["Tahoe National Forest", "Sierra Nevada"], ["Plumas National Forest", "Sierra Nevada"], ["Lake Tahoe Basin Management Unit", "Sierra Nevada"], ["Lassen National Forest", "Cascades"], ["Shasta-Trinity National Forest", "Cascades"],
     ["Modoc National Forest", "Cascades"], ["Klamath National Forest", "North Coast"], ["Six Rivers National Forest", "North Coast"], ["Mendocino National Forest", "North Coast"]
