@@ -845,3 +845,13 @@ body.hd .top,body.camping.hd .top{transform:none!important;margin-top:0!importan
 @media(min-width:1181px){.top{padding-top:.45rem;padding-bottom:.45rem}.top h1{font-size:1.2rem}}
 /* narrow tablets: logo only, so every tab fits on the one header row */
 @media(min-width:701px) and (max-width:900px){.top h1{font-size:0;gap:0}.top h1 .logo{width:24px;height:24px}}
+
+/* short screens (a phone on its side): one slim header row, hidden while you swipe the camping table up */
+@media(max-height:500px){
+  .top{flex-wrap:nowrap;gap:.5rem;padding:.25rem .8rem;padding-top:calc(.25rem + env(safe-area-inset-top))}
+  .top h1{font-size:.95rem;white-space:nowrap;flex:none}.top h1 .logo{width:20px;height:20px}
+  .tabs{flex-wrap:nowrap;width:auto;margin-left:auto;gap:.05rem;padding:.15rem}
+  .tab{padding:.25rem .55rem;font-size:.82rem;white-space:nowrap}
+  .savestate,.top .progress{display:none}
+  body.camping.immersive .top{display:none}
+}

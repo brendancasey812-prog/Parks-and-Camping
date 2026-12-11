@@ -798,6 +798,19 @@ function render() {
   decorateFilters(); fsDoneText();
   CC.subs.forEach(f => { try { f(); } catch (e) {} });
 }
+// short screens (a phone on its side): swiping the table up hides the site header and the search row so only the table shows;
+// swiping back down (or reaching the top) brings them back. Only here: on taller screens the bars always stay.
+{ const SHORT = matchMedia("(max-height:500px)"), H = document.documentElement; let last = 0, acc = 0, on = false;
+  const par = () => { try { return window.parent !== window ? window.parent.document.body : null; } catch (e) { return null; } };
+  const set = v => { if (v === on) return; on = v; H.classList.toggle("immersive", v); const b = par(); if (b) b.classList.toggle("immersive", v); };
+  document.addEventListener("scroll", e => { const t = e.target; if (!t || !t.closest || !(t.closest(".tw") || t.id === "content")) return;
+    if (!SHORT.matches) { set(false); return; }
+    const y = t.scrollTop, d = y - last; last = y;
+    if (y < 8) { acc = 0; set(false); return; }
+    if (Math.sign(d) !== Math.sign(acc)) acc = 0; acc += d;
+    if (acc > 40 && y > 60) set(true); else if (acc < -70) set(false); }, { capture: true, passive: true });
+  SHORT.addEventListener("change", () => { if (!SHORT.matches) set(false); });
+  window.addEventListener("hashchange", () => set(false)); }
 const CC = { subs: [], colMenu: (k, btn, ext) => { const open = !menu.hidden && M && M.btn === btn; closeMenu(); if (!open) openMenu("x", k, btn, ext); }, st, fmtAt, fmtShort, fmtDate, fmtDay, fmtTime, splitName, countdown, ics, download, toast, todayPT, esc };
 window.CC = CC;
 $("#fMonth").insertAdjacentHTML("beforeend", MONTHS.map((m, i) => '<option value="' + (i + 1) + '">' + m + "</option>").join(""));

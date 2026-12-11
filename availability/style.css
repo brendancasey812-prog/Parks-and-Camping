@@ -522,3 +522,15 @@ html.unpin #parksTable tbody th[data-l=Park],html.unpin #parksTable td[data-l=Ca
 html.unpin #parksTable thead th[data-k=name],html.unpin #parksTable thead th[data-k=camp],html.unpin #pmAll thead th[data-k=park],html.unpin #pmAll thead th[data-k=name]{position:sticky;top:0;z-index:3}
 @media(max-width:700px){.pinbtn{height:38px;padding:0 .55rem}.pinbtn .pin-t{display:none}}
 @media(max-height:500px){.embed .pinbtn{height:34px}}
+
+/* short screens (a phone on its side): slimmer toolbar, and it hides while you swipe the table up */
+@media(max-height:500px){
+  .embed .bar{gap:.4rem;padding:.25rem .6rem}
+  .embed .ask input{height:32px;font-size:.85rem}.embed .ask-go{height:26px;font-size:.78rem}
+  .embed .fsbtn,.embed .dlink,.embed .pinbtn{height:32px;padding:0 .55rem;font-size:.8rem}
+  .embed .mini select{height:30px;font-size:.82rem}.embed .mini{font-size:.66rem}
+  html.immersive .bar,html.immersive .pm-tools{display:none}
+  html.immersive #content:has(#vParks:not([hidden])){padding-top:.2rem}
+  #parksTable thead button,#pmAll thead button{min-height:34px;padding-top:.3rem;padding-bottom:.3rem}
+  #parksTable td,#parksTable tbody th,#pmAll td,#pmAll tbody th{padding-top:.4rem;padding-bottom:.4rem}
+}
