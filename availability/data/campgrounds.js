@@ -154,7 +154,7 @@
   split("sp-cuyamaca-rancho-state-park-paso-picacho-green-valley", [["Paso Picacho", 85, "Year-round (reservations Apr 1 – Nov 30; first-come Dec 1 – Mar 31)"], ["Green Valley", 81, "Apr – Nov (closed Dec – Mar)"]]);
   split("sp-mount-san-jacinto-state-park-idyllwild-stone-creek", [["Idyllwild", 31, "", "", "listings 31–78"], ["Stone Creek", 50, "", "", "listings 35–50"]]);
   split("sp-anza-borrego-desert-state-park-tamarisk-grove-bow-willow-fish-creek", [["Tamarisk Grove", 27, "Oct – Apr (reservations)", "", "includes 11 cabins"], ["Bow Willow", 16, "Year-round (first-come)"], ["Fish Creek", null, "Year-round (primitive, first-come)", "", "count not found"]]);
-  split("sp-salton-sea-state-recreation-area-mecca-beach-corvina-beach", [["Headquarters", null, "Year-round", "", "main campground; hookup and tent sites"], ["Mecca Beach", null, "Closed for maintenance repairs (no reopening date)"], ["Corvina Beach", null, "", "", "primitive"]]);
+  split("sp-salton-sea-state-recreation-area-mecca-beach-corvina-beach", [["Headquarters", null, "Year-round", "", "main campground; hookup and tent sites"], ["Mecca Beach", null, "Closed for maintenance repairs (no reopening date)"], ["Corvina Beach", null, "Reservations Oct – May", "", "primitive"]]);
   // ---------- state parks that were not on the site (parks.ca.gov park pages, 2026-11-02) ----------
   // place(): a campground in a park that has no row yet; starts from the statewide ReserveCalifornia defaults.
   const RC = S.find(s => s.id === "sys-rc");
