@@ -15,7 +15,7 @@ const todayPT = () => { const p = ptParts(new Date()); return E.iso(p.year, p.mo
 const saved = store.get("cc-state", {});
 const st = Object.assign({ year: 0, tz: "pt", q: "", kind: "", sys: "", region: "", avail: "", season: "", month: "", peak: "", walk: "", conf: "", saved: "", unk: true, sort: "name", dir: 1, des: "", csort: "name", cdir: 1, cq: "", cmode: "all", cf: {}, ccf: { park: "", f: {} } }, saved);
 delete st.target;
-Object.keys(st.cf || {}).forEach(k => { if (!["name", "des", "camp", "city", "region", "book", "date", "time", "days", "openD", "thru", "rule", "sys", "sites"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
+Object.keys(st.cf || {}).forEach(k => { if (!["name", "camp", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
 const persist = () => store.set("cc-state", st);
 function fmtAt(date, withTime = true) {
   const o = { weekday: "short", month: "short", day: "numeric", year: "numeric" };
@@ -183,9 +183,8 @@ function nextOf(s) {
 const reopens = s => E.monthsLabel(s.resMonths || s.open).split(/[–,]/)[0];
 const nextCell = s => { const n = nextOf(s), x = n && thruOf(s); if (x && x.off) return '<span class="nv">Closed for the season</span><small>reopens ' + esc(reopens(s)) + "</small>"; if (!n) return '<span class="nv">' + (s.rule.kind === "block" ? "Not published" : "—") + "</span>";
   return "<b>" + esc(n.from === n.to ? isoMdy(n.from) : isoMdy(n.from) + " – " + isoMdy(n.to)) + "</b><small>opens " + esc(fmtDOnly(n.at) + " " + fmtTime(n.at)) + "</small>"; };
-const thruCell = s => { const x = thruOf(s); return x.k !== "date" ? '<span class="nv">' + esc(x.t) + "</span>" :
-  x.off ? '<span class="nv">Closed for the season</span><small>window reaches ' + esc(x.t) + "; reopens " + esc(reopens(s)) + "</small>" :
-  "<b>" + esc(x.t) + "</b><small>" + ({ block: s.rule.season ? "whole season released" : "released block", monthly: "monthly block; next on the " + s.rule.blockStart + "th", days: "moves daily" }[s.rule.kind] || "moves daily") + (x.assumed ? " (assumed rule)" : "") + "</small>"; };
+const thruCell = s => { if (isShut(s)) return '<span class="nv">Closed</span>'; const x = thruOf(s);
+  return x.k !== "date" ? '<span class="nv">' + esc(x.t.replace(/ \(first-come\)$/, "")) + "</span>" : x.off ? '<span class="nv">Closed for the season</span>' : esc(x.t); };
 const hoursUntil = at => (at - new Date()) / 36e5;
 const STATUS_TEXT = { lottery: "By lottery (see Permits and lotteries)", blockopen: "Open now (released in a block)", notyet: "Not released yet; next release date not published", past: "That date has passed", closed: "Closed", walk: "No reservations that month", fcfs: "First-come, first-served", unknown: "Release rule not verified" };
 function matches(s, c) {
@@ -279,7 +278,7 @@ function opensCell(s, c) {
 const NV = '<span class="nv">Not researched</span>', NF = '<span class="nv">Not found</span>';
 // ---------- column filters (Google Sheets style): per column, the values you untick are hidden ----------
 function opensBucket(c) { if (c.at) { if (c.status === "open") return "Open now"; const h = hoursUntil(c.at); return h <= 168 ? "Opens within 7 days" : h <= 720 ? "Opens within 30 days" : "Opens later"; } return STATUS_TEXT[c.status] || ""; }
-const PCOL_SHOWN = new Set(["name", "des", "camp", "city", "region", "book", "date", "time", "days", "openD", "thru", "rule", "sys", "sites"]);
+const PCOL_SHOWN = new Set(["name", "camp", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites"]);
 // ---------- bookable today: read each morning from the campground's live Recreation.gov calendar (data/bookable.js) ----------
 const BK = window.BOOKABLE || {}, BK_DAY = window.BOOKABLE_CHECKED || "";
 function bookOf(s) {
@@ -301,8 +300,66 @@ function bookOf(s) {
   if (s.system === "rc" || s.system === "osp") { const t = thruOf(s); return t.k === "date" && !t.off && !offSeason ? { k: "Likely (not checked)", t: "Likely", n: SYSTEMS[s.system].name + " rule: booking through " + t.t + " (its live calendar can't be read from here)" } : { k: "Not yet", t: "Not yet", n: next || "off season" }; }
   return { k: "Not checked", t: "Not checked", n: (s.rg ? "no booking calendar on Recreation.gov" : "booked outside Recreation.gov") + (next ? "; " + next : "") };
 }
-function bookCell(s) { const b = bookOf(s); return '<span class="st ' + (b.ok ? "open" : b.k === "Not yet" || b.k === "Booked up" ? "later" : "none") + '">' + esc(b.t) + "</span>" + (b.n ? '<small>' + esc(b.n) + "</small>" : ""); }
-const PCOL = { book: x => bookOf(x.r).k, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => x.rules.length > 1 ? "Varies by campground" : x.rules[0],
+function bookCell(s) { const yn = bookYN(s); return '<span class="st ' + (yn === "Yes" ? "open" : yn === "Likely" ? "later" : "none") + '">' + esc(yn) + "</span>"; }
+// ---------- season edges: the first and last night of the season for the year chosen in Year ----------
+const MON_RE = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?";
+const EDGE_RE = new RegExp("(early |mid-|late )?" + MON_RE + "(?:\\s+(\\d{1,2}))?(?:,?\\s*(20\\d\\d))?\\s*[–-]\\s*(?:through\\s+)?(early |mid-|late )?" + MON_RE + "(?:\\s+(\\d{1,2}))?(?:,?\\s*(20\\d\\d))?", "i");
+const capMon = m => m.charAt(0).toUpperCase() + m.slice(1, 3).toLowerCase();
+const edgeLbl = (pre, mon, day, y) => day ? isoMdy(E.iso(y, MON3.indexOf(mon) + 1, +day)) : (pre ? pre.trim().replace(/^./, c => c.toUpperCase()) + (pre.trim().endsWith("-") ? "" : " ") : "") + mon + " " + y;
+// closed with no season to book (fire, construction): not just closed for the winter
+const isShut = s => s.status === "closed" || (seasonEdges(s, st.year) || {}).first === "Closed" || (B => B.st === "closed" && B.n && B.n > addDaysISO(todayPT(), 380))((window.BOOKABLE || {})[s.rg] || {});   // the calendar shows every night of the next year closed
+function seasonEdges(s, Y) {
+  const sf = seasonFor(s, Y), t = String(sf.t || ""), ms = s.resMonths || s.open;
+  const ty = (window.YOSE_TYPICAL || {})[s.id];
+  if (sf.k === "old" && ty && ty.open) return { first: "About " + isoMdy(E.iso(Y, ty.open[0], ty.open[1])), last: ty.close ? "About " + isoMdy(E.iso(Y, ty.close[0], ty.close[1])) : "Not published", k: "typ" };   // NPS history until the year is published
+  if (/^closed\b/i.test(t) && !EDGE_RE.test(t)) return { first: "Closed", last: "Closed", k: sf.k };
+  if (/year[- ]round/i.test(t) || (!t && ms && ms.length === 12)) return { first: "Year-round", last: "Year-round", k: sf.k, src: t };
+  const m = t.match(EDGE_RE);
+  if (m) {
+    const m1 = capMon(m[2]), m2 = capMon(m[6]), i1 = MON3.indexOf(m1), i2 = MON3.indexOf(m2);
+    let y2 = m[8] ? +m[8] : m[4] ? +m[4] + (i2 < i1 ? 1 : 0) : Y + (i2 < i1 ? 1 : 0), y1 = m[4] ? +m[4] : y2 - (i2 < i1 ? 1 : 0);
+    return { first: edgeLbl(m[1], m1, m[3], y1), last: edgeLbl(m[5], m2, m[7], y2), k: sf.k, src: t, old: sf.k === "old" };
+  }
+  if (t && ms && ms.length) { const a = ms.find(x => !ms.includes(x === 1 ? 12 : x - 1)) || ms[0], b = ms.find(x => !ms.includes(x === 12 ? 1 : x + 1)) || ms[ms.length - 1];
+    return { first: MON3[a - 1] + " " + Y, last: MON3[b - 1] + " " + (b < a ? Y + 1 : Y), k: sf.k, src: t, months: 1 }; }
+  if (t) return { first: t, last: "", k: sf.k, src: t, raw: 1, old: sf.k === "old" };   // stated, but not as dates ("Summer", "Varies")
+  const B = s.rg && (window.BOOKABLE || {})[s.rg];
+  if (B && B.o && B.o.length) return { first: B.o[0][0] <= E.addDays(todayPT(), 7) ? "Open now" : isoMdy(B.o[0][0]), last: "Not published", k: "cal" };
+  return null;
+}
+function edgeCell(s, which) {
+  const e = seasonEdges(s, st.year);
+  if (!e) return NF;
+  if (e.raw) return which === "first" ? esc(e.first) : '<span class="nv">—</span>';
+  return esc(e[which].replace(/^At least /, ""));
+}
+const edgeKey = (x, which) => { const e = seasonEdges(x.r, st.year); if (!e) return "~"; const v = e[which]; if (v === "Year-round") return "0"; const d = v.match(/(\d\d)\/(\d\d)\/(\d{4})/); if (d) return d[3] + d[1] + d[2]; const mo = v.match(/([A-Z][a-z]{2}) (\d{4})/); return mo ? mo[2] + String(MON3.indexOf(mo[1]) + 1).padStart(2, "0") + "00" : "~"; };
+// ---------- next release: the next time booking opens for new nights here ----------
+function nextRel(s) {
+  const c = calc(s), now = new Date();
+  if (isShut(s)) return { t: "Closed" };
+  if (s.system === "fcfs" || s.rule.kind === "none") return { t: s.system === "fcfs" ? "No reservations" : "Not known" };
+  if (s.rule.kind === "lottery") return { t: "By lottery" };
+  if (s.rule.kind === "block") return { t: "Not published", n: s.rule.through ? "released in a block through " + isoMdy(s.rule.through) : "released in blocks" };
+  if (c.at && c.at > now) return { at: c.at, from: c.from, to: c.to, n: "first night of the season" };
+  const th = thruOf(s);
+  if (th.off) { const f = seasonStart(s, st.year + 1), r = E.releaseFor(s.rule, f); if (r && r.at > now) return { at: r.at, from: r.from, to: r.to, n: "first night of next season" }; }
+  const n = nextOf(s); if (!n) return { t: "Not published" };
+  return { at: n.at, from: n.from, to: n.to, n: s.rule.kind === "monthly" ? "monthly release" : "a new night every day" };
+}
+function nextRelCell(s, part) {
+  const r = nextRel(s);
+  if (!r.at) return part === "date" ? '<span class="nv">' + esc(r.t) + "</span>" : '<span class="nv">—</span>';
+  if (part === "time") return s.rule.time ? esc(fmtTime(r.at)) : '<span class="nv">Not published</span>';
+  return esc(fmtDOnly(r.at));
+}
+const shortRule = s => { const r = s.rule, k = r.kind, pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const t = k === "rolling" ? pl(r.months, "month") + " ahead, daily" : k === "days" ? pl(r.days, "day") + " ahead, daily" : k === "monthly" ? "Monthly on the " + r.blockStart + "th, " + pl(r.monthsAhead, "month") + " ahead"
+    : k === "block" ? (r.season ? "Whole season at once" : "In blocks") : k === "lottery" ? "Lottery" : s.system === "fcfs" ? "First-come only" : "Not known";
+  return t + (s.check.includes("rule") && !["none", "lottery"].includes(k) ? " (assumed)" : ""); };
+const bookYN = s => { const b = bookOf(s); return b.k === "Yes" ? "Yes" : b.k === "Likely (not checked)" ? "Likely" : b.k === "Not checked" ? "Unknown" : "No"; };
+const monYr = v => v === "Year-round" ? v : v.replace(/^At least /, "").replace(/^(\d\d)\/\d\d\/(\d{4})$/, (q, mm, yy) => MON3[+mm - 1] + " " + yy);
+const PCOL = { book: x => bookYN(x.r), first: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.first) : "Not found"; }, last: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.last) : "Not found"; }, ndate: x => { const r = nextRel(x.r); return r.at ? opensBucket({ at: r.at, status: "later" }) : r.t; }, ntime: x => { const r = nextRel(x.r); return r.at && x.r.rule.time ? fmtTime(r.at) : "—"; }, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => shortRule(x.r),
   days: x => opensBucket((x.first || x.calcs[0]).c), wday: x => x.first ? fmtWd(x.first.c.at) : "—", date: x => x.first ? fmtDOnly(x.first.c.at) : "—", time: x => x.first ? fmtTime(x.first.c.at) : "—",
   openD: x => x.openD || (calSeason(x.r) ? "From the booking calendar" : "Not found"), peakD: x => x.peakD ? peakDatesTxt(x.peakD) : "Not found", sites: x => x.sites == null ? "Not found" : String(x.sites),
   walk: x => x.walk || "Not researched", conf: x => confLabel(x.r) };
@@ -367,6 +424,10 @@ function opensParkCell(x) {
 const atOf = x => x.first ? x.first.c.at.getTime() : Infinity;
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], wdOf = x => x.first ? WD.indexOf(fmtWd(x.first.c.at).slice(0, 3)) : 9;
 const SORTP = {
+  first: (a, b) => edgeKey(a, "first").localeCompare(edgeKey(b, "first")) || a.r.name.localeCompare(b.r.name), last: (a, b) => edgeKey(a, "last").localeCompare(edgeKey(b, "last")) || a.r.name.localeCompare(b.r.name),
+  ndate: (a, b) => { const k = x => { const r = nextRel(x.r); return r.at ? r.at.getTime() : Infinity; }; return k(a) - k(b) || a.r.name.localeCompare(b.r.name); },
+  ntime: (a, b) => { const k = x => { const r = nextRel(x.r); return r.at ? (x.r.rule.time ? "1" + timeKey(r.at) : "2") : "3"; }, ka = k(a), kb = k(b); return (ka < kb ? -1 : ka > kb ? 1 : 0) || a.r.name.localeCompare(b.r.name); },
+  book: (a, b) => { const o = { Yes: 0, Likely: 1, No: 2, "Not checked": 3 }; return o[bookYN(a.r)] - o[bookYN(b.r)] || a.r.name.localeCompare(b.r.name); },
   next: (a, b) => { const k = x => { const n = nextOf(x.r); return n ? n.at.getTime() : Infinity; }; return k(a) - k(b) || a.r.name.localeCompare(b.r.name); },
   thru: (a, b) => { const k = x => { const t = thruOf(x.r); return t.k === "date" ? t.d : "~"; }; return k(b).localeCompare(k(a)) || a.r.name.localeCompare(b.r.name); },
   name: (a, b) => splitName(a.p.name).name.localeCompare(splitName(b.p.name).name) || a.r.name.localeCompare(b.r.name), camp: (a, b) => a.r.name.localeCompare(b.r.name) || a.p.name.localeCompare(b.p.name), city: (a, b) => (a.r.city || "~").localeCompare(b.r.city || "~") || a.r.name.localeCompare(b.r.name), des: (a, b) => desOf(a.p.name).localeCompare(desOf(b.p.name)) || a.p.name.localeCompare(b.p.name),
@@ -403,11 +464,12 @@ function renderParks() {
         "</td>" + '<td data-l="Type">' + (nm.des ? '<abbr class="des" title="' + esc(DES_FULL[nm.des] || "Statewide") + '">' + esc(nm.des) + "</abbr>" : "") + "</td>" + 
      
       '<td data-l="City">' + (x.r.city ? esc(x.r.city) : NF) + '</td><td data-l="Region">' + esc(x.p.region) + "</td>" +
-      '<td data-l="Bookable today">' + bookCell(x.r) + "</td>" +
-      '<td data-l="Open date">' + oc[2] + '</td><td data-l="Open time">' + oc[3] + '</td><td data-l="Days out">' + oc[0] + "</td>" +
-      '<td data-l="Availability period">' + (x.openD ? openCell(x.openD) : calSeason(x.r) || NF) + typicalNote(x.r) + "</td>" +
-      '<td data-l="Currently available through">' + thruCell(x.r) + "</td>" +
-      '<td data-l="How it opens">' + esc(x.rules.length > 1 ? "Varies by campground" : x.rules[0]) + "</td>" +
+      '<td data-l="First date of season">' + edgeCell(x.r, "first") + "</td>" +
+      '<td data-l="Bookable">' + bookCell(x.r) + "</td>" +
+      '<td data-l="Released through">' + thruCell(x.r) + "</td>" +
+      '<td data-l="Next release date">' + nextRelCell(x.r, "date") + '</td><td data-l="Next release time">' + nextRelCell(x.r, "time") + "</td>" +
+      '<td data-l="Last date of season">' + edgeCell(x.r, "last") + "</td>" +
+      '<td data-l="How it opens">' + esc(shortRule(x.r)) + "</td>" +
       '<td data-l="Booking site">' + esc(x.sys) + "</td>" +
       '<td data-l="Sites" class="num">' + (x.sites == null ? NF : x.sites.toLocaleString() + (x.sitesMissing ? '<small>' + x.sitesMissing + " not counted</small>" : "")) + "</td></tr>";
   }).join("") || '<tr><td colspan="14" class="empty">No parks match these filters. Clear a filter to see more.</td></tr>';
@@ -625,8 +687,9 @@ $("#panel").addEventListener("click", e => {
 $("#panel").addEventListener("submit", e => { if (e.target.id === "edForm") { e.preventDefault(); saveEdit(e.target); } });
 $("#panel").addEventListener("change", e => { const f = e.target.closest("[data-photo]"); if (!f || !f.files[0]) return; shrink(f.files[0]).then(u => dbSet(f.dataset.photo, u)).then(() => { loadPhoto(f.dataset.photo); toast("Photo saved on this device."); }).catch(err => toast(err.message || "Could not save the photo.")); });
 $("#csv").onclick = () => {
-  const head = ["Park", "Type", "Campground", "Booking site", "How it opens", "Day", "Open date (first night of the " + st.year + " season)", "Open time (" + (st.tz === "pt" ? "Pacific" : "local") + ")", "Season", "Peak season", "Sites", "Walk-up", "Data", "Notes"];
-  const out = []; shownParks.forEach(x => x.calcs.forEach(({ r, c }) => out.push([splitName(r.park).name, desOf(r.park), r.name, SYSTEMS[r.system].name, ruleTxt(r), c.at ? fmtWd(c.at) : "", c.at ? fmtDOnly(c.at) : STATUS_TEXT[c.status], c.at ? fmtTime(c.at) : "", openTxt(r) || "Not researched", peakTxt(r) ? peakDatesTxt(peakTxt(r)) : "Not researched", sitesTxt(r) || "Not found", r.walkup ? WALK[r.walkup] : "Not researched", confLabel(r), r.notes])));
+  const txt = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
+  const head = ["Park", "Campground", "Type", "City", "Region", "First date of season (" + st.year + ")", "Bookable", "Released through", "Next release date", "Next release time (" + (st.tz === "pt" ? "Pacific" : "local") + ")", "Last date of season (" + st.year + ")", "How it opens", "Booking site", "Number of sites"];
+  const out = []; shownParks.forEach(x => { const r = x.r; out.push([splitName(r.park).name, r.name, desOf(r.park), r.city || "Not found", x.p.region, txt(edgeCell(r, "first")), bookYN(r), txt(thruCell(r)), txt(nextRelCell(r, "date")), txt(nextRelCell(r, "time")), txt(edgeCell(r, "last")), shortRule(r), SYSTEMS[r.system].name, sitesTxt(r) || "Not found"]); });
   download("california-campsite-release-dates.csv", [head].concat(out).map(r => r.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n"), "text/csv");
 };
 if (document.documentElement.classList.contains("embed")) window.addEventListener("storage", e => { if (e.key !== "theme") return; let t = null; try { t = JSON.parse(e.newValue); } catch (x) {} if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; });   // follow the site's theme

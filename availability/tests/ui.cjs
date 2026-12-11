@@ -77,17 +77,18 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  const prow=(q,id)=>q.$eval(`#parksBody tr[data-id="${id}"]`,r=>Object.fromEntries([...r.children].map(c=>[c.dataset.l,c.textContent.trim()])));
  await check('one row per campground: park, type, campground, city and region columns (Yosemite | NP | Upper Pines | Yosemite | Sierra Nevada)',async()=>{const r=await prow(h,'yose-upper-pines');return /^Yosemite/.test(r.Park)&&!/National Park/.test(r.Park)&&r.Type==='NP'&&/^Upper Pines/.test(r.Campground)&&/Yosemite/.test(r.City)&&r.Region==='Sierra Nevada'});
  await check('every campground of a park is listed (Joshua Tree has at least 9, incl. Belle and Sheep Pass)',async()=>{const n=await h.$$eval('#parksBody tr[data-park=joshua-tree-national-park] td[data-l=Campground]',a=>a.map(x=>x.textContent));return n.length>=9&&n.some(x=>/^Belle/.test(x))&&n.some(x=>/Sheep Pass/.test(x))});
- await check('opening is split into days out, date and time',async()=>{const r=await prow(h,'yose-upper-pines');return /^\d+ (day|month)|Open now/.test(r['Days out'])&&/^\d\d\/\d\d\/20\d\d/.test(r['Open date'])&&!/(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(r['Open date'])&&/^\d{1,2}:\d\d [AP]M P[SD]T$/.test(r['Open time'])});
- await check('availability period and sites per campground (Pinnacles; Camp 4)',async()=>{const p=await prow(h,'pinn-campground'),c=await prow(h,'yose-camp4');
-   return p['Availability period']==='Year-round'&&/^149/.test(p.Sites)&&/Apr 15 – Nov 29/.test(c['Availability period'])&&/^61/.test(c.Sites)});
- await check('Year picker: the next season and the one after; opening columns follow the year, with estimates until dates are published',async()=>{
+ await check('next release is split into a date and a time, each cell only its value (MM/DD/YYYY; h:mm AM PT)',async()=>{const r=await prow(h,'yose-upper-pines');return /^\d\d\/\d\d\/20\d\d$/.test(r['Next release date'])&&/^\d{1,2}:\d\d [AP]M P[SD]T$/.test(r['Next release time'])&&r.Bookable==='Yes'});
+ await check('first and last date of season and number of sites (Pinnacles year-round; North Pines 04/15 – 10/31/2027)',async()=>{const p=await prow(h,'pinn-campground'),n=await prow(h,'yose-north-pines');
+   return p['First date of season']==='Year-round'&&p['Last date of season']==='Year-round'&&/^149/.test(p.Sites)&&n['First date of season']==='04/15/2027'&&n['Last date of season']==='10/31/2027'});
+ await check('Year picker: the next season and the one after; season and release columns follow the year (Tuolumne: usual dates from NPS history until published)',async()=>{
    const ys=await h.$$eval('#year option',a=>a.map(x=>+x.value)),now=new Date(),y0=now.getMonth()>=9?now.getFullYear()+1:now.getFullYear();
    const ok1=ys.length===2&&ys[0]===y0&&ys[1]===y0+1;
    const a=await prow(h,'yose-tuolumne');await h.selectOption('#year',String(y0+1));await h.waitForTimeout(250);const b=await prow(h,'yose-tuolumne');await h.selectOption('#year',String(y0));await h.waitForTimeout(250);
-   return ok1&&a['Open date'].startsWith('04/15/'+y0)&&b['Open date'].startsWith('04/15/'+(y0+1))&&/Dates 05\/15\/\d{4} to 06\/14\/\d{4}/.test(a['Open date'])&&/Estimate: \d{4} dates not published yet/.test(b['Open date'])&&/(\d+ months?|\d+ days?)/.test(b['Days out'])});
- await check('season dates from an earlier year are flagged for a later season',async()=>{const c=(await prow(h,'yose-north-pines'))['Availability period'];return /2026 dates; 2027 not published yet/.test(c)});
+   return ok1&&a['Next release date']==='04/15/'+y0&&b['Next release date']==='04/15/'+(y0+1)&&a['First date of season'].startsWith('About ')&&a['First date of season'].endsWith('/'+y0)&&b['First date of season'].endsWith('/'+(y0+1))});
+ await check('a season published for the year shows its dates; a year not published yet shows the usual date from NPS history (About) or the last published dates with their own year (North Pines 2027 vs 2028)',async()=>{const r=await prow(h,'yose-north-pines');await h.selectOption('#year',String(+(await h.inputValue('#year'))+1));await h.waitForTimeout(250);const b=await prow(h,'yose-north-pines');await h.selectOption('#year',(await h.$$eval('#year option',a=>a[0].value)));await h.waitForTimeout(250);
+   return r['First date of season']==='04/15/2027'&&/^(About \d\d\/\d\d\/2028|\d\d\/\d\d\/2026)$/.test(b['First date of season'])});
  await check('official corrections: Crane Flat books 2 weeks ahead; Seacliff shows closed; Whiskeytown lists Oak Bottom',async()=>{const c=await prow(h,'nps-yosemite-national-park-crane-flat'),sc=await prow(h,'sp-seacliff-state-beach-seacliff');
-   const wk=await h.$$eval('#parksBody tr[data-park=whiskeytown-national-recreation-area] td[data-l=Campground]',a=>a.map(x=>x.textContent));return /14 days ahead/.test(c['How it opens'])&&/^148/.test(c.Sites)&&/Closed/.test(sc['Availability period'])&&wk.some(x=>/Oak Bottom Tent/.test(x))});
+   const wk=await h.$$eval('#parksBody tr[data-park=whiskeytown-national-recreation-area] td[data-l=Campground]',a=>a.map(x=>x.textContent));return c['How it opens']==='14 days ahead, daily'&&/^148/.test(c.Sites)&&sc['First date of season']==='Closed'&&sc['Next release date']==='Closed'&&wk.some(x=>/Oak Bottom Tent/.test(x))});
  await check('campgrounds named by their own name (Montaña de Oro → Islay Creek, 47 sites; Hazard Canyon horse camp listed)',async()=>{const r=await prow(h,'sp-monta-a-de-oro-state-park-monta-a-de-oro');
    const n=await h.$$eval('#parksBody tr[data-park=monta-a-de-oro-state-park] td[data-l=Campground]',a=>a.map(x=>x.textContent));return /^Islay Creek/.test(r.Campground)&&/^47/.test(r.Sites)&&n.some(x=>/Hazard Canyon/.test(x))});
  await check('City column: state park from the site list (Big Basin → Boulder Creek); Recreation.gov city for a forest campground',async()=>{const b=await prow(h,'sp-big-basin-redwoods-state-park-big-basin');
@@ -100,24 +101,24 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    await unfind(h);await gear(h);await h.selectOption('#fSaved','1');await ungear(h);await h.waitForTimeout(150);const ids=await h.$$eval('#parksBody tr[data-id]',a=>a.map(r=>r.dataset.id));
    await h.click('#parksBody tr[data-id=pinn-campground] [data-star]');await h.waitForTimeout(100);const gone=!(await h.$('#parksBody tr[data-id=pinn-campground]'));await gear(h);await h.selectOption('#fSaved','');await ungear(h);await h.waitForTimeout(100);
    return on==='true'&&n1===was+1&&ids.includes('pinn-campground')&&ids.includes('chis-scorpion')&&gone});
- await check('Bookable now through: furthest bookable date per campground (rolling moves daily; Furnace Creek block through Nov 21 2027; first-come says no reservations)',async()=>{
-   const v=await h.evaluate(()=>{const g=id=>{const c=document.querySelector('#parksBody tr[data-id="'+id+'"] td[data-l="Currently available through"]');return c?c.textContent:null};return [g('deva-furnace-creek'),g('nps-joshua-tree-national-park-ryan'),g('jotr-fcfs--belle')]});
+ await check('Released through: furthest bookable date per campground (rolling moves daily; Furnace Creek block through 11/21/2027; first-come says no reservations)',async()=>{
+   const v=await h.evaluate(()=>{const g=id=>{const c=document.querySelector('#parksBody tr[data-id="'+id+'"] td[data-l="Released through"]');return c?c.textContent:null};return [g('deva-furnace-creek'),g('nps-joshua-tree-national-park-ryan'),g('jotr-fcfs--belle')]});
    const want=await h.evaluate(()=>{const d=Engine.bookableThrough({kind:'rolling',months:6,time:'07:00'},new Date());const [y,m,dd]=d.split('-').map(Number);return String(m).padStart(2,'0')+'/'+String(dd).padStart(2,'0')+'/'+y});
-   return /11\/21\/2027/.test(v[0])&&/released block/.test(v[0])&&v[1]&&v[1].startsWith(want)&&/moves daily/.test(v[1])&&/No reservations/.test(v[2]||'No reservations')});
- await check('slim column order: park, campground (park right next to it, on the left), type, city, region, bookable today, open date, open time, days out, availability period, available through, how it opens, booking site, sites',async()=>{
-   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|camp|des|city|region|book|date|time|days|openD|thru|rule|sys|sites'});
- await check('Bookable today: from the live calendar (Yes with open nights; closed parks say why; off season gives when next season opens)',async()=>{
-   const g=id=>h.$eval('#parksBody tr[data-id="'+id+'"] td[data-l="Bookable today"]',e=>e.innerText.replace(/\s+/g,' ')).catch(()=>'');
-   const up=await g('yose-upper-pines'),bb=await g('sp-big-basin-redwoods-state-park-big-basin'),c4=await g('yose-camp4');
-   return /^(Yes|Booked up|Not yet)/.test(up)&&/^Closed/.test(bb)&&!/booking opens/.test(bb)&&/^First-come now/.test(c4)&&/reservations for 04\/1\d\/20\d\d open/.test(c4)&&(await h.$$('#parksBody td[data-l="Bookable today"] .st')).length>800});
+   return v[0]==='11/21/2027'&&v[1]===want&&v[2]==='No reservations'});
+ await check('column order: park, campground, type, city, region, first date of season, bookable, released through, next release date, next release time, last date of season, how it opens, booking site, number of sites',async()=>{
+   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|camp|des|city|region|first|book|thru|ndate|ntime|last|rule|sys|sites'});
+ await check('Bookable: one word from the live calendar (Yes / No / Likely / Unknown), no notes under it; closed parks say No',async()=>{
+   const g=id=>h.$eval('#parksBody tr[data-id="'+id+'"] td[data-l="Bookable"]',e=>e.innerText.trim()).catch(()=>'');
+   const up=await g('yose-upper-pines'),bb=await g('sp-big-basin-redwoods-state-park-big-basin'),c4=await g('yose-camp4');const all=await h.$$eval('#parksBody td[data-l="Bookable"]',a=>a.map(x=>x.innerText.trim()));
+   return /^(Yes|No)$/.test(up)&&bb==='No'&&c4==='No'&&all.length>800&&all.every(x=>/^(Yes|No|Likely|Unknown)$/.test(x))});
  await check('dates are MM/DD/YYYY',async()=>{const r=await prow(h,'nps-joshua-tree-national-park-ryan');
-   return /^\d\d\/\d\d\/20\d\d/.test(r['Currently available through'])&&/^\d\d\/\d\d\/20\d\d/.test(r['Open date'])});
+   return /^\d\d\/\d\d\/20\d\d$/.test(r['Released through'])&&/^\d\d\/\d\d\/20\d\d$/.test(r['Next release date'])});
  await check('a campground closed for the season says so instead of a bookable date',async()=>{const r=await prow(h,'nps-yosemite-national-park-crane-flat');
-   return /^Closed for the season/.test(r['Currently available through'])});
+   return r['Released through']==='Closed for the season'});
  await check('North Pines: nothing on general sale until the 02/15/2027 release after the lottery',async()=>{const r=await prow(h,'yose-north-pines');
-   return r['Currently available through']==='Not released yet'});
- await check('sorting by Open time puts campgrounds with no time last',async()=>{const q=await open();await q.click('#parksTable thead th[data-k="time"] button');await q.waitForTimeout(150);
-   const t=await q.$$eval('#parksBody tr[data-id] td[data-l="Open time"]',a=>a.map(x=>x.textContent.trim()));const i=t.indexOf('—');await q.context().close();
+   return r['Released through']==='Not released yet'&&r['Next release date']==='02/15/2027'});
+ await check('sorting by Next release time puts campgrounds with no time last',async()=>{const q=await open();await q.click('#parksTable thead th[data-k="ntime"] button');await q.waitForTimeout(150);
+   const t=await q.$$eval('#parksBody tr[data-id] td[data-l="Next release time"]',a=>a.map(x=>x.textContent.trim()));const i=t.indexOf('—');await q.context().close();
    return i>0&&t.slice(i).every(x=>x==='—')});
  await check('sort by Sites puts the biggest first',async()=>{await h.click('#parksTable th[data-k=sites] .fb');await h.click('.cmenu [data-cm=asc]');await h.waitForTimeout(150);const n=await h.$$eval('#parksBody td[data-l=Sites]',a=>a.slice(0,3).map(x=>parseInt(x.childNodes[0].textContent.replace(/,/g,''))));
    await h.click('#parksTable th[data-k=name] .fb');await h.click('.cmenu [data-cm=asc]');return n[0]>=n[1]&&n[1]>=n[2]&&n[0]>300});

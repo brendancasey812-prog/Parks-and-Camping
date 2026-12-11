@@ -534,3 +534,12 @@ html.unpin #parksTable thead th[data-k=name],html.unpin #parksTable thead th[dat
   #parksTable thead button,#pmAll thead button{min-height:34px;padding-top:.3rem;padding-bottom:.3rem}
   #parksTable td,#parksTable tbody th,#pmAll td,#pmAll tbody th{padding-top:.4rem;padding-bottom:.4rem}
 }
+
+/* season / release columns */
+#parksTable td[data-l="First date of season"],#parksTable td[data-l="Last date of season"]{min-width:7.5rem;max-width:10rem}
+#parksTable td[data-l="Next release date"]{min-width:8rem;max-width:11rem}
+#parksTable td[data-l="Next release time"]{white-space:nowrap}
+#parksTable td[data-l="Released through"]{min-width:7.5rem;max-width:11rem}
+#parksTable td[data-l="Bookable"]{min-width:7.5rem;max-width:12rem}
+#parksTable td[data-l="Bookable"] small,#parksTable td[data-l="Next release date"] small{display:block;margin-top:.15rem;color:var(--muted);font-size:.76rem}
+#parksTable td[data-l="Next release date"] small .st{font-size:.76rem}
