@@ -70,6 +70,9 @@ def probe(row):
         else: runs.append([k, k])
         prev = d
     if runs: o["o"] = runs[:6]
+    yrs = {}
+    for k in sorted(open_days): yrs.setdefault(k[:4], [k, k])[1] = k
+    if yrs: o["y"] = yrs                                 # per year: [first, last] night open for reservations in what was read
     if walk and (avail or last_rel): o["w"] = 1          # some sites are first-come ("Not Reservable" / "Open") beside reservable ones
     return eid, o
 res = {}
@@ -84,6 +87,6 @@ with open(out, "w") as f:
     f.write("/* Is each Recreation.gov campground bookable today? Read from its public booking calendar (tools/bookable_now.py).\n")
     f.write("   st: open = some nights can be booked now (a = campsite-nights available, f = first such night); full = released but booked up;\n")
     f.write("   nyr = nothing released yet; fcfs = not reservable; closed; none = no calendar. t = last released night, n = first not-yet-released night.\n")
-    f.write("   o = runs of nights open for reservations in the released window ([from, to] ...); w = 1 when first-come sites sit beside reservable ones. */\n")
+    f.write("   o = runs of nights open for reservations in the released window ([from, to] ...); y = per year, [first, last] open night read;\n   w = 1 when first-come sites sit beside reservable ones. */\n")
     f.write("window.BOOKABLE_CHECKED = " + json.dumps(today.isoformat()) + ";\n")
     f.write("window.BOOKABLE = " + json.dumps(res, separators=(",", ":"), sort_keys=True) + ";\n")

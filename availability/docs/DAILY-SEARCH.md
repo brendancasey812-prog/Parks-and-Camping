@@ -123,6 +123,13 @@ The site uses it for the usual season (median and range) until NPS posts a year'
 
 ## Bookable today (Recreation.gov), refreshed every run
 After the release readings: `python3 -I tools/bookable_now.py tools/readings/<today>.jsonl data/bookable.js <today>` (about 8 minutes).
+Then record each campground's season as its calendar shows it: `python3 -I tools/observed_seasons.py data/bookable.js data/observed.js <today>`.
+- It keeps, per campground and calendar year (2027, 2028 and on), the first and last nights open for reservations. Ranges only widen; nothing is removed.
+- The last night counts as final once nights at least 21 days past it have been released and none opened; until then the table shows "Not published".
+- The table uses these dates only when that year has no published season, or the published season is words without dates. Published dates always win.
+- `data/observed.js` is a data file: commit it with the other data every run. Never edit it by hand.
+
+Owner decision (2026-12-11): a Forest Service or BLM campground whose official page says it is open all year shows "Always open" in both season columns and "Yes" under Bookable (unless it is closed, or its booking calendar shows it booked up).
 It reads each campground's live booking calendar from today to the edge of its released window and writes whether a night can be
 booked now (and how many site-nights are open), is booked up, is not released yet, or is first-come / closed. The site's
 "Bookable today" column reads it. Commit data/bookable.js with the day's update.

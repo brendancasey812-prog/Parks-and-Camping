@@ -87,6 +87,15 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    return ok1&&a['Next release date']==='04/15/'+y0&&b['Next release date']==='04/15/'+(y0+1)&&a['First date of season'].startsWith('About ')&&a['First date of season'].endsWith('/'+y0)&&b['First date of season'].endsWith('/'+(y0+1))});
  await check('a season published for the year shows its dates; a year not published yet shows the usual date from NPS history (About) or the last published dates with their own year (North Pines 2027 vs 2028)',async()=>{const r=await prow(h,'yose-north-pines');await h.selectOption('#year',String(+(await h.inputValue('#year'))+1));await h.waitForTimeout(250);const b=await prow(h,'yose-north-pines');await h.selectOption('#year',(await h.$$eval('#year option',a=>a[0].value)));await h.waitForTimeout(250);
    return r['First date of season']==='04/15/2027'&&/^(About \d\d\/\d\d\/2028|\d\d\/\d\d\/2026)$/.test(b['First date of season'])});
+ await check('seasons: Forest Service and BLM campgrounds open all year read Always open and Bookable Yes; calendar seasons fill unpublished years',async()=>{
+   const ao=await h.$$eval('#parksBody tr',tr=>tr.map(r=>Object.fromEntries([...r.children].map(c=>[c.dataset.l,c.textContent.trim()]))).filter(x=>x['First date of season']==='Always open'));
+   if(ao.length<10) throw new Error('only '+ao.length+' Always open rows');
+   if(!ao.every(x=>x['Last date of season']==='Always open'&&x['Bookable']==='Yes'&&/^(NF|BLM)$/.test(x['Type']))) throw new Error(JSON.stringify(ao.find(x=>!(x['Bookable']==='Yes'&&/^(NF|BLM)$/.test(x['Type'])))));
+   const cl=await prow(h,'rg-232336'); if(cl['First date of season']!=='Open now') throw new Error('Crystal Lake first '+cl['First date of season']);
+   const ob=await h.evaluate(()=>Object.values(window.OBSERVED||{}).filter(v=>v['2027']&&v['2027'].f).length);
+   if(ob<100) throw new Error('only '+ob+' observed 2027 seasons');
+   return true;
+ });
  await check('official corrections: Crane Flat books 2 weeks ahead; Seacliff shows closed; Whiskeytown lists Oak Bottom',async()=>{const c=await prow(h,'nps-yosemite-national-park-crane-flat'),sc=await prow(h,'sp-seacliff-state-beach-seacliff');
    const wk=await h.$$eval('#parksBody tr[data-park=whiskeytown-national-recreation-area] td[data-l=Campground]',a=>a.map(x=>x.textContent));return c['How it opens']==='14 days ahead, daily'&&/^148/.test(c.Sites)&&sc['First date of season']==='Closed'&&sc['Next release date']==='Closed'&&wk.some(x=>/Oak Bottom Tent/.test(x))});
  await check('campgrounds named by their own name (Montaña de Oro → Islay Creek, 47 sites; Hazard Canyon horse camp listed)',async()=>{const r=await prow(h,'sp-monta-a-de-oro-state-park-monta-a-de-oro');
