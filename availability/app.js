@@ -331,16 +331,20 @@ function seasonEdges(s, Y) {
   const ob = obsSeason(s, Y);
   if ((sf.k === "old" || !t) && ob) return ob;                                                            // the booking calendar shows this year's season
   if (sf.k === "old" && ty && ty.open) return { first: "About " + isoMdy(E.iso(Y, ty.open[0], ty.open[1])), last: ty.close ? "About " + isoMdy(E.iso(Y, ty.close[0], ty.close[1])) : "Not published", k: "typ" };   // NPS history until the year is published
+  if (sf.k === "old" && /^(closed|not opening)\b[^(]*\b(for|in) (the )?20\d\d\b/i.test(t)) return { first: "Not published", last: "Not published", k: "old" };   // closed for an earlier year only
   if (/^closed\b/i.test(t) && !EDGE_RE.test(t)) return { first: "Closed", last: "Closed", k: sf.k };
   if (/year[- ]round/i.test(t) || (!t && ms && ms.length === 12)) { const ao = alwaysOpen(s) ? "Always open" : "Year-round"; return { first: ao, last: ao, k: sf.k, src: t }; }
   const m = t.match(EDGE_RE);
   if (m) {
     const m1 = capMon(m[2]), m2 = capMon(m[6]), i1 = MON3.indexOf(m1), i2 = MON3.indexOf(m2);
     let y2 = m[8] ? +m[8] : m[4] ? +m[4] + (i2 < i1 ? 1 : 0) : Y + (i2 < i1 ? 1 : 0), y1 = m[4] ? +m[4] : y2 - (i2 < i1 ? 1 : 0);
+    if (sf.k === "old") { const d = Y - y1, ab = v => /^\d/.test(v) ? "About " + v : v; return { first: ab(edgeLbl(m[1], m1, m[3], y1 + d)), last: ab(edgeLbl(m[5], m2, m[7], y2 + d)), k: "est", src: t }; }   // not published for this year yet: last year's dates
     return { first: edgeLbl(m[1], m1, m[3], y1), last: edgeLbl(m[5], m2, m[7], y2), k: sf.k, src: t, old: sf.k === "old" };
   }
   if (t && ms && ms.length) { const a = ms.find(x => !ms.includes(x === 1 ? 12 : x - 1)) || ms[0], b = ms.find(x => !ms.includes(x === 12 ? 1 : x + 1)) || ms[ms.length - 1];
     return { first: MON3[a - 1] + " " + Y, last: MON3[b - 1] + " " + (b < a ? Y + 1 : Y), k: sf.k, src: t, months: 1 }; }
+  const nd = sf.k === "old" && t.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*[-–]\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);   // "5/19/25-9/8/25": last year's dates
+  if (nd && !ob) { const yy = v => +v < 100 ? 2000 + +v : +v, d = Y - yy(nd[3]); return { first: "About " + isoMdy(E.iso(yy(nd[3]) + d, +nd[1], +nd[2])), last: "About " + isoMdy(E.iso(yy(nd[6]) + d, +nd[4], +nd[5])), k: "est", src: t }; }
   if (t && ob && !/closed/i.test(t)) return ob;                                                            // stated only in words: the calendar gives the dates
   if (t) return { first: t, last: "", k: sf.k, src: t, raw: 1, old: sf.k === "old" };   // stated, but not as dates ("Summer", "Varies")
   const B = s.rg && (window.BOOKABLE || {})[s.rg];
