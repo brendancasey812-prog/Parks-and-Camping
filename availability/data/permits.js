@@ -52,11 +52,11 @@ window.PERMITS = [
     summary: "", fees: "", group: "", conf: "good", check: [],
     openingsYear: "2027 season (Travel Yosemite)",
     openings: [
-      { name: "Lottery application", open: "12/01/2026", time: "12:00 AM", close: "12/31/2026 (the form also says 12/30; apply by the 30th)", release: "Winners emailed by end of February 2027; pay within 7 days", hike: "2027 camps: May Lake Jul 2 – Sep 8; Glen Aulin and Sunrise Jul 9 – Sep 5 (Merced Lake and Vogelsang not offered)", permits: "Unguided stays ($192–$202 adult a night with dinner and breakfast) and the guided 5-day loop ($1,495 adult); meals-only stays are not in the lottery" },
+      { name: "Lottery application", open: "12/01/2026", time: "12:00 AM", close: "12/31/2026", release: "Winners emailed by end of February 2027; pay within 7 days", hike: "2027 camps: May Lake Jul 2 – Sep 8; Glen Aulin and Sunrise Jul 9 – Sep 5 (Merced Lake and Vogelsang not offered)", permits: "Unguided stays ($192–$202 adult a night with dinner and breakfast) and the guided 5-day loop ($1,495 adult); meals-only stays are not in the lottery" },
       { name: "General availability", open: "After the lottery (spring 2027)", time: "", close: "Until booked", release: "First come, first served", hike: "Remaining 2027 dates", permits: "What the lottery did not fill, plus cancellations" }
     ],
     phases: [
-      { id: "hsc-lottery", access: "May Lake 07/02/2027 – 09/08/2027; Glen Aulin and Sunrise 07/09/2027 – 09/05/2027", label: "Lottery (2027 season)", kind: "oneTime", open: "2026-12-01T00:00", close: "2026-12-30T23:59", results: "By end of February 2027", what: "Apply on travelyosemite.com only", note: "" }
+      { id: "hsc-lottery", access: "May Lake 07/02/2027 – 09/08/2027; Glen Aulin and Sunrise 07/09/2027 – 09/05/2027", label: "Lottery (2027 season)", kind: "oneTime", open: "2026-12-01T00:00", close: "2026-12-31T23:59", results: "By end of February 2027", what: "Apply on travelyosemite.com only", note: "" }
     ],
     sources: [{ t: "Travel Yosemite: High Sierra Camp Lottery", u: "https://www.travelyosemite.com/stay/high-sierra-camps/high-sierra-camp-lottery" }, { t: "NPS: Yosemite lodging", u: "https://www.nps.gov/yose/planyourvisit/lodging.htm" }] }
 ,
