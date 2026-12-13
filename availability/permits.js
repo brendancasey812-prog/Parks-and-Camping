@@ -196,6 +196,15 @@ function renderRoll(now) {
     '<td data-l="7-day release (40%)">From ' + esc(dayT(x.rel)) + '<span class="when-t">7:00 AM, 7 days before each start date</span></td></tr>').join("") ||
     '<tr><td colspan="6" class="empty">No weekly lottery is running for the coming start dates.</td></tr>';
 }
+function renderTrailheads() {
+  const tb = document.querySelector("#ywTh tbody"), T = window.YOSE_TRAILHEADS || []; if (!tb) return;
+  const q = F.q.trim().toLowerCase(), ok = t => !q || /yosemite|wilderness|trailhead|backpack/.test(q) || (t.area + " " + t.name + " " + t.camp).toLowerCase().includes(q);
+  const rows = T.filter(ok);
+  $("#ywThCard").hidden = !rows.length;
+  const d = window.YOSE_TRAILHEADS_CHECKED; $("#ywThDay").textContent = d ? mdyI(d) : "";
+  tb.innerHTML = rows.map(t => '<tr><td data-l="Area">' + esc(t.area) + '</td><th scope="row" data-l="Trailhead">' + esc(t.name) + '</th><td data-l="Daily quota" class="num">' + (t.quota == null ? "—" : esc(t.quota)) + "</td>" +
+    '<td data-l="First night: where you can camp">' + esc(t.camp) + '</td><td data-l="John Muir Trail over Donohue Pass">' + (t.jmt === "Yes" ? "Yes" : "No") + '</td><td data-l="Road open">' + esc(t.road) + "</td></tr>").join("");
+}
 function render() {
   if ($("#vPermits").hidden) return;
   const D = CC.st.year, now = new Date(), steps = PERMITS.reduce((t, x) => t + x.phases.length, 0);
@@ -204,6 +213,7 @@ function render() {
   $("#pmAll tbody").innerHTML = rows.map(rowHtml).join("") || '<tr><td colspan="11" class="empty">No permits match. Clear the search or a filter.</td></tr>';
   $("#pmCount").textContent = rows.length + " of " + steps + " steps";
   renderRoll(now);
+  renderTrailheads();
   const on = Object.values(F.cf).some(v => v && v.length);
   $("#pmClear").hidden = !on && !F.q;
   $$("#pmAll thead th[data-k]").forEach(th => { th.classList.toggle("filtered", !!(F.cf[th.dataset.k] && F.cf[th.dataset.k].length)); if (th.dataset.k === F.sort) th.setAttribute("aria-sort", F.dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });

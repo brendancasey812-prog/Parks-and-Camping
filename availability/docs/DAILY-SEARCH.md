@@ -159,3 +159,10 @@ State parks: ReserveCalifornia opens each arrival 6 months to the day at 8:00 AM
 ReserveCalifornia's full facility list is served by a separate booking service that the scheduled task does not use. New state campgrounds come from each park's
 parks.ca.gov page (`place(...)` in `data/campgrounds.js`, with the page as the source). Parks run by a county or district (Dockweiler, Castaic Lake, Placerita Canyon,
 Lake Del Valle) are listed with "Other / concessionaire" as the booking site.
+
+
+## Yosemite wilderness trailheads (Permits tab)
+Run weekly (Sundays) or when Recreation.gov's permit page changes: `python3 -I tools/yose_trailheads.py data/yose-trailheads.js <today>`.
+- It reads every trailhead of the Yosemite wilderness permit (Recreation.gov permit 445859): name, code, daily quota for July of the coming season, the first-night camping rule and whether it allows the John Muir Trail over Donohue Pass.
+- Source: https://www.recreation.gov/permits/445859 (data from https://www.recreation.gov/api/permitcontent/445859).
+- If it prints "not placed in an area", a new trailhead was added: report it in the PR (the area table lives in the tool, which this job does not change).

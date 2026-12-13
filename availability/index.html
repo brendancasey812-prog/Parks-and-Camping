@@ -164,6 +164,10 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
           <p class="sub">Each week of start dates, when its lottery runs, when the leftovers go on sale (first come) and when the 7-day release opens. It moves on by itself: a new week is added every Sunday. Times Pacific. Source: Recreation.gov wilderness permit 445859.</p></div></div>
           <div class="tw" tabindex="-1"><table class="tbl" id="ywRoll"><thead><tr><th scope="col">Start dates</th><th scope="col">Now</th><th scope="col">Weekly lottery (apply)</th><th scope="col">Results / accept by</th><th scope="col">Leftovers on sale (first come)</th><th scope="col">7-day release (40%)</th></tr></thead><tbody></tbody></table></div>
         </div>
+        <div class="card flush" id="ywThCard"><div class="card-h"><div><h2>Yosemite wilderness trailheads: where to start</h2>
+          <p class="sub">Every trailhead a wilderness permit can start from (summer season). Your permit is for one trailhead, and its first night must follow that trailhead's camping rule. Daily quota: people a day Recreation.gov lists for the trailhead in July. Source: <a href="https://www.recreation.gov/permits/445859" target="_blank" rel="noopener">Recreation.gov wilderness permits</a>, read <span id="ywThDay"></span>.</p></div></div>
+          <div class="tw" tabindex="-1"><table class="tbl stack" id="ywTh"><thead><tr><th scope="col">Area</th><th scope="col">Trailhead</th><th scope="col">Daily quota</th><th scope="col">First night: where you can camp</th><th scope="col">John Muir Trail over Donohue Pass</th><th scope="col">Road open</th></tr></thead><tbody></tbody></table></div>
+        </div>
         <div class="card flush"><div class="card-h"><h2>Coming up</h2></div><div class="tw" tabindex="-1"><table class="tbl stack" id="pmSoon"><thead><tr><th scope="col">Park</th><th scope="col">Permit</th><th scope="col">Opens date</th><th scope="col">Opens time</th><th scope="col">Closes</th><th scope="col">Starts in</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody></tbody></table></div></div>
         <div id="pmList" class="pm-list"></div>
       </section>
@@ -197,6 +201,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
 <script src="data/sites.js"></script>
 <script src="data/roster.js"></script>
 <script src="data/permits.js"></script>
+<script src="data/yose-trailheads.js"></script>
 <script src="data/seasons.js"></script>
 <script src="data/campgrounds.js"></script>
 <script src="data/federal.js"></script>

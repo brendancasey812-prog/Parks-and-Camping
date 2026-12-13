@@ -100,6 +100,12 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const a=await prow(h,'nps-sequoia-kings-canyon-national-parks-atwell-mill'),b=await prow(h,'nps-sequoia-kings-canyon-national-parks-buckeye-flat'),sf=await prow(h,'nps-sequoia-kings-canyon-national-parks-south-fork');
    const fn=await h.evaluate(()=>(window.BOOKABLE['10044710']||{}).n),want=fn&&fn.slice(5,7)+'/'+fn.slice(8,10)+'/'+fn.slice(0,4);
    return (a['First date of season']===want||/^About 05\/20\/20\d\d$/.test(a['First date of season']))&&/^About 10\/13\/20\d\d$/.test(a['Last date of season'])&&b['First date of season']==='Not published'&&sf['First date of season']==='Closed'});
+ await check('Permits: Yosemite wilderness trailheads list every summer trailhead with quota and first-night rule (May Lake: High Sierra Camp backpackers camp)',async()=>{
+   await h.evaluate(()=>{location.hash='#/permits'});await h.waitForSelector('#ywTh tbody tr');
+   const r=await h.$$eval('#ywTh tbody tr',tr=>tr.map(x=>Object.fromEntries([...x.children].map(c=>[c.dataset.l,c.textContent.trim()]))));
+   await h.evaluate(()=>{location.hash='#/parks'});await h.waitForTimeout(200);
+   const ml=r.find(x=>x.Trailhead==='May Lake'),ly=r.find(x=>x.Trailhead==='Lyell Canyon');
+   return r.length>=50&&ml&&/Backpackers Campground/.test(ml['First night: where you can camp'])&&/^\d+$/.test(ml['Daily quota'])&&ly&&ly['John Muir Trail over Donohue Pass']==='Yes'});
  await check('official corrections: Crane Flat books 2 weeks ahead; Seacliff shows closed; Whiskeytown lists Oak Bottom',async()=>{const c=await prow(h,'nps-yosemite-national-park-crane-flat'),sc=await prow(h,'sp-seacliff-state-beach-seacliff');
    const wk=await h.$$eval('#parksBody tr[data-park=whiskeytown-national-recreation-area] td[data-l=Campground]',a=>a.map(x=>x.textContent));return c['How it opens']==='14 days ahead, daily'&&/^148/.test(c.Sites)&&sc['First date of season']==='Closed'&&sc['Next release date']==='Closed'&&wk.some(x=>/Oak Bottom Tent/.test(x))});
  await check('campgrounds named by their own name (Montaña de Oro → Islay Creek, 47 sites; Hazard Canyon horse camp listed)',async()=>{const r=await prow(h,'sp-monta-a-de-oro-state-park-monta-a-de-oro');
