@@ -320,8 +320,9 @@ const isShutRaw = s => s.status === "closed" || /^closed\b/i.test(String(seasonF
 // The season as this year's booking calendar shows it (tools/observed_seasons.py): first and last nights open for reservations.
 // The last night counts once nights well past it were released and none opened; until then it is "Not published".
 // Recreation.gov has next season loaded on the calendar but none of it released yet: on a rolling window its first night is the season's first night
-// (monthly or block releases load the calendar a block at a time, so their first loaded night is not the season's start)
-const planFirst = (s, Y) => { const B = s.rg && (window.BOOKABLE || {})[s.rg]; return (s.rule.kind === "rolling" || s.rule.kind === "days") && B && B.st === "nyr" && B.n && B.n.startsWith(Y + "-") ? B.n : null; };
+// (monthly or block releases load the calendar a block at a time, so their first loaded night is not the season's start;
+// Yosemite loads its Tioga Road calendars in half-month blocks too, and NPS's own opening history is used there instead)
+const planFirst = (s, Y) => { const B = s.rg && (window.BOOKABLE || {})[s.rg]; return (s.rule.kind === "rolling" || s.rule.kind === "days") && !(window.YOSE_TYPICAL || {})[s.id] && B && B.st === "nyr" && B.n && B.n.startsWith(Y + "-") ? B.n : null; };
 function obsSeason(s, Y) {
   const o = s.rg && ((window.OBSERVED || {})[s.rg] || {})[Y];
   if (!o) { const fn = planFirst(s, Y); return fn ? { first: isoMdy(fn), last: "Not published", k: "plan" } : null; }
