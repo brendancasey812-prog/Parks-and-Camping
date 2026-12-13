@@ -134,7 +134,7 @@ for c in cur:
     have.setdefault(nkey(c["name"]), []).append(c)
 
 # Recreation.gov facilities that are the same campground as a row already on the site, under a different name
-SAME = {"232460": ["seki-dorst"], "232461": ["seki-lodgepole"], "232498": ["chis-scorpion"], "10190967": ["chis-prisoners-harbor-santa-cruz-island"],
+SAME = {"234753": ["nps-sequoia-kings-canyon-national-parks-canyon-view"], "232460": ["seki-dorst"], "232461": ["seki-lodgepole"], "232498": ["chis-scorpion"], "10190967": ["chis-prisoners-harbor-santa-cruz-island"],
   "232501": ["nps-channel-islands-national-park-san-miguel-island-cuyler-harbor"], "232500": ["nps-channel-islands-national-park-santa-barbara-island-landing-cove"],
   "232499": ["nps-channel-islands-national-park-santa-cruz-island-del-norte-backcountry"], "232497": ["nps-channel-islands-national-park-santa-rosa-island-water-canyon"],
   "232455": ["nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-group--dry-creek-group"],

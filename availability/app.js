@@ -135,7 +135,8 @@ function seasonFor(s, Y) {
 function seasonStart(s, Y) {
   const sf = seasonFor(s, Y), ty = (window.YOSE_TYPICAL || {})[s.id];
   const ob = s.rg && ((window.OBSERVED || {})[s.rg] || {})[Y];
-  if (sf.k === "old" && ob && ob.f > (ob.a || "") && ob.f !== Y + "-01-01") return ob.f;          // this year's first night, from the booking calendar
+  if (sf.k === "old" && ob && ob.f > (ob.a || "") && ob.f !== Y + "-01-01") return ob.f;
+  if ((sf.k === "old" || sf.k === "none") && planFirst(s, Y)) return planFirst(s, Y);          // this year's first night, from the booking calendar
   if (sf.k === "old" && ty && ty.open) return E.iso(Y, ty.open[0], ty.open[1]);   // not published yet: its usual opening (official history)
   const ms = s.resMonths || s.open, t = sf.t;
   const rg = String(t || "").match(/^(?:Early |Mid-|Late )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*(\d{1,2})?\s*[–-]/);   // "Jul 1 – Sep 27, 2026": the season's own first night
@@ -186,6 +187,8 @@ const reopens = s => E.monthsLabel(s.resMonths || s.open).split(/[–,]/)[0];
 const nextCell = s => { const n = nextOf(s), x = n && thruOf(s); if (x && x.off) return '<span class="nv">Closed for the season</span><small>reopens ' + esc(reopens(s)) + "</small>"; if (!n) return '<span class="nv">' + (s.rule.kind === "block" ? "Not published" : "—") + "</span>";
   return "<b>" + esc(n.from === n.to ? isoMdy(n.from) : isoMdy(n.from) + " – " + isoMdy(n.to)) + "</b><small>opens " + esc(fmtDOnly(n.at) + " " + fmtTime(n.at)) + "</small>"; };
 const thruCell = s => { if (isShut(s)) return '<span class="nv">Closed</span>'; const x = thruOf(s);
+  const B = s.rg && (window.BOOKABLE || {})[s.rg];
+  if (x.k === "date" && !x.off && B && B.st === "nyr" && !B.t) return '<span class="nv">Not released yet</span>';   // the calendar has no released nights at all
   return x.k !== "date" ? '<span class="nv">' + esc(x.t.replace(/ \(first-come\)$/, "")) + "</span>" : x.off ? '<span class="nv">Closed for the season</span>' : esc(x.t); };
 const hoursUntil = at => (at - new Date()) / 36e5;
 const STATUS_TEXT = { lottery: "By lottery (see Permits and lotteries)", blockopen: "Open now (released in a block)", notyet: "Not released yet; next release date not published", past: "That date has passed", closed: "Closed", walk: "No reservations that month", fcfs: "First-come, first-served", unknown: "Release rule not verified" };
@@ -309,15 +312,19 @@ const EDGE_RE = new RegExp("(early |mid-|late )?" + MON_RE + "(?:\\s+(\\d{1,2}))
 const capMon = m => m.charAt(0).toUpperCase() + m.slice(1, 3).toLowerCase();
 const edgeLbl = (pre, mon, day, y) => day ? isoMdy(E.iso(y, MON3.indexOf(mon) + 1, +day)) : (pre ? pre.trim().replace(/^./, c => c.toUpperCase()) + (pre.trim().endsWith("-") ? "" : " ") : "") + mon + " " + y;
 // closed with no season to book (fire, construction): not just closed for the winter
-const isShut = s => s.status === "closed" || (seasonEdges(s, st.year) || {}).first === "Closed" || (B => B.st === "closed" && B.n && B.n > addDaysISO(todayPT(), 380))((window.BOOKABLE || {})[s.rg] || {});   // the calendar shows every night of the next year closed
+const isShut = s => s.status === "closed" || new RegExp("^(closed|not opening)\\b[^(]*\\b(for|in) (the )?" + todayPT().slice(0, 4) + "\\b", "i").test(String(openTxt(s) || "")) ||   // closed for this whole year
+ (seasonEdges(s, st.year) || {}).first === "Closed" || (B => B.st === "closed" && B.n && B.n > addDaysISO(todayPT(), 380))((window.BOOKABLE || {})[s.rg] || {});   // the calendar shows every night of the next year closed
 // Forest Service and BLM campgrounds whose official page says they are open all year: open to camp any day, per the agency's policy
 const alwaysOpen = s => (s.agency === "USFS" || s.agency === "BLM") && !isShutRaw(s) && /year[- ]round/i.test(String(seasonFor(s, st.year).t || ""));
 const isShutRaw = s => s.status === "closed" || /^closed\b/i.test(String(seasonFor(s, st.year).t || ""));
 // The season as this year's booking calendar shows it (tools/observed_seasons.py): first and last nights open for reservations.
 // The last night counts once nights well past it were released and none opened; until then it is "Not published".
+// Recreation.gov has next season loaded on the calendar but none of it released yet: on a rolling window its first night is the season's first night
+// (monthly or block releases load the calendar a block at a time, so their first loaded night is not the season's start)
+const planFirst = (s, Y) => { const B = s.rg && (window.BOOKABLE || {})[s.rg]; return (s.rule.kind === "rolling" || s.rule.kind === "days") && B && B.st === "nyr" && B.n && B.n.startsWith(Y + "-") ? B.n : null; };
 function obsSeason(s, Y) {
   const o = s.rg && ((window.OBSERVED || {})[s.rg] || {})[Y];
-  if (!o) return null;
+  if (!o) { const fn = planFirst(s, Y); return fn ? { first: isoMdy(fn), last: "Not published", k: "plan" } : null; }
   const pv = ((window.OBSERVED || {})[s.rg] || {})[Y - 1];
   const carried = o.f === Y + "-01-01" && pv && pv.l === (Y - 1) + "-12-31";                  // open straight through New Year: the season began last year
   const fromStart = o.f > (o.a || "") && !carried, allYear = o.x && o.f === Y + "-01-01" && o.l === Y + "-12-31" && fromStart;
@@ -329,7 +336,7 @@ function seasonEdges(s, Y) {
   const sf = seasonFor(s, Y), t = String(sf.t || ""), ms = s.resMonths || s.open;
   const ty = (window.YOSE_TYPICAL || {})[s.id];
   const ob = obsSeason(s, Y);
-  if ((sf.k === "old" || !t) && ob) return ob;                                                            // the booking calendar shows this year's season
+  if ((sf.k === "old" || !t) && ob && ob.k !== "plan") return ob;                                                            // the booking calendar shows this year's season
   if (sf.k === "old" && ty && ty.open) return { first: "About " + isoMdy(E.iso(Y, ty.open[0], ty.open[1])), last: ty.close ? "About " + isoMdy(E.iso(Y, ty.close[0], ty.close[1])) : "Not published", k: "typ" };   // NPS history until the year is published
   if (sf.k === "old" && /^(closed|not opening)\b[^(]*\b(for|in) (the )?20\d\d\b/i.test(t)) return { first: "Not published", last: "Not published", k: "old" };   // closed for an earlier year only
   if (/^closed\b/i.test(t) && !EDGE_RE.test(t)) return { first: "Closed", last: "Closed", k: sf.k };
@@ -338,13 +345,14 @@ function seasonEdges(s, Y) {
   if (m) {
     const m1 = capMon(m[2]), m2 = capMon(m[6]), i1 = MON3.indexOf(m1), i2 = MON3.indexOf(m2);
     let y2 = m[8] ? +m[8] : m[4] ? +m[4] + (i2 < i1 ? 1 : 0) : Y + (i2 < i1 ? 1 : 0), y1 = m[4] ? +m[4] : y2 - (i2 < i1 ? 1 : 0);
-    if (sf.k === "old") { const d = Y - y1, ab = v => /^\d/.test(v) ? "About " + v : v; return { first: ab(edgeLbl(m[1], m1, m[3], y1 + d)), last: ab(edgeLbl(m[5], m2, m[7], y2 + d)), k: "est", src: t }; }   // not published for this year yet: last year's dates
+    if (sf.k === "old") { const d = Y - y1, ab = v => /^\d/.test(v) ? "About " + v : v; return { first: ob && ob.k === "plan" ? ob.first : ab(edgeLbl(m[1], m1, m[3], y1 + d)), last: ab(edgeLbl(m[5], m2, m[7], y2 + d)), k: "est", src: t }; }   // not published for this year yet: last year's dates
     return { first: edgeLbl(m[1], m1, m[3], y1), last: edgeLbl(m[5], m2, m[7], y2), k: sf.k, src: t, old: sf.k === "old" };
   }
   if (t && ms && ms.length) { const a = ms.find(x => !ms.includes(x === 1 ? 12 : x - 1)) || ms[0], b = ms.find(x => !ms.includes(x === 12 ? 1 : x + 1)) || ms[ms.length - 1];
     return { first: MON3[a - 1] + " " + Y, last: MON3[b - 1] + " " + (b < a ? Y + 1 : Y), k: sf.k, src: t, months: 1 }; }
   const nd = sf.k === "old" && t.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*[-–]\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);   // "5/19/25-9/8/25": last year's dates
   if (nd && !ob) { const yy = v => +v < 100 ? 2000 + +v : +v, d = Y - yy(nd[3]); return { first: "About " + isoMdy(E.iso(yy(nd[3]) + d, +nd[1], +nd[2])), last: "About " + isoMdy(E.iso(yy(nd[6]) + d, +nd[4], +nd[5])), k: "est", src: t }; }
+  if ((sf.k === "old" || !t) && ob) return ob;
   if (t && ob && !/closed/i.test(t)) return ob;                                                            // stated only in words: the calendar gives the dates
   if (t) return { first: t, last: "", k: sf.k, src: t, raw: 1, old: sf.k === "old" };   // stated, but not as dates ("Summer", "Varies")
   const B = s.rg && (window.BOOKABLE || {})[s.rg];
