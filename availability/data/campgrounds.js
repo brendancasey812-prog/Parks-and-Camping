@@ -78,9 +78,10 @@
   const RGW = (rg, w) => ({ t: "Recreation.gov campground record: reservation window " + w + " (read 11/17/2026)", u: "https://www.recreation.gov/camping/campgrounds/" + rg });
   [["seki-dorst", "232460", 1], ["nps-sequoia-kings-canyon-national-parks-atwell-mill", "10044710", 1], ["nps-sequoia-kings-canyon-national-parks-buckeye-flat", "249982", 1],
    [SEKI + "moraine", "10044761", 1], [SEKI + "sheep-creek", "10044765", 1], [SEKI + "sunset", "234752", 1],
-   ["seki-lodgepole", "232461", 4], ["seki-azalea", "10124502", 4], [SEKI + "sentinel", "253917", 4]].forEach(([id, rg, m]) => {
+   ["seki-lodgepole", "232461", 4], ["seki-azalea", "10124502", 4], [SEKI + "sentinel", "253917", 4], [SEKI + "canyon-view", "234753", 4], [SEKI + "potwisha", "249979", 4]].forEach(([id, rg, m]) => {
     const r = S.find(s => s.id === id); if (!r || r.rule.kind !== "rolling" || r.rule.months !== m) return;
     r.check = r.check.filter(c => c !== "rule"); r.sources = [RGW(rg, m + (m === 1 ? " month" : " months"))].concat(r.sources); });
+  { const cr = S.find(s => s.id === SEKI + "crystal-springs"); if (cr && cr.rule.kind === "days" && cr.rule.days === 2) { cr.check = cr.check.filter(c => c !== "rule"); cr.sources = [{ t: "Recreation.gov campground record: reservation window 2 days (read 12/13/2026)", u: "https://www.recreation.gov/camping/campgrounds/10124445" }].concat(cr.sources); } }
   { const cs = S.find(s => s.id === "seki-cold-springs"); if (cs) { Object.assign(cs, { system: "rec", rule: { kind: "rolling", months: 1, time: "07:00" }, walkup: undefined, walkupNote: "" });
       cs.check = cs.check.filter(c => c !== "rule"); if (!cs.check.includes("walkup")) cs.check.push("walkup"); cs.sources = [RGW("246864", "1 month; the 2027 calendar lists every night from 07/01/2027 as not yet released")].concat(cs.sources); } }
   { const np = S.find(s => s.id === "yose-north-pines"); if (np) { np.rule = Object.assign({}, np.rule, { holdUntil: "2027-02-15", holdFrom: "2027-04-15" });

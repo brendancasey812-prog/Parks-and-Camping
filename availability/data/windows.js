@@ -18,6 +18,7 @@ window.RECGOV_WINDOWS = {"234555":{"months":12,"note":"Rolling 12 months, a new 
     if (w.fcfs) { s.system = "fcfs"; s.rule = { kind: "none" }; s.walkup = "only"; s.walkupNote = "First-come, first-served: every night is listed as not reservable on Recreation.gov"; drop("rule"); drop("walkup"); }
     else if (w.monthly) { s.rule = { kind: "monthly", blockStart: 15, monthsAhead: w.monthly, time: "07:00" }; drop("rule"); }
     else if (w.months) { s.rule = { kind: "rolling", months: w.months, time: "07:00" }; drop("rule"); }
+    else if ("block" in w && !w.block && s.rule.kind === "rolling") { drop("rule"); s.sources = [{ t: "Recreation.gov campground record: reservation window " + s.rule.months + (s.rule.months === 1 ? " month" : " months") + "; nothing of next season released yet", u: "https://www.recreation.gov/camping/campgrounds/" + s.rg }].concat(s.sources); return; }   // no release date seen: the campground's own published window stands
     else if ("block" in w) { s.rule = { kind: "block", through: w.block || null, season: !!w.season }; drop("rule"); }
     s.sources = [src].concat(s.sources);
   });
