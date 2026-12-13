@@ -166,3 +166,12 @@ Run weekly (Sundays) or when Recreation.gov's permit page changes: `python3 -I t
 - It reads every trailhead of the Yosemite wilderness permit (Recreation.gov permit 445859): name, code, daily quota for July of the coming season, the first-night camping rule and whether it allows the John Muir Trail over Donohue Pass.
 - Source: https://www.recreation.gov/permits/445859 (data from https://www.recreation.gov/api/permitcontent/445859).
 - If it prints "not placed in an area", a new trailhead was added: report it in the PR (the area table lives in the tool, which this job does not change).
+
+## Yosemite wilderness map (Permits tab)
+Run weekly with the trailheads: `python3 -I tools/yose_gis.py data/yose-gis.js <today>`.
+- Source: Yosemite National Park's own GIS layers on the NPS public ArcGIS services (https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/):
+  YOSE_POI_Campgrounds (campgrounds, horse camps, the 4 backpackers' campgrounds), YOSE_PointsOfInterest with POITYPE "Backcountry Campsite"
+  (Little Yosemite Valley and the High Sierra Camps' backpacker camps), YOSE_POI_Trailheads, and YOSE_WildernessItineraries (zones; CampingAllowed Yes/No).
+- Backpackers' campgrounds rule (Recreation.gov permit 445859 and https://www.nps.gov/yose/planyourvisit/bpcamp.htm): wilderness permit holders only,
+  the night before and after a trip, no reservations, $8 per person per night paid in the Recreation.gov app.
+- Report in the PR any change in the number of camps, trailheads or no-camping zones. The base map (USGS The National Map topo tiles) loads in the visitor's browser.

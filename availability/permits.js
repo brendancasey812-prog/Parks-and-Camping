@@ -205,6 +205,58 @@ function renderTrailheads() {
   tb.innerHTML = rows.map(t => '<tr><td data-l="Area">' + esc(t.area) + '</td><th scope="row" data-l="Trailhead">' + esc(t.name) + '</th><td data-l="Daily quota" class="num">' + (t.quota == null ? "—" : esc(t.quota)) + "</td>" +
     '<td data-l="First night: where you can camp">' + esc(t.camp) + '</td><td data-l="John Muir Trail over Donohue Pass">' + (t.jmt === "Yes" ? "Yes" : "No") + '</td><td data-l="Road open">' + esc(t.road) + "</td></tr>").join("");
 }
+/* Yosemite wilderness map: loaded only when the card is opened (Leaflet + data/yose-gis.js), USGS topo base map */
+const YM_COL = { campground: "#2563eb", horse: "#7c3aed", backpackers: "#ea580c", wilderness: "#16a34a" };
+const YM_HOW = {
+  campground: "Campground. Reserve on Recreation.gov; see the Camping tab for its release dates.",
+  horse: "Horse camp, for groups with stock. Reserve on Recreation.gov.",
+  backpackers: "Backpackers' campground: wilderness permit holders only, the night before and the night after a wilderness trip. No reservation; $8 per person per night, paid in the Recreation.gov app.",
+  wilderness: "Backcountry backpacker camp, covered by your wilderness permit. Some trailheads require your first night here (see the trailhead rules)."
+};
+const ymKey = s => String(s).toLowerCase().replace(/\(.*?\)/g, "").replace(/trailhead|campground|\bof\b|\btrail\b/g, "").replace(/[^a-z]/g, "");
+const YM_ALIAS = { baselinecamproad: ["Base Line Camp Road"], lukenstolukenslake: ["Luken → Lukens Lake"], lukenstoyosemitecreek: ["Lukens Lake → Yosemite Creek"], sunriselakes: ["Sunrise"],
+  doglake: ["Young Lakes via Dog Lake"], gaylorlakes: ["Gaylor Creek/Lake (cross-country only)"], mirrorlake: ["Mirror Lake → Snow Creek"], ostrander: ["Ostrander (Lost Bear Meadow)"], pohono: ["Pohono Trail (Wawona Tunnel/Bridalveil Parking)"],
+  glacierpoint: ["Glacier Point → Illilouette", "Glacier Point → Little Yosemite Valley", "Pohono Trail (Glacier Point)"], whitewolf: ["White Wolf Campground", "White Wolf → Aspen Valley", "White Wolf → Pate Valley", "White Wolf → Smith Meadow"],
+  yosemitecreekcampground: ["Yosemite Creek"], glenaulin: ["Glen Aulin", "Glen Aulin → Cold Canyon/Waterwheel (pass through)", "Young Lakes via Glen Aulin Trail"], lyellcanyon: ["Lyell Canyon", "Lyell", "Rafferty Creek → Vogelsang"],
+  maylaketosnowcreek: ["May Lake → Snow Creek"], maylake: ["May Lake"], hetchhetchy: ["Rancheria Falls", "Beehive Meadows"], sentineldome: ["Pohono Trail (Taft Point)"],
+  cathedrallakes: ["Cathedral Lakes", "Budd Creek (cross-country only)"], elizabethlake: ["Nelson Lake (cross-country only)"] };
+function ymPermits(gisName) {
+  const T = window.YOSE_TRAILHEADS || [], base = ymKey(gisName);
+  if (YM_ALIAS[base]) return T.filter(t => YM_ALIAS[base].includes(t.name));
+  const hit = T.filter(t => { const k = ymKey(t.name.replace(/→.*/, "")); return k && (k === base || (base.length > 5 && k.startsWith(base))); });
+  return hit;
+}
+function ymPopTh(t) {
+  const P = ymPermits(t.name);
+  if (!P.length) return "<b>" + esc(t.name) + "</b>Not a Yosemite wilderness permit trailhead. Day hikes start here; for a trail that starts outside the park, the permit comes from the national forest it starts in.";
+  return "<b>" + esc(t.name) + "</b>Wilderness permit trailhead" + (P.length > 1 ? "s" : "") + ":<ul>" + P.map(p => "<li><b style=\"display:inline\">" + esc(p.name) + "</b>: " + (p.quota == null ? "" : esc(p.quota) + " people a day. ") + esc(p.camp) + "</li>").join("") + "</ul>";
+}
+let ymMap = null;
+function ymLoad(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function openYoseMap() {
+  if (ymMap) { ymMap.invalidateSize(); return; }
+  const el = $("#ywMap"); if (!el) return;
+  try {
+    if (!window.L) { const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../vendor/leaflet.css"; document.head.appendChild(css); await ymLoad("../vendor/leaflet.js"); }
+    if (!window.YOSE_GIS) await ymLoad("data/yose-gis.js");
+  } catch (e) { el.textContent = "The map could not load. Check your connection and open it again."; return; }
+  if (ymMap) return;
+  const G = window.YOSE_GIS; $("#ywMapDay").textContent = window.YOSE_GIS_CHECKED ? mdyI(window.YOSE_GIS_CHECKED) : "";
+  ymMap = L.map(el, { zoomControl: true, scrollWheelZoom: false, tap: true }).setView([37.83, -119.5], 10);
+  L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "USGS The National Map" }).addTo(ymMap);
+  const info = $("#ywMapInfo"), show = h => { info.innerHTML = h; };
+  const zl = L.layerGroup().addTo(ymMap);
+  G.zones.forEach(z => { const pg = L.polygon(z.rings.map(poly => poly.map(r => r.map(c => [c[1], c[0]]))), z.camp ? { color: "#15803d", weight: .6, opacity: .45, fill: false, interactive: false } : { color: "#dc2626", weight: 1, fillColor: "#dc2626", fillOpacity: .2 });
+    if (!z.camp) pg.on("click", () => show("<b>" + esc(z.name || "No camping area") + "</b>No camping in this area" + (z.area ? " (" + esc(z.area) + ")" : "") + ".")); pg.addTo(zl); });
+  const tl = L.layerGroup().addTo(ymMap);
+  G.trailheads.forEach(t => L.circleMarker(t.ll, { radius: 5, color: "#fff", weight: 1.5, fillColor: "#111827", fillOpacity: 1 }).on("click", () => show(ymPopTh(t))).addTo(tl));
+  const cl = L.layerGroup().addTo(ymMap);
+  G.camps.forEach(c => { const nm = c.kind === "wilderness" && /High Sierra Camp/.test(c.name) ? c.name.replace(" High Sierra Camp", " backpacker camp (by the High Sierra Camp)") : c.name;
+    L.circleMarker(c.ll, { radius: 7, color: "#fff", weight: 2, fillColor: YM_COL[c.kind], fillOpacity: 1 }).on("click", () => show("<b>" + esc(nm) + "</b>" + esc(YM_HOW[c.kind]))).addTo(cl); });
+  L.control.layers(null, { "Campgrounds and camps": cl, "Trailheads": tl, "Wilderness zones": zl }, { collapsed: true }).addTo(ymMap);
+  const all = L.latLngBounds(G.camps.map(c => c.ll)); ymMap.fitBounds(all.pad(.08));
+}
+document.addEventListener("toggle", e => { if (e.target && e.target.id === "ywMapCard" && e.target.open) openYoseMap(); }, true);
 function render() {
   if ($("#vPermits").hidden) return;
   const D = CC.st.year, now = new Date(), steps = PERMITS.reduce((t, x) => t + x.phases.length, 0);

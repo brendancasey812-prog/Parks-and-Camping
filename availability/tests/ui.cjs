@@ -4,7 +4,7 @@ const ROOT=path.join(__dirname,'..','..'),MIME={'.html':'text/html','.js':'text/
 const srv=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',MIME[path.extname(f)]||'application/octet-stream');r.end(d)})});
 let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await fn())}catch(e){err=e.message.split('\n')[0]}n++;if(!ok)bad++;console.log((ok?'PASS':'FAIL')+' | '+name+(err?' | '+err:''))};
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL_=`http://127.0.0.1:${srv.address().port}/availability/`;const b=await chromium.launch();
- const open=async(o={},st)=>{const ctx=await b.newContext({viewport:{width:1280,height:900},acceptDownloads:true,...o});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>m.type()==='error'&&p.errs.push(m.text()));
+ const open=async(o={},st)=>{const ctx=await b.newContext({viewport:{width:1280,height:900},acceptDownloads:true,...o});const p=await ctx.newPage();await p.route(/basemap\.nationalmap\.gov/,r=>r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=','base64')}));p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>m.type()==='error'&&p.errs.push(m.text()));
   await p.goto(URL_);await p.evaluate(s=>{localStorage.clear();if(s)localStorage.setItem('cc-state',JSON.stringify(s))},st);await p.reload();await p.waitForTimeout(400);return p};
  const rows=p=>p.$$eval('#parksBody tr',e=>e.map(r=>({id:r.dataset.id,t:r.textContent})));
  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
@@ -106,6 +106,17 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    await h.evaluate(()=>{location.hash='#/parks'});await h.waitForTimeout(200);
    const ml=r.find(x=>x.Trailhead==='May Lake'),ly=r.find(x=>x.Trailhead==='Lyell Canyon');
    return r.length>=50&&ml&&/Backpackers Campground/.test(ml['First night: where you can camp'])&&/^\d+$/.test(ml['Daily quota'])&&ly&&ly['John Muir Trail over Donohue Pass']==='Yes'});
+ await check('Permits: Yosemite wilderness map opens from the park GIS data (campgrounds, backpacker camps, trailheads, no-camping zones) and a tapped trailhead shows its quota and first-night rule',async()=>{
+   await h.evaluate(()=>{location.hash='#/permits'});await h.waitForSelector('#ywMapCard');
+   const pre=await h.evaluate(()=>!!window.YOSE_GIS);
+   await h.evaluate(()=>{const d=document.querySelector('#ywMapCard');d.open=true});
+   await h.waitForFunction(()=>document.querySelectorAll('#ywMap path.leaflet-interactive').length>=100,{timeout:15000});
+   const g=await h.evaluate(()=>({c:YOSE_GIS.camps.length,bp:YOSE_GIS.camps.filter(x=>x.kind==='backpackers').length,w:YOSE_GIS.camps.filter(x=>x.kind==='wilderness').length,t:YOSE_GIS.trailheads.length,z:YOSE_GIS.zones.filter(z=>!z.camp).length}));
+   const ml=await h.evaluate(()=>{const i=YOSE_GIS.trailheads.findIndex(x=>x.name==='May Lake Trailhead');return i});
+   await h.locator('#ywMap path.leaflet-interactive[fill="#111827"]').nth(ml).dispatchEvent('click');await h.waitForTimeout(150);
+   const info=await h.$eval('#ywMapInfo',e=>e.textContent);
+   await h.evaluate(()=>{document.querySelector('#ywMapCard').open=false;location.hash='#/parks'});await h.waitForTimeout(200);
+   return !pre&&g.c>=20&&g.bp===4&&g.w===6&&g.t>=70&&g.z>=5&&/May Lake/.test(info)&&/people a day/.test(info)&&/Backpackers Campground/.test(info)});
  await check('official corrections: Crane Flat books 2 weeks ahead; Seacliff shows closed; Whiskeytown lists Oak Bottom',async()=>{const c=await prow(h,'nps-yosemite-national-park-crane-flat'),sc=await prow(h,'sp-seacliff-state-beach-seacliff');
    const wk=await h.$$eval('#parksBody tr[data-park=whiskeytown-national-recreation-area] td[data-l=Campground]',a=>a.map(x=>x.textContent));return c['How it opens']==='14 days ahead, daily'&&/^148/.test(c.Sites)&&sc['First date of season']==='Closed'&&sc['Next release date']==='Closed'&&wk.some(x=>/Oak Bottom Tent/.test(x))});
  await check('campgrounds named by their own name (Montaña de Oro → Islay Creek, 47 sites; Hazard Canyon horse camp listed)',async()=>{const r=await prow(h,'sp-monta-a-de-oro-state-park-monta-a-de-oro');
