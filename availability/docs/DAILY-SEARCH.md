@@ -181,7 +181,11 @@ Run weekly with the trailheads: `python3 -I tools/yose_gis.py data/yose-gis.js <
 Run weekly, after the federal and Oregon rebuilds:
 `NODE_PATH=/opt/node-tools/node_modules node tools/camp_rows.cjs > /tmp/rows.json && python3 -I tools/camp_geo.py /tmp/rows.json data/camp-geo.js <today>`.
 - Coordinates come only from official records, in this order: the Recreation.gov facility record (data/federal.js) or Oregon State Parks page (data/oregon.js);
-  the Recreation.gov campground record (https://www.recreation.gov/api/camps/campgrounds/<id>); the park's own GIS (Yosemite and Joshua Tree layers on the NPS public ArcGIS services);
-  for California State Parks, the park's location in the "Directions" link of its parks.ca.gov page (kind "p": drawn as a dashed ring, "the campground itself may be elsewhere in the park").
-- The tool prints the rows it could not place; report the count in the PR. Off-highway parks (ohv.parks.ca.gov) are not reachable from this environment.
+  the Recreation.gov campground record (https://www.recreation.gov/api/camps/campgrounds/<id>), or the middle of its campsites' locations when the record has none or a wrong one;
+  the park's own NPS data file (https://www.nps.gov/<park>/structured_data_<park>.json, its campground list with locations);
+  the Forest Service campground page ("Latitude / Longitude" under Getting There); the park's own GIS (Yosemite and Joshua Tree layers on the NPS public ArcGIS services);
+  for California State Parks, the park's location in the "Directions" or map link of its parks.ca.gov / ohv.parks.ca.gov page.
+- Kind "p" (park point: drawn as a dashed ring, "the campground itself may be elsewhere in the park"): state park locations, and NPS campgrounds the park's data file does not list
+  (Oak Bottom, Crags, Devils Postpile, Glacier Point Ski Hut), which are shown at the park's visitor center.
+- The tool prints the rows it could not place; report the count in the PR.
 - The base map is USGS The National Map (Topo, which names lakes, peaks, parks and their boundaries; and Imagery with names). It loads in the visitor's browser.
