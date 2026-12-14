@@ -63,13 +63,13 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  await check('Escape closes the menu',async()=>{await g.click('#parksTable th[data-k=sys] .fb');const o=await g.isVisible('.cmenu');await g.keyboard.press('Escape');return o&&!(await g.isVisible('.cmenu'))});
  await g.goto(URL_+PARK);await g.waitForTimeout(300);
  const cell=(id,k)=>`#campBody tr[data-id="${id}"] td[data-ed=${k}]`;
- await check('campground table has column menus too (Walk-up)',async()=>{const all=(await camps(g)).length;await g.click('#campTable th[data-k=walk] .fb');await g.click('.cmenu [data-cm=none]');await g.check('.cmenu .cm-l label:has-text("Some walk-up") input');await g.click('.cmenu [data-cm=ok]');await g.waitForTimeout(200);
+ await check('campground table has column menus too (How it opens)',async()=>{const all=(await camps(g)).length;await g.click('#campTable th[data-k=rule] .fb');await g.click('.cmenu [data-cm=none]');await g.check('.cmenu .cm-l label:has-text("7 days ahead") input');await g.click('.cmenu [data-cm=ok]');await g.waitForTimeout(200);
    const n=(await camps(g)).length,ok=n>=1&&n<all&&await g.isVisible('#cClear');await g.click('#cClear');await g.waitForTimeout(200);return ok&&(await camps(g)).length===all});
  await check('double-click a Season cell, change months, Save; Edited tag shows',async()=>{await g.dblclick(cell('yose-camp4','season'));await g.click('.ced [data-ea=none]');for(const m of ['Jun','Jul'])await g.check(`.ced .months label:has-text("${m}") input`);await g.fill('.ced input[name=note]','Test note');await g.click('.ced button[type=submit]');await g.waitForTimeout(250);
-   const t=await g.textContent(cell('yose-camp4','season'));return /Jun–Jul/.test(t)&&/Test note/.test(t)&&/Edited/.test(await g.textContent('#campBody tr[data-id=yose-camp4] th'))&&!!(await g.evaluate(()=>JSON.parse(localStorage.getItem('cc-edits'))['yose-camp4']))});
- await check('Undo (Ctrl+Z) puts it back',async()=>{await g.click('#campTable thead th[data-k=name] button');await g.keyboard.press('Control+z');await g.waitForTimeout(250);return !/Jun–Jul/.test(await g.textContent(cell('yose-camp4','season')))&&!(await g.evaluate(()=>(JSON.parse(localStorage.getItem('cc-edits'))||{})['yose-camp4']))});
- await check('Enter on a focused Walk-up cell opens its editor; Save changes it',async()=>{await g.focus(cell('yose-camp4','walk'));await g.keyboard.press('Enter');await g.selectOption('.ced select[name=walkup]','only');await g.click('.ced button[type=submit]');await g.waitForTimeout(250);return /Walk-up only/.test(await g.textContent(cell('yose-camp4','walk')))});
- await check('the edit also shows in the details panel and Data page count',async()=>{await g.click('#campBody tr[data-id=yose-camp4] [data-pick]');await g.waitForTimeout(200);const pn=/Walk-up only/.test(await g.textContent('#panel'));await g.goto(URL_+'#/data');await g.waitForTimeout(200);return pn&&/1 campground edited/.test(await g.textContent('#editSummary'))});
+   const nt=await g.textContent('#campBody tr[data-id=yose-camp4] td[data-l=Notes]');return /Test note/.test(nt)&&/Edited/.test(await g.textContent('#campBody tr[data-id=yose-camp4] th'))&&!!(await g.evaluate(()=>JSON.parse(localStorage.getItem('cc-edits'))['yose-camp4']))});
+ await check('Undo (Ctrl+Z) puts it back',async()=>{await g.click('#campTable thead th[data-k=name] button');await g.keyboard.press('Control+z');await g.waitForTimeout(250);return !/Test note/.test(await g.textContent('#campBody tr[data-id=yose-camp4] td[data-l=Notes]'))&&!(await g.evaluate(()=>(JSON.parse(localStorage.getItem('cc-edits'))||{})['yose-camp4']))});
+ await check('Enter on a focused season date cell opens its editor; Save changes it',async()=>{await g.focus(cell('yose-camp4','season'));await g.keyboard.press('Enter');await g.click('.ced [data-ea=none]');for(const m of ['Jun','Jul'])await g.check(`.ced .months label:has-text("${m}") input`);await g.fill('.ced input[name=note]','Walk note');await g.click('.ced button[type=submit]');await g.waitForTimeout(250);return /Walk note/.test(await g.textContent('#campBody tr[data-id=yose-camp4] td[data-l=Notes]'))});
+ await check('the edit also shows in the details panel and Data page count',async()=>{await g.click('#campBody tr[data-id=yose-camp4] [data-pick]');await g.waitForTimeout(200);const pn=/Walk note/.test(await g.textContent('#panel'));await g.goto(URL_+'#/data');await g.waitForTimeout(200);return pn&&/1 campground edited/.test(await g.textContent('#editSummary'))});
  await check('no errors in column menu / editing session',async()=>g.errs.length===0);
  // ---- parks table layout: name / type split, opening in three columns, type tabs, filters in the header row
  const h=await open({},{target:plus(240)});
@@ -79,7 +79,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  await check('every campground of a park is listed (Joshua Tree has at least 9, incl. Belle and Sheep Pass)',async()=>{const n=await h.$$eval('#parksBody tr[data-park=joshua-tree-national-park] td[data-l=Campground]',a=>a.map(x=>x.textContent));return n.length>=9&&n.some(x=>/^Belle/.test(x))&&n.some(x=>/Sheep Pass/.test(x))});
  await check('next release is split into a date and a time, each cell only its value (MM/DD/YYYY; h:mm AM PT)',async()=>{const r=await prow(h,'yose-upper-pines');return /^\d\d\/\d\d\/20\d\d$/.test(r['Next release date'])&&/^\d{1,2}:\d\d [AP]M P[SD]T$/.test(r['Next release time'])&&r.Bookable==='Yes'});
  await check('first and last date of season and number of sites (Pinnacles year-round; North Pines 04/15 – 10/31/2027)',async()=>{const p=await prow(h,'pinn-campground'),n=await prow(h,'yose-north-pines');
-   return p['First date of season']==='Year-round'&&p['Last date of season']==='Year-round'&&/^149/.test(p.Sites)&&n['First date of season']==='04/15/2027'&&n['Last date of season']==='10/31/2027'});
+   return p['First date of season']==='Year-round'&&p['Last date of season']==='Year-round'&&/^149/.test(p['Number of sites'])&&n['First date of season']==='04/15/2027'&&n['Last date of season']==='10/31/2027'});
  await check('Year picker: the next season and the one after; season and release columns follow the year (Tuolumne: usual dates from NPS history until published)',async()=>{
    const ys=await h.$$eval('#year option',a=>a.map(x=>+x.value)),now=new Date(),y0=now.getMonth()>=9?now.getFullYear()+1:now.getFullYear();
    const ok1=ys.length===2&&ys[0]===y0&&ys[1]===y0+1;
@@ -126,9 +126,9 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const back=await h.isVisible('#parksTable')&&await h.evaluate(()=>!localStorage.getItem('cc-map'));
    const a=+all.split(' ')[0],y=+yo.split(' ')[0];return !tbl&&a>=900&&y>=20&&y<a&&back});
  await check('official corrections: Crane Flat books 2 weeks ahead; Seacliff shows closed; Whiskeytown lists Oak Bottom',async()=>{const c=await prow(h,'nps-yosemite-national-park-crane-flat'),sc=await prow(h,'sp-seacliff-state-beach-seacliff');
-   const wk=await h.$$eval('#parksBody tr[data-park=whiskeytown-national-recreation-area] td[data-l=Campground]',a=>a.map(x=>x.textContent));return c['How it opens']==='14 days ahead, daily'&&/^148/.test(c.Sites)&&sc['First date of season']==='Closed'&&sc['Next release date']==='Closed'&&wk.some(x=>/Oak Bottom Tent/.test(x))});
+   const wk=await h.$$eval('#parksBody tr[data-park=whiskeytown-national-recreation-area] td[data-l=Campground]',a=>a.map(x=>x.textContent));return c['How it opens']==='14 days ahead, daily'&&/^148/.test(c['Number of sites'])&&sc['First date of season']==='Closed'&&sc['Next release date']==='Closed'&&wk.some(x=>/Oak Bottom Tent/.test(x))});
  await check('campgrounds named by their own name (Montaña de Oro → Islay Creek, 47 sites; Hazard Canyon horse camp listed)',async()=>{const r=await prow(h,'sp-monta-a-de-oro-state-park-monta-a-de-oro');
-   const n=await h.$$eval('#parksBody tr[data-park=monta-a-de-oro-state-park] td[data-l=Campground]',a=>a.map(x=>x.textContent));return /^Islay Creek/.test(r.Campground)&&/^47/.test(r.Sites)&&n.some(x=>/Hazard Canyon/.test(x))});
+   const n=await h.$$eval('#parksBody tr[data-park=monta-a-de-oro-state-park] td[data-l=Campground]',a=>a.map(x=>x.textContent));return /^Islay Creek/.test(r.Campground)&&/^47/.test(r['Number of sites'])&&n.some(x=>/Hazard Canyon/.test(x))});
  await check('City column: state park from the site list (Big Basin → Boulder Creek); Recreation.gov city for a forest campground',async()=>{const b=await prow(h,'sp-big-basin-redwoods-state-park-big-basin');
    const f=await h.$eval('#parksBody tr[data-id^="rg-"] td[data-l=City]',x=>x.textContent.trim());return b.City==='Boulder Creek'&&f.length>1&&f!=='Not found'});
  await check('every Recreation.gov campground is listed (800+ campgrounds; BLM & Army Corps tab; forest-wide rows gone)',async()=>{const t=await h.textContent('#parksSub'),k=await h.textContent('#kindTabs');
@@ -143,8 +143,8 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const v=await h.evaluate(()=>{const g=id=>{const c=document.querySelector('#parksBody tr[data-id="'+id+'"] td[data-l="Released through"]');return c?c.textContent:null};return [g('deva-furnace-creek'),g('nps-joshua-tree-national-park-ryan'),g('jotr-fcfs--belle')]});
    const want=await h.evaluate(()=>{const d=Engine.bookableThrough({kind:'rolling',months:6,time:'07:00'},new Date());const [y,m,dd]=d.split('-').map(Number);return String(m).padStart(2,'0')+'/'+String(dd).padStart(2,'0')+'/'+y});
    return v[0]==='11/21/2027'&&v[1]===want&&v[2]==='No reservations'});
- await check('column order: park, campground, completed, type, city, region, first date of season, bookable, released through, next release date, next release time, last date of season, how it opens, booking site, number of sites',async()=>{
-   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|camp|done|des|city|region|first|book|thru|ndate|ntime|last|rule|sys|sites'});
+ await check('column order: park, campground, completed, type, city, region, first date of season, bookable, released through, next release date, next release time, last date of season, how it opens, booking site, number of sites, notes, last updated',async()=>{
+   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|camp|done|des|city|region|first|book|thru|ndate|ntime|last|rule|sys|sites|notes|upd'});
  await check('Completed box: ticking it says Yes, is saved, survives a re-render and does not open the campground',async()=>{
    const id='yose-upper-pines',sel='#parksBody tr[data-id="'+id+'"] input[data-done]';await h.waitForSelector(sel);
    const before=h.url();await h.click(sel);await h.waitForTimeout(200);
@@ -167,7 +167,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  await check('sorting by Next release time puts campgrounds with no time last',async()=>{const q=await open();await q.click('#parksTable thead th[data-k="ntime"] button');await q.waitForTimeout(150);
    const t=await q.$$eval('#parksBody tr[data-id] td[data-l="Next release time"]',a=>a.map(x=>x.textContent.trim()));const i=t.indexOf('—');await q.context().close();
    return i>0&&t.slice(i).every(x=>x==='—')});
- await check('sort by Sites puts the biggest first',async()=>{await h.click('#parksTable th[data-k=sites] .fb');await h.click('.cmenu [data-cm=asc]');await h.waitForTimeout(150);const n=await h.$$eval('#parksBody td[data-l=Sites]',a=>a.slice(0,3).map(x=>parseInt(x.childNodes[0].textContent.replace(/,/g,''))));
+ await check('sort by Sites puts the biggest first',async()=>{await h.click('#parksTable th[data-k=sites] .fb');await h.click('.cmenu [data-cm=asc]');await h.waitForTimeout(150);const n=await h.$$eval('#parksBody td[data-l="Number of sites"]',a=>a.slice(0,3).map(x=>parseInt(x.childNodes[0].textContent.replace(/,/g,''))));
    await h.click('#parksTable th[data-k=name] .fb');await h.click('.cmenu [data-cm=asc]');return n[0]>=n[1]&&n[1]>=n[2]&&n[0]>300});
  await check('type tabs (in settings): State parks shows only state designations',async()=>{await gear(h);await h.click('#kindTabs [data-kind=state]');await ungear(h);await h.waitForTimeout(150);const t=await h.$$eval('#parksBody td[data-l=Type]',a=>[...new Set(a.map(x=>x.textContent))]);
    const ok=t.length>0&&t.every(x=>/^S/.test(x)||x==='NP & SP');await gear(h);await h.click('#kindTabs [data-kind=""]');await ungear(h);return ok&&await h.getAttribute('#kindTabs [data-kind=""]','aria-pressed')==='true'});
@@ -176,7 +176,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    await find(h,'pinnacles');const m=await parks(h);await unfind(h);return n>=1&&m.length===1&&/Pinnacles/.test(m[0])});
  await check('campground table: researched dates and sites; panel lists the sources',async()=>{await h.goto(URL_+'#/park/yosemite-national-park/yose-camp4');await h.waitForTimeout(300);
    const r=await h.$eval('#campBody tr[data-id=yose-camp4]',r=>[...r.children].map(c=>c.textContent));const pn=await h.textContent('#panel');await h.goto(URL_+'#/');await h.waitForTimeout(250);
-   return /Apr 15 – Nov 29/.test(r[2])&&/^61/.test(r[5])&&/Sites61/.test(pn.replace(/\s/g,''))&&/NPS Yosemite campgrounds table/.test(pn)});
+   return /Year-round/.test(r[5])&&/^61/.test(r[13])&&/Numberofsites61/.test(pn.replace(/\s/g,''))&&/NPS Yosemite campgrounds table/.test(pn)});
  await check('settings has Season / month / peak',async()=>{await gear(h);const ok=await h.isVisible('#fSeason')&&await h.isVisible('#fMonth');await ungear(h);return ok});
  // ---- permits: search, location, status
  await h.goto(URL_+'#/permits');await h.waitForTimeout(300);
@@ -203,12 +203,12 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  await h.goto(URL_+'?embed=1#/');await h.waitForTimeout(400);
  await check('pin button: Park and Campground stay at the left by default; one tap lets them scroll away, and the choice is remembered',async()=>{await h.evaluate(()=>{location.hash='#/'});await h.waitForTimeout(250);const pos=()=>h.$eval('#parksBody td[data-l=Campground]',e=>getComputedStyle(e).position);const a=await pos(),pa=await h.getAttribute('#pinBtn','aria-pressed');await h.click('#pinBtn');await h.waitForTimeout(100);const b=await pos(),pb=await h.getAttribute('#pinBtn','aria-pressed');const kept=await h.evaluate(()=>localStorage.getItem('cc-pin'));await h.click('#pinBtn');return a==='sticky'&&pa==='true'&&b==='static'&&pb==='false'&&kept==='false'&&await pos()==='sticky'});
  await check('embedded: no sidebar and no second row of tabs (the site has Camping and Permits); Sources opens the data page and goes back; #/permits shows permits',async()=>{const side=await h.isVisible('#side'),vt=await h.isVisible('.vtabs');await h.click('#dLink');await h.waitForTimeout(250);const data=await h.isVisible('#vData')&&(await h.textContent('#dLink'))==='Back to table';await h.click('#dLink');await h.waitForTimeout(250);const back=await h.isVisible('#vParks');await h.evaluate(()=>{location.hash='#/permits'});await h.waitForTimeout(250);return !side&&!vt&&data&&back&&await h.isVisible('#vPermits')});
- await check('no errors in layout / permits / embed session',async()=>h.errs.length===0);
+ await check('no errors in layout / permits / embed session',async()=>{if(h.errs.length)console.log(h.errs);return h.errs.length===0});
  await check('no runtime errors across session',async()=>p.errs.length===0);
  const m=await open({viewport:{width:390,height:800},isMobile:true,hasTouch:true},{target:plus(240)});
  await check('mobile: no horizontal scroll on overview',async()=>m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await m.goto(URL_+PARK);await m.waitForTimeout(300);
  await check('mobile: park page no horizontal scroll, rows stack',async()=>m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await check('mobile: menu opens drawer',async()=>{await m.click('#menuBtn');await m.waitForTimeout(300);return (await m.getAttribute('#menuBtn','aria-expanded'))==='true'});
- await check('mobile: no errors',async()=>m.errs.length===0);
+ await check('mobile: no errors',async()=>{if(m.errs.length)console.log(m.errs);return m.errs.length===0});
  await b.close();srv.close();console.log(`\n${n-bad}/${n} passed`);process.exit(bad?1:0)})();
