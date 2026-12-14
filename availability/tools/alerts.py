@@ -57,7 +57,7 @@ NOW = re.compile(r"(is|are|remains?|will (be|remain)|currently|temporarily|now) 
                  r"fire (restrictions|ban)s? (are|is) (now |currently )?in effect|now in effect|water (system|is (off|out|unavailable|turned off))|"
                  r"not (currently )?taking reservations|closed for the season|new management|evacuat", re.I)
 STANDING = re.compile(r"may (be|not be) (imposed|in effect|enforced|allowed)|subject to closure|check (current|with|in)|"
-                      r"gate (closes|code|is|will|remain)|closes (daily|at \d)|is prohibited|are prohibited|for recreational camping only|"
+                      r"gate (closes|code|is|will|remain)|closes (daily|at \d)|longer than \d+ days|prohibited within|for recreational camping only|"
                       r"posted with|closed to crossing|closed to public use|after hours|gates? (are|is) closed (from|daily|nightly|between)|"
                       r"closed and locked|transportation remain|sometimes has closures|announced the approval|obey all closure orders", re.I)
 
@@ -66,7 +66,7 @@ def keep(t):
     t = t[:450]                                          # judge the part the site shows
     if not (COND.search(t) and NOW.search(t)) or SKIP.search(t) or STANDING.search(t):
         return False
-    yrs = [int(y) for y in re.findall(r"\b(20[12]\d)\b", t)]
+    yrs = [int(y) for y in re.findall(r"\b(20[12]\d)\b", t)] + [2000 + int(y) for y in re.findall(r"\b\d{1,2}/\d{1,2}/(\d{2})\b", t)]
     return not yrs or max(yrs) >= int(DAY[:4])          # a note that only names past years is stale
 
 
