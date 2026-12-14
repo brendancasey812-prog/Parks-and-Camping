@@ -103,6 +103,8 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
               <th scope="col" data-k="rule"><button type="button">How it opens</button></th>
               <th scope="col" data-k="sys"><button type="button">Booking site</button></th>
               <th scope="col" data-k="sites"><button type="button" title="Number of campsites">Number of sites</button></th>
+              <th scope="col" data-k="notes"><button type="button" title="Closures, conditions and other notes from the official sources">Notes</button></th>
+              <th scope="col" data-k="upd"><button type="button" title="The date this campground's information was last checked by the daily update">Last updated</button></th>
             </tr>
             <tr class="frow">
               <td><input id="fName" type="search" placeholder="Filter parks, campgrounds or towns" aria-label="Filter parks, campgrounds and towns"></td>
@@ -115,6 +117,8 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
               <td></td>
               <td><select aria-label="Data" id="fConf"><option value="">Any data status</option><option value="good">Verified</option><option value="check">Needs checking</option><option value="assumed">Not yet researched</option></select></td>
               <td><select aria-label="Booking site" id="fSys"><option value="">All sites</option><option value="rec">Recreation.gov</option><option value="rc">ReserveCalifornia</option><option value="osp">Oregon State Parks</option><option value="fcfs">First-come only</option><option value="ty">Travel Yosemite (park lodging)</option></select></td>
+              <td></td>
+              <td></td>
               <td></td>
               <td></td>
               <td></td>
@@ -141,13 +145,22 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
               <div class="tw" tabindex="-1"><table class="tbl" id="campTable">
                 <thead><tr>
                   <th scope="col" data-k="name"><button type="button">Campground</button></th>
-                  <th scope="col" data-k="opens"><button type="button">Opens for the season</button></th>
-                  <th scope="col" data-k="season"><button type="button">Season</button></th>
-                  <th scope="col" data-k="peak"><button type="button">Peak season</button></th>
-                  <th scope="col" data-k="walk"><button type="button">Walk-up</button></th>
-                  <th scope="col" data-k="sites"><button type="button">Sites</button></th>
-                  <th scope="col" data-k="conf"><button type="button">Data</button></th>
-                </tr></thead>
+                  <th scope="col" data-k="done"><button type="button" title="Tick when you have camped here. Saved in this browser and in your backup file">Completed</button></th>
+                  <th scope="col" data-k="des"><button type="button" title="Type of park: National Park, State Park, National Forest…">Type</button></th>
+                  <th scope="col" data-k="city"><button type="button">City</button></th>
+                  <th scope="col" data-k="region"><button type="button">Region</button></th>
+                  <th scope="col" data-k="first"><button type="button" title="The season's first night (for the year chosen in Year)">First date of season</button></th>
+                  <th scope="col" data-k="book"><button type="button" title="Can you book a night here today? Read from its live booking calendar each morning">Bookable</button></th>
+                  <th scope="col" data-k="thru"><button type="button" title="The furthest arrival date anyone can book right now">Released through</button></th>
+                  <th scope="col" data-k="ndate"><button type="button" title="The next date booking opens for new nights at this campground">Next release date</button></th>
+                  <th scope="col" data-k="ntime"><button type="button">Next release time</button></th>
+                  <th scope="col" data-k="last"><button type="button" title="The season's last night (for the year chosen in Year)">Last date of season</button></th>
+                  <th scope="col" data-k="rule"><button type="button">How it opens</button></th>
+                  <th scope="col" data-k="sys"><button type="button">Booking site</button></th>
+                  <th scope="col" data-k="sites"><button type="button" title="Number of campsites">Number of sites</button></th>
+              <th scope="col" data-k="notes"><button type="button" title="Closures, conditions and other notes from the official sources">Notes</button></th>
+              <th scope="col" data-k="upd"><button type="button" title="The date this campground's information was last checked by the daily update">Last updated</button></th>
+            </tr></thead>
                 <tbody id="campBody"></tbody>
               </table></div>
             </div>
@@ -220,6 +233,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
 <script src="data/bookable.js"></script>
 <script src="data/observed.js"></script>
 <script src="data/yose-history.js"></script>
+<script src="data/alerts.js"></script>
 <script src="../data/details.js"></script>
 <script src="../saved.js"></script>
 <script src="engine.js"></script>

@@ -189,3 +189,17 @@ Run weekly, after the federal and Oregon rebuilds:
   (Oak Bottom, Crags, Devils Postpile, Glacier Point Ski Hut), which are shown at the park's visitor center.
 - The tool prints the rows it could not place; report the count in the PR.
 - The base map is USGS The National Map (Topo, which names lakes, peaks, parks and their boundaries; and Imagery with names). It loads in the visitor's browser.
+
+## Notes and Last updated columns (added 2026-12-14, owner's request)
+
+The Camping table, each park's table, the details panel and the map box all show the same fields in the same order and formats (MM/DD/YYYY dates). The last two columns are:
+
+- **Notes**: closures and conditions (from the season text when it mentions a closure, reopening, construction, repair or damage), the season note and the campground's notes, joined in one cell. Example: Julia Pfeiffer Burns (Highway 1 closure and the bridge work at the main entrance).
+- **Last updated**: the latest of the row's own `updated` date, the daily run date (`DATA_CHECKED` in `data/sites.js`) and the notes check date (`ALERTS_CHECKED` in `data/alerts.js`).
+
+Every daily run:
+0. Run `node tools/camp_rows.cjs > rows.json` (outside the repo) and then `python3 -I tools/alerts.py rows.json data/alerts.js <run date>`. It reads, for every campground: Recreation.gov notices, NPS campground closure schedules, the parks.ca.gov park alert boxes and the Forest Service "Site Temporarily Closed" banner, and writes `data/alerts.js`. Those notes show in the Notes column and the details panel's Sources. Review the diff of `data/alerts.js` in the pull request: every added or removed note is listed with its source.
+1. Re-check every campground that has a Notes entry against the official source cited for it (parks.ca.gov park page and its alerts, NPS alerts, Forest Service alerts, Recreation.gov notices, Oregon State Parks park page). Update the note if the closure or condition changed (new dates, reopened, extended), and remove it once the source no longer states it.
+2. Look for new closures and conditions on those same pages for every campground, and add them as notes with their source.
+3. When a row's note or season changes, set that row's `updated` to the run date; set `DATA_CHECKED` to the run date for the run itself.
+4. List every added, changed or removed note in the pull request, with its source link.

@@ -15,7 +15,7 @@ const todayPT = () => { const p = ptParts(new Date()); return E.iso(p.year, p.mo
 const saved = store.get("cc-state", {});
 const st = Object.assign({ year: 0, tz: "pt", q: "", kind: "", sys: "", region: "", avail: "", season: "", month: "", peak: "", walk: "", conf: "", saved: "", unk: true, sort: "name", dir: 1, des: "", csort: "name", cdir: 1, cq: "", cmode: "all", cf: {}, ccf: { park: "", f: {} } }, saved);
 delete st.target;
-Object.keys(st.cf || {}).forEach(k => { if (!["name", "camp", "done", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
+Object.keys(st.cf || {}).forEach(k => { if (!["name", "camp", "done", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites", "notes", "upd"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
 const persist = () => store.set("cc-state", st);
 function fmtAt(date, withTime = true) {
   const o = { weekday: "short", month: "short", day: "numeric", year: "numeric" };
@@ -283,7 +283,7 @@ function opensCell(s, c) {
 const NV = '<span class="nv">Not researched</span>', NF = '<span class="nv">Not found</span>';
 // ---------- column filters (Google Sheets style): per column, the values you untick are hidden ----------
 function opensBucket(c) { if (c.at) { if (c.status === "open") return "Open now"; const h = hoursUntil(c.at); return h <= 168 ? "Opens within 7 days" : h <= 720 ? "Opens within 30 days" : "Opens later"; } return STATUS_TEXT[c.status] || ""; }
-const PCOL_SHOWN = new Set(["name", "camp", "done", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites"]);
+const PCOL_SHOWN = new Set(["name", "camp", "done", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites", "notes", "upd"]);
 // ---------- bookable today: read each morning from the campground's live Recreation.gov calendar (data/bookable.js) ----------
 const BK = window.BOOKABLE || {}, BK_DAY = window.BOOKABLE_CHECKED || "";
 function bookOf(s) {
@@ -392,11 +392,11 @@ const shortRule = s => { const r = s.rule, k = r.kind, pl = (n, w) => n + " " + 
   return t + (s.check.includes("rule") && !["none", "lottery"].includes(k) ? " (assumed)" : ""); };
 const bookYN = s => { const b = bookOf(s); if (b.k !== "Yes" && alwaysOpen(s) && (s.system === "fcfs" || b.k === "Not checked" || /first/i.test(b.k))) return "Yes"; return b.k === "Yes" ? "Yes" : b.k === "Likely (not checked)" ? "Likely" : b.k === "Not checked" ? "Unknown" : "No"; };
 const monYr = v => v === "Year-round" || v === "Always open" ? v : v.replace(/^At least /, "").replace(/^(\d\d)\/\d\d\/(\d{4})$/, (q, mm, yy) => MON3[+mm - 1] + " " + yy);
-const PCOL = { done: x => CampDone.has(x.r.id) ? "Yes" : "No", book: x => bookYN(x.r), first: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.first) : "Not found"; }, last: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.last) : "Not found"; }, ndate: x => { const r = nextRel(x.r); return r.at ? opensBucket({ at: r.at, status: "later" }) : r.t; }, ntime: x => { const r = nextRel(x.r); return r.at && x.r.rule.time ? fmtTime(r.at) : "—"; }, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => shortRule(x.r),
+const PCOL = { notes: x => noteTxt(x.r) ? "Has notes" : "No notes", upd: x => updMdy(x.r), done: x => CampDone.has(x.r.id) ? "Yes" : "No", book: x => bookYN(x.r), first: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.first) : "Not found"; }, last: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.last) : "Not found"; }, ndate: x => { const r = nextRel(x.r); return r.at ? opensBucket({ at: r.at, status: "later" }) : r.t; }, ntime: x => { const r = nextRel(x.r); return r.at && x.r.rule.time ? fmtTime(r.at) : "—"; }, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => shortRule(x.r),
   days: x => opensBucket((x.first || x.calcs[0]).c), wday: x => x.first ? fmtWd(x.first.c.at) : "—", date: x => x.first ? fmtDOnly(x.first.c.at) : "—", time: x => x.first ? fmtTime(x.first.c.at) : "—",
   openD: x => x.openD || (calSeason(x.r) ? "From the booking calendar" : "Not found"), peakD: x => x.peakD ? peakDatesTxt(x.peakD) : "Not found", sites: x => x.sites == null ? "Not found" : String(x.sites),
   walk: x => x.walk || "Not researched", conf: x => confLabel(x.r) };
-const CCOL = { name: x => x.s.name, opens: x => opensBucket(x.c), season: x => openTxt(x.s) || "Not researched", peak: x => peakTxt(x.s) ? peakDatesTxt(peakTxt(x.s)) : "Not researched", sites: x => x.s.sites == null ? "Not found" : String(x.s.sites), walk: x => x.s.walkup ? WALK[x.s.walkup] : "Not researched", conf: x => confLabel(x.s) };
+const CCOL = Object.assign({}, PCOL, { name: x => x.r.name });   // the park page table uses the Camping table's columns
 const passCF = (x, cols, cf, skip) => Object.keys(cf).every(k => k === skip || !cols[k] || !cf[k] || !cf[k].length || !cf[k].includes(cols[k](x)));   // a saved filter on a column that no longer exists is ignored
 const campCF = () => { if (st.ccf.park !== R.key) st.ccf = { park: R.key, f: {} }; return st.ccf.f; };   // campground filters belong to one park
 let allParkSums = [], allCamps = [];
@@ -457,6 +457,7 @@ function opensParkCell(x) {
 const atOf = x => x.first ? x.first.c.at.getTime() : Infinity;
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], wdOf = x => x.first ? WD.indexOf(fmtWd(x.first.c.at).slice(0, 3)) : 9;
 const SORTP = {
+  notes: (a, b) => (!noteTxt(a.r)) - (!noteTxt(b.r)) || a.r.name.localeCompare(b.r.name), upd: (a, b) => String(b.r.updated).localeCompare(String(a.r.updated)) || a.r.name.localeCompare(b.r.name),
   done: (a, b) => CampDone.has(b.r.id) - CampDone.has(a.r.id) || a.r.name.localeCompare(b.r.name),
   first: (a, b) => edgeKey(a, "first").localeCompare(edgeKey(b, "first")) || a.r.name.localeCompare(b.r.name), last: (a, b) => edgeKey(a, "last").localeCompare(edgeKey(b, "last")) || a.r.name.localeCompare(b.r.name),
   ndate: (a, b) => { const k = x => { const r = nextRel(x.r); return r.at ? r.at.getTime() : Infinity; }; return k(a) - k(b) || a.r.name.localeCompare(b.r.name); },
@@ -497,29 +498,43 @@ document.addEventListener("click", e => {
 }, true);
 function paintStars() { if (R.v === "park") { renderPark(); return; } $$("[data-star]").forEach(b => { const id = b.dataset.sid || (b.closest("[data-id]") || {}).dataset?.id, r = id && BASE.find(x => x.id === id); if (r) { const n = document.createElement("span"); n.innerHTML = starHtml(r); const nb = n.firstChild; if (b.dataset.sid) nb.dataset.sid = b.dataset.sid; b.replaceWith(nb); } });
   if (st.saved && R.v === "parks") renderParks(); }
+// ---------- one standard set of campground fields, used by the Camping table, the park page table, the details panel and the map box ----------
+const sumOf = r => Object.assign(parkSummary({ key: slug(r.park), name: r.park, region: r.region, agency: r.agency, kind: kindOf(r), rows: [r] }), { r });
+const sitesHtml = x => x.sites == null ? NF : x.sites.toLocaleString() + (x.sitesMissing ? '<small>' + x.sitesMissing + " not counted</small>" : "");
+// notes: closures and conditions from the season text, the season note and the campground notes, in one place
+const noteTxt = s => { const o = openTxt(s) || "", parts = [];
+  if (/\bclos|not opening|reopen|construction|repair|damage/i.test(o)) parts.push(o);
+  [...((window.ALERTS || {})[s.id] || []).map(a => a.t), s.openNote, s.notes].forEach(t => { t = (t || "").trim(); if (t && !parts.some(p => p.includes(t))) parts.push(t); });
+  return parts.join(" · "); };
+const updMdy = s => isoMdy([s.updated, window.DATA_CHECKED, window.ALERTS_CHECKED].filter(Boolean).map(d => String(d).slice(0, 10)).sort().pop() || todayPT());   // the latest check of this row
+// [key, label, html] in the Camping table's order, after Park and Campground
+const stdFields = x => { const nm = splitName(x.p.name); return [
+  ["done", "Completed", doneHtml(x.r)],
+  ["des", "Type", nm.des ? '<abbr class="des" title="' + esc(DES_FULL[nm.des] || "Statewide") + '">' + esc(nm.des) + "</abbr>" : ""],
+  ["city", "City", x.r.city ? esc(x.r.city) : NF], ["region", "Region", esc(x.p.region)],
+  ["first", "First date of season", edgeCell(x.r, "first")], ["book", "Bookable", bookCell(x.r)], ["thru", "Released through", thruCell(x.r)],
+  ["ndate", "Next release date", nextRelCell(x.r, "date")], ["ntime", "Next release time", nextRelCell(x.r, "time")],
+  ["last", "Last date of season", edgeCell(x.r, "last")], ["rule", "How it opens", esc(shortRule(x.r))], ["sys", "Booking site", esc(x.sys)], ["sites", "Number of sites", sitesHtml(x)], ["notes", "Notes", noteTxt(x.r) ? esc(noteTxt(x.r)) : "—"], ["upd", "Last updated", esc(updMdy(x.r))]]; };
+function stdRow(x, withPark) {
+  const nm = splitName(x.p.name), r = x.r;
+  const parkTh = '<th scope="row" data-l="Park"><a class="nm link-cell" href="#/park/' + esc(x.p.key) + '" title="' + esc(x.p.name) + '">' + esc(nm.name) + "</a></th>";
+  const campCell = withPark
+    ? '<td data-l="Campground" class="cgc">' + starHtml(r) + '<a class="cg link-cell" href="#/park/' + esc(x.p.key) + "/" + esc(r.id) + '">' + esc(r.name) + "</a>" + (r.edited ? '<span class="tag edit">Edited</span>' : "") + "</td>"
+    : '<th scope="row" data-l="Campground" class="cgc">' + starHtml(r) + '<button type="button" class="nm" data-pick="' + esc(r.id) + '" aria-pressed="' + (r.id === selId) + '">' + esc(r.name) + "</button>" + (r.edited ? '<span class="tag edit">Edited</span>' : "") + "</th>";
+  const cells = stdFields(x).map(([k, l, h]) => {
+    if (!withPark && (k === "first" || k === "last")) return edCell("season", l, h, r);   // double-click the season dates to edit the season
+    return '<td data-l="' + l + '"' + (k === "done" ? ' class="donec"' : k === "sites" ? ' class="num"' : k === "notes" ? ' class="notec"' : "") + ">" + h + "</td>"; }).join("");
+  return '<tr class="link' + (!withPark && r.id === selId ? " sel" : "") + '"' + (withPark ? ' data-park="' + esc(x.p.key) + '"' : "") + ' data-id="' + esc(r.id) + '">' + (withPark ? parkTh : "") + campCell + cells + "</tr>";
+}
 function renderParks() {
   const list = rows().map(r => ({ r, c: calc(r) })).filter(x => matches(x.r, x.c)).map(x => x.r);
   // one row per campground: a one-campground park summary, so the park columns and menus work unchanged
-  let sums = list.map(r => Object.assign(parkSummary({ key: slug(r.park), name: r.park, region: r.region, agency: r.agency, kind: kindOf(r), rows: [r] }), { r }));
+  let sums = list.map(sumOf);
   const f = SORTP[st.sort] || SORTP.name; sums.sort((a, b) => f(a, b) * st.dir);
   allParkSums = sums; sums = sums.filter(x => passCF(x, PCOL, st.cf)); shownParks = sums;
   $("#parksBody").innerHTML = sums.map(x => {
-    const dc = CONF[x.r.conf][1];
-    const nm = splitName(x.p.name), oc = opensCells(x);
-    return '<tr class="link" data-park="' + esc(x.p.key) + '" data-id="' + esc(x.r.id) + '"><th scope="row" data-l="Park"><a class="nm link-cell" href="#/park/' + esc(x.p.key) + '" title="' + esc(x.p.name) + '">' + esc(nm.name) + "</a>" +
-      "</th>" + '<td data-l="Campground" class="cgc">' + starHtml(x.r) + '<a class="cg link-cell" href="#/park/' + esc(x.p.key) + "/" + esc(x.r.id) + '">' + esc(x.r.name) + "</a>" + (x.r.edited ? '<span class="tag edit">Edited</span>' : "") +
-        "</td>" + '<td data-l="Completed" class="donec">' + doneHtml(x.r) + "</td>" + '<td data-l="Type">' + (nm.des ? '<abbr class="des" title="' + esc(DES_FULL[nm.des] || "Statewide") + '">' + esc(nm.des) + "</abbr>" : "") + "</td>" + 
-     
-      '<td data-l="City">' + (x.r.city ? esc(x.r.city) : NF) + '</td><td data-l="Region">' + esc(x.p.region) + "</td>" +
-      '<td data-l="First date of season">' + edgeCell(x.r, "first") + "</td>" +
-      '<td data-l="Bookable">' + bookCell(x.r) + "</td>" +
-      '<td data-l="Released through">' + thruCell(x.r) + "</td>" +
-      '<td data-l="Next release date">' + nextRelCell(x.r, "date") + '</td><td data-l="Next release time">' + nextRelCell(x.r, "time") + "</td>" +
-      '<td data-l="Last date of season">' + edgeCell(x.r, "last") + "</td>" +
-      '<td data-l="How it opens">' + esc(shortRule(x.r)) + "</td>" +
-      '<td data-l="Booking site">' + esc(x.sys) + "</td>" +
-      '<td data-l="Sites" class="num">' + (x.sites == null ? NF : x.sites.toLocaleString() + (x.sitesMissing ? '<small>' + x.sitesMissing + " not counted</small>" : "")) + "</td></tr>";
-  }).join("") || '<tr><td colspan="15" class="empty">No parks match these filters. Clear a filter to see more.</td></tr>';
+    return stdRow(x, true);
+  }).join("") || '<tr><td colspan="17" class="empty">No parks match these filters. Clear a filter to see more.</td></tr>';
   markFiltered("#parksTable", st.cf);
   $$("#parksTable thead th[data-k]").forEach(th => { const on = th.dataset.k === st.sort; if (on) th.setAttribute("aria-sort", st.dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
   $("#parksCount").textContent = sums.length + " campgrounds in " + new Set(sums.map(x => x.p.key)).size + " parks";
@@ -559,12 +574,7 @@ function renderSide() {
 
 // ---------- one park ----------
 let selId = "";
-const SORTC = {
-  sites: (a, b) => (b.s.sites ?? -1) - (a.s.sites ?? -1),
-  name: (a, b) => a.s.name.localeCompare(b.s.name), opens: (a, b) => (a.c.at ? a.c.at.getTime() : Infinity) - (b.c.at ? b.c.at.getTime() : Infinity) || a.s.name.localeCompare(b.s.name),
-  season: (a, b) => ((a.s.open || []).length || 99) - ((b.s.open || []).length || 99), peak: (a, b) => ((a.s.peak || []).length || 99) - ((b.s.peak || []).length || 99),
-  walk: (a, b) => ["none", "some", "only"].indexOf(a.s.walkup) - ["none", "some", "only"].indexOf(b.s.walkup), conf: (a, b) => a.s.conf.localeCompare(b.s.conf)
-};
+const SORTC = Object.assign({}, SORTP, { name: (a, b) => a.r.name.localeCompare(b.r.name) });   // park page: Campground sorts by campground
 let shownCamps = [];
 function renderPark() {
   const p = ALLPARKS.find(x => x.key === R.key);
@@ -574,12 +584,12 @@ function renderPark() {
   const sys = [...new Set(all.map(r => SYSTEMS[r.system].name))].join(", ");
   $("#parkMeta").textContent = p.agency + ", " + p.region + ". Booked through " + sys + ". " + all.length + " campground" + (all.length === 1 ? "" : "s") + " listed.";
   const q = st.cq.trim().toLowerCase();
-  const list = all.map(s => ({ s, c: calc(s) })).filter(x => matches(x.s, x.c)).filter(x => (!q || x.s.name.toLowerCase().includes(q)) && cmodeOk(x));
+  const list = all.map(s => Object.assign(sumOf(s), { s, c: calc(s) })).filter(x => matches(x.s, x.c)).filter(x => (!q || x.s.name.toLowerCase().includes(q)) && cmodeOk(x));
   const f = SORTC[st.csort] || SORTC.name; list.sort((a, b) => f(a, b) * st.cdir); allCamps = list;
   const cf = campCF(); shownCamps = list.filter(x => passCF(x, CCOL, cf)); markFiltered("#campTable", cf);
   if (R.id && all.some(r => r.id === R.id)) selId = R.id;
   if (!shownCamps.some(x => x.s.id === selId)) selId = shownCamps.length ? shownCamps[0].s.id : "";
-  $("#campBody").innerHTML = shownCamps.map(x => campRow(x)).join("") || '<tr><td colspan="7" class="empty">No campgrounds match. Clear a filter or the search.</td></tr>';
+  $("#campBody").innerHTML = shownCamps.map(x => stdRow(x, false)).join("") || '<tr><td colspan="16" class="empty">No campgrounds match. Clear a filter or the search.</td></tr>';
   $("#campTable").classList.add("stack");
   $$("#campTable thead th[data-k]").forEach(th => { const on = th.dataset.k === st.csort; if (on) th.setAttribute("aria-sort", st.cdir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
   $$("#cMode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === st.cmode));
@@ -589,14 +599,6 @@ function renderPark() {
   renderPanel(shownCamps.find(x => x.s.id === selId));
 }
 function cmodeOk(x) { const m = monthOf(todayPT()); if (st.cmode === "open") return x.s.open && x.s.open.includes(m); if (st.cmode === "peak") return x.s.peak && x.s.peak.includes(m); if (st.cmode === "walk") return ["some", "only"].includes(x.s.walkup); return true; }
-function campRow(x) {
-  const { s, c } = x, dc = CONF[s.conf][1];
-  const season = openTxt(s) ? "<b>" + esc(openTxt(s)) + "</b>" + staleNote(openTxt(s)) + (s.openNote ? "<small>" + esc(s.openNote) + "</small>" : "") : (s.openNote ? "<small>" + esc(s.openNote) + "</small>" : "") + NV;
-  const m = monthOf(todayPT()), peak = peakTxt(s) ? "<b>" + peakCell(peakTxt(s)) + "</b>" + (s.peak && s.peak.includes(m) ? '<span class="tag">Peak now</span>' : "") + (s.peakNote ? "<small>" + esc(s.peakNote) + "</small>" : "") : (s.peakNote ? "<small>" + esc(s.peakNote) + "</small>" : NV);
-  const walk = s.walkup ? "<b>" + esc(WALK[s.walkup]) + "</b>" + (s.walkupNote ? "<small>" + esc(s.walkupNote) + "</small>" : "") : (s.walkupNote ? "<small>" + esc(s.walkupNote) + "</small>" : "") + (s.walkup ? "" : NV);
-  return '<tr class="link' + (s.id === selId ? " sel" : "") + '" data-id="' + esc(s.id) + '"><th scope="row" data-l="Campground">' + starHtml(s) + '<button type="button" class="nm" data-pick="' + esc(s.id) + '" aria-pressed="' + (s.id === selId) + '">' + esc(s.name) + "</button>" + (s.edited ? '<span class="tag edit">Edited</span>' : "") + "</th>" +
-    '<td data-l="Opens for the season">' + opensCell(s, c) + "</td>" + edCell("season", "Season", season, s) + edCell("peak", "Peak season", peak, s) + edCell("walk", "Walk-up", walk, s) + '<td data-l="Sites" class="num">' + (s.sites == null ? NF : s.sites + (s.sitesNote ? '<small>' + esc(s.sitesNote) + "</small>" : "")) + '</td><td data-l="Data"><span class="dtl ' + dc + '">' + esc(confLabel(s)) + "</span></td></tr>";
-}
 const edCell = (k, label, html, s) => '<td data-l="' + label + '" class="edc" tabindex="0" data-ed="' + k + '" title="Double-click to edit">' + html +
   '<button type="button" class="pen" data-cedit="' + k + '" aria-label="Edit ' + label.toLowerCase() + " for " + esc(s.name) + '"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12l-2.6.6L4 10z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></td>';
 
@@ -607,24 +609,22 @@ function renderPanel(x) {
   if (!x) { el.innerHTML = '<div class="empty">Select a campground to see its details.</div>'; return; }
   const { s, c } = x, sys = SYSTEMS[s.system];
   if (editing) { el.innerHTML = '<div class="photo" id="photo"></div><div class="pn-b">' + editHtml(s) + "</div>"; loadPhoto(s.id); return; }
-  const src = s.sources.map(r => '<li><a href="' + esc(r.u) + '" target="_blank" rel="noopener">' + esc(r.t) + "</a></li>").join("");
+  const src = [...((window.ALERTS || {})[s.id] || []).map(a => ({ u: a.u, t: "Notes: " + a.u.replace(/^https?:\/\/(www\.)?/, "").split(/[/?]/)[0] + " (checked " + isoMdy(window.ALERTS_CHECKED || todayPT()) + ")" })), ...s.sources].map(r => '<li><a href="' + esc(r.u) + '" target="_blank" rel="noopener">' + esc(r.t) + "</a></li>").join("");
   const verify = s.check.length ? esc(s.check.join(", ")) : "";
-  const dl = [
+  const sx = Object.assign(sumOf(s), { s, c });
+  const dl = [["Park", esc(s.park)], ...stdFields(sx).map(([k, l, h]) => [l, h]),
     ["Saved", starHtml(s).replace("data-star", 'data-star data-sid="' + esc(s.id) + '"') + (window.Saved && Saved.isCamp(s.id) ? "On your saved list (dashboard)" : "Star to add to your saved list")],
-    ["Nearest city", s.city ? esc(s.city) : NF],
-    ["Opens for the " + st.year + " season", opensCell(s, c)], ["Booking site", esc(sys.name)], ["How it opens", esc(ruleTxt(s))], ["Currently available through", thruCell(s)], ["Next date available", nextCell(s)],
     ["Season", openTxt(s) ? openCell(openTxt(s)) + (s.openNote ? "<small>" + esc(s.openNote) + "</small>" : "") : NV],
     ["Peak season", peakTxt(s) ? peakCell(peakTxt(s)) + (s.peakNote ? "<small>" + esc(s.peakNote) + "</small>" : "") : NV],
-    ["Sites", s.sites == null ? NF + (s.sitesNote ? "<small>" + esc(s.sitesNote) + "</small>" : "") : esc(s.sites) + (s.sitesNote ? "<small>" + esc(s.sitesNote) + "</small>" : "")],
-    ["Walk-up", s.walkup ? esc(WALK[s.walkup]) + (s.walkupNote ? "<small>" + esc(s.walkupNote) + "</small>" : "") : NV]
+    ["Walk-up", s.walkup ? esc(WALK[s.walkup]) + (s.walkupNote ? "<small>" + esc(s.walkupNote) + "</small>" : "") : NV],
+    ["Release rule", esc(ruleTxt(s))]
   ];
-  if (s.notes) dl.push(["Notes", esc(s.notes)]);
   if (verify) dl.push(["To verify", verify]);
-  dl.push(["Data", '<span class="dtl ' + CONF[s.conf][1] + '">' + esc(confLabel(s)) + "</span>" + (s.edited ? ' <span class="tag edit">Edited locally</span>' : "")], ["Last checked", esc(fmtShort(s.updated))]);
+  dl.push(["Data", '<span class="dtl ' + CONF[s.conf][1] + '">' + esc(confLabel(s)) + "</span>" + (s.edited ? ' <span class="tag edit">Edited locally</span>' : "")]);
   el.innerHTML = '<div class="photo" id="photo"></div><div class="pn-b"><div><h2>' + esc(s.name) + '</h2><p class="sub">' + esc(s.park) + "</p></div>" +
     '<dl class="dl">' + dl.map(d => "<div><dt>" + d[0] + "</dt><dd>" + d[1] + "</dd></div>").join("") + "</dl>" +
     '<div class="pn-act">' + (c.at && c.status === "later" ? '<button type="button" class="btn primary" data-act="remind">Remind me</button>' : "") + '<button type="button" class="btn" data-act="edit">Edit details</button>' + (sys.url ? '<a class="btn" href="' + esc(sys.url) + '" target="_blank" rel="noopener">Booking site</a>' : "") + "</div>" +
-    '<div><h3>Sources</h3><ul class="src">' + src + "</ul>" + (s.seasonSrc.length ? '<h3 class="h3s">Season, peak and sites (web search, ' + esc(fmtShort(window.DATA_SEASONS || todayPT())) + ')</h3><ul class="src">' +
+    '<div><h3>Sources</h3><ul class="src">' + src + "</ul>" + (s.seasonSrc.length ? '<h3 class="h3s">Season, peak and sites (web search, ' + esc(isoMdy(String(window.DATA_SEASONS || todayPT()).slice(0, 10))) + ')</h3><ul class="src">' +
       s.seasonSrc.map(r => "<li>" + (r.u ? '<a href="' + esc(r.u) + '" target="_blank" rel="noopener">' + esc(r.t) + "</a>" : esc(r.t)) + "</li>").join("") + "</ul>" : "") + "</div></div>";
   loadPhoto(s.id);
 }

@@ -4,7 +4,7 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const COL = { Yes: "#16a34a", Likely: "#f59e0b", No: "#dc2626" }, colOf = b => COL[b] || "#6b7280";
-  const SHOW = ["Bookable", "Released through", "Next release date", "Next release time", "First date of season", "Last date of season", "How it opens", "Booking site", "Sites", "City", "Region"];
+  const SHOW = () => $$("#parksTable thead th[data-k]").map(th => th.innerText.replace(/[▾\s]+$/, "").trim()).filter(l => !/^(Park|Campground|Completed)$/.test(l));   // the table's columns, in its order
   let map = null, layer = null, on = false, fitted = false, pending = false;
   const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   async function ensure() {
@@ -25,8 +25,8 @@
     const cell = l => { const c = tr.querySelector('[data-l="' + l + '"]'); return c ? c.textContent.replace(/\s+/g, " ").trim() : ""; };
     const a = tr.querySelector("a.cg"), g = window.CAMP_GEO[tr.dataset.id];
     $("#campMapInfo").innerHTML = '<button type="button" class="x" aria-label="Close">×</button><h3>' + esc(a ? a.textContent : cell("Campground")) + '</h3><div class="park">' + esc(cell("Park")) + (cell("Type") ? " · " + esc(cell("Type")) : "") + "</div>" +
-      (window.CampDone ? '<label class="donebox map"><input type="checkbox" data-done="' + esc(tr.dataset.id) + '"' + (CampDone.has(tr.dataset.id) ? " checked" : "") + '> Completed: <span>' + (CampDone.has(tr.dataset.id) ? "Yes" : "No") + "</span></label>" : "") + "<dl>" +
-      SHOW.map(l => { const v = cell(l); return v ? "<dt>" + esc(l === "Sites" ? "Number of sites" : l) + "</dt><dd>" + esc(v) + "</dd>" : ""; }).join("") + "</dl>" +
+      "<dl>" + (window.CampDone ? '<dt>Completed</dt><dd><label class="donebox"><input type="checkbox" data-done="' + esc(tr.dataset.id) + '"' + (CampDone.has(tr.dataset.id) ? " checked" : "") + ' aria-label="Completed"><span>' + (CampDone.has(tr.dataset.id) ? "Yes" : "No") + "</span></label></dd>" : "") +
+      SHOW().map(l => { const v = cell(l); return "<dt>" + esc(l) + "</dt><dd>" + esc(v || "Not found") + "</dd>"; }).join("") + "</dl>" +
       (g && g[2] === "p" ? '<p class="sub">Shown at the park\'s location from its official page; the campground itself may be elsewhere in the park.</p>' : "") +
       (a ? '<a class="btn sm go" href="' + esc(a.getAttribute("href")) + '">Open campground details</a>' : "");
     $("#campMapInfo").hidden = false;

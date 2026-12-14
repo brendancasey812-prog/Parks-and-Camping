@@ -1,0 +1,156 @@
+"""Closures and conditions for every campground, from the official sources, into data/alerts.js.
+
+Usage: python3 -I tools/alerts.py <rows.json from tools/camp_rows.cjs> data/alerts.js YYYY-MM-DD
+
+Sources, per row:
+  - Recreation.gov campground record: active "notices" that describe a closure or condition (booking boilerplate is skipped)
+  - NPS park data (www.nps.gov/<code>/structured_data_<code>.json): campground schedule exceptions that end today or later,
+    matched to the row by its Recreation.gov campground id in the NPS reservation link
+  - parks.ca.gov park page: the red alert boxes (they apply to every campground in that park)
+  - Forest Service campground page: the "Site Temporarily Closed" banner and its reason
+Output: window.ALERTS = {id: [{t: text, u: source url}]}; window.ALERTS_CHECKED = run date.
+Nothing here edits seasons or rules; the site shows these in the Notes column.
+"""
+import html
+import json
+import re
+import sys
+import time
+import urllib.request
+
+ROWS, OUT, DAY = sys.argv[1], sys.argv[2], sys.argv[3]
+UA = {"User-Agent": "Mozilla/5.0 (parks-and-camping data check)"}
+COND = re.compile(r"\bclos(ed|ure|ing|es)\b|construction|repair|reopen|water (system|is not|not available|unavailable|outage)|boil|"
+                  r"no (potable )?water|fire (restriction|ban)|flood|storm|snow|damage|hazard|outage|unavailable|not available|"
+                  r"maintenance|limited (services|access)|road (is )?(closed|work)|detour|delay", re.I)
+SKIP = re.compile(r"you are responsible|arriving one or more days late|check-?in at|check in at|cancel+ation|"
+                  r"reservations? (are|is) required|bear|quiet hours|pets? (must|are)|stay limit|max(imum)? (of )?\d+ (people|vehicles)|"
+                  r"site alerts|equipment|occupancy|discount|pass holders", re.I)
+
+
+def get(u, tries=3):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40) as r:
+                return r.read().decode("utf-8-sig", "replace")
+        except Exception:
+            time.sleep(1.5 * (i + 1))
+    return None
+
+
+def text(h):
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", "", h, flags=re.S)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t))
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def clip(t, n=420):
+    t = t.strip(" .")
+    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
+
+
+rows = json.load(open(ROWS))
+alerts = {}
+
+
+def add(i, t, u):
+    t = clip(t)
+    if not t:
+        return
+    a = alerts.setdefault(i, [])
+    if not any(t[:80] == x["t"][:80] for x in a):
+        a.append({"t": t, "u": u})
+
+
+# 1) Recreation.gov notices
+rg_rows = [r for r in rows if r.get("rg")]
+for n, r in enumerate(rg_rows):
+    d = get("https://www.recreation.gov/api/camps/campgrounds/" + str(r["rg"]))
+    time.sleep(0.25)
+    if not d:
+        continue
+    try:
+        c = json.loads(d)["campground"]
+    except Exception:
+        continue
+    u = "https://www.recreation.gov/camping/campgrounds/" + str(r["rg"])
+    for no in c.get("notices") or []:
+        if not no.get("active", True):
+            continue
+        t = text(no.get("notice_text") or "")
+        if t and COND.search(t) and not SKIP.search(t):
+            add(r["id"], t, u)
+    if n % 100 == 0:
+        print("recreation.gov", n, "of", len(rg_rows), file=sys.stderr)
+
+# 2) NPS campground schedule exceptions (closures with dates), matched by Recreation.gov id
+MON = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+by_rg = {str(r["rg"]): r for r in rows if r.get("rg")}
+codes = sorted({m.group(1) for r in rows for m in re.finditer(r"www\.nps\.gov/([a-z]{4})/", r.get("src") or "")})
+y, mo, dd = (int(x) for x in DAY.split("-"))
+for code in codes:
+    d = get("https://www.nps.gov/%s/structured_data_%s.json" % (code, code))
+    time.sleep(0.3)
+    if not d:
+        continue
+    try:
+        p = json.loads(d)
+    except Exception:
+        continue
+    for cg in p.get("campgrounds") or []:
+        m = re.search(r"campgrounds/(\d+)", cg.get("reservationURL") or "")
+        r = by_rg.get(m.group(1)) if m else None
+        if not r:
+            continue
+        for oh in (cg.get("operatingHours") or {}).values():
+            for ex in (oh or {}).get("exceptions") or []:
+                try:
+                    me, de = int(ex.get("month_end_unformatted") or 0), int(ex.get("day_end_unformatted") or 0)
+                    ms, ds = int(ex.get("month_start_unformatted") or 0), int(ex.get("day_start_unformatted") or 0)
+                except Exception:
+                    continue
+                if not me:
+                    continue
+                ye = y if (me, de) >= (mo, dd) else y + 1          # an end date earlier in the year is next year's
+                if ye > y + 1 or (ye == y + 1 and (me, de) >= (mo, dd)):
+                    continue
+                ys = ye if (ms, ds) <= (me, de) else ye - 1
+                desc = (ex.get("description") or "").strip()
+                t = (ex.get("name") or "Schedule change").strip() + " (%02d/%02d/%d – %02d/%02d/%d)" % (ms, ds, ys, me, de, ye) + (": " + desc if desc else "")
+                if COND.search(t) or "clos" in t.lower():
+                    add(r["id"], t, "https://www.nps.gov/%s/planyourvisit/campgrounds.htm" % code)
+
+# 3) parks.ca.gov alert boxes, per park page
+ca = {}
+for r in rows:
+    m = re.search(r"https?://www\.parks\.ca\.gov/\?page_id=\d+", r.get("src") or "")
+    if m:
+        ca.setdefault(m.group(0), []).append(r)
+for k, (u, rs) in enumerate(ca.items()):
+    h = get(u)
+    time.sleep(0.3)
+    if not h:
+        continue
+    for m in re.finditer(r'<div[^>]*class="[^"]*\balert-(?:danger|warning)\b[^"]*"[^>]*>(.*?)</div>\s*(?:</div>)?', h, re.S):
+        t = re.sub(r"^\s*(Close|×)\s*", "", text(m.group(1)))
+        if len(t) > 20:
+            for r in rs:
+                add(r["id"], t, u)
+
+# 4) Forest Service: "Site Temporarily Closed" and its reason
+for r in rows:
+    m = re.search(r"https://www\.fs\.usda\.gov/[^\s\"']+", r.get("src") or "")
+    if not m or "camping-cabins" in m.group(0):
+        continue
+    h = get(m.group(0))
+    time.sleep(0.3)
+    if not h:
+        continue
+    t = text(h)
+    c = re.search(r"Site Temporarily Closed\s*(.{0,300}?)(?:Recreation Region|General Camping Info|Know Before You Go|$)", t)
+    if c:
+        add(r["id"], "Temporarily closed" + (": " + c.group(1).strip() if c.group(1).strip() else ""), m.group(0))
+
+open(OUT, "w").write("/* Closures and conditions from official sources (tools/alerts.py). Shown in the Notes column. */\n"
+                     "window.ALERTS_CHECKED = " + json.dumps(DAY) + ";\nwindow.ALERTS = " + json.dumps(alerts, ensure_ascii=False, separators=(",", ":")) + ";\n")
+print(len(alerts), "campgrounds with notes;", sum(len(v) for v in alerts.values()), "notes", file=sys.stderr)
