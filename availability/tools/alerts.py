@@ -50,6 +50,35 @@ def clip(t, n=420):
     return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
 
 
+# a note must state a closure or condition in effect (or announced), not a standing rule
+NOW = re.compile(r"(is|are|remains?|will (be|remain)|currently|temporarily|now) (currently |temporarily |now )?(closed|closing)|"
+                 r"closed (until|through|thru|for|due|indefinitely|since|from)|temporar(y|ily) clos|\bclosure\b|\bclosures\b|reopen|re-open|"
+                 r"under construction|construction (is|will|has|project)|repairs? (are|is|will|to)|damage[ds]? (from|by|caused)|storm damage|"
+                 r"fire (restrictions|ban)s? (are|is) (now |currently )?in effect|now in effect|water (system|is (off|out|unavailable|turned off))|"
+                 r"not (currently )?taking reservations|closed for the season|new management|evacuat", re.I)
+STANDING = re.compile(r"may (be|not be) (imposed|in effect|enforced|allowed)|subject to closure|check (current|with|in)|"
+                      r"gate (closes|code|is|will|remain)|closes (daily|at \d)|is prohibited|are prohibited|for recreational camping only|"
+                      r"posted with|closed to crossing|closed to public use|after hours|gates? (are|is) closed (from|daily|nightly|between)|"
+                      r"closed and locked|transportation remain|sometimes has closures|announced the approval|obey all closure orders", re.I)
+
+
+def keep(t):
+    t = t[:450]                                          # judge the part the site shows
+    if not (COND.search(t) and NOW.search(t)) or SKIP.search(t) or STANDING.search(t):
+        return False
+    yrs = [int(y) for y in re.findall(r"\b(20[12]\d)\b", t)]
+    return not yrs or max(yrs) >= int(DAY[:4])          # a note that only names past years is stale
+
+
+if len(sys.argv) > 4 and sys.argv[4] == "--refilter":   # re-apply the filter to an existing alerts.js without fetching
+    old = json.loads(re.search(r"window\.ALERTS = (.*);\s*$", open(OUT).read(), re.S).group(1))
+    new = {k: [a for a in v if keep(a["t"]) or "www.nps.gov" in a["u"]] for k, v in old.items()}
+    new = {k: v for k, v in new.items() if v}
+    open(OUT, "w").write("/* Closures and conditions from official sources (tools/alerts.py). Shown in the Notes column. */\n"
+                         "window.ALERTS_CHECKED = " + json.dumps(DAY) + ";\nwindow.ALERTS = " + json.dumps(new, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    print(len(new), "campgrounds with notes;", sum(len(v) for v in new.values()), "notes", file=sys.stderr)
+    sys.exit(0)
+
 rows = json.load(open(ROWS))
 alerts = {}
 
@@ -84,7 +113,7 @@ for n, r in enumerate(rg_rows):
         if not no.get("active", True):
             continue
         t = text(no.get("notice_text") or "")
-        if t and COND.search(t) and not SKIP.search(t):
+        if t and keep(t):
             add(r["id"], t, u)
     if n % 100 == 0:
         print("recreation.gov", n, "of", len(rg_rows), file=sys.stderr)
@@ -150,7 +179,7 @@ for k, (u, rs) in enumerate(ca.items()):
         continue
     for m in re.finditer(r'<div[^>]*class="[^"]*\balert-(?:danger|warning)\b[^"]*"[^>]*>(.*?)</div>\s*(?:</div>)?', h, re.S):
         t = re.sub(r"^\s*(Close|×)\s*", "", text(m.group(1)))
-        if len(t) > 20 and COND.search(t) and not SKIP.search(t):
+        if len(t) > 20 and keep(t):
             for r in rs:
                 add(r["id"], t, u)
 
