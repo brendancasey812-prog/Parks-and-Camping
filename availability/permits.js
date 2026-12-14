@@ -60,9 +60,9 @@ function status(r, now) {
 }
 
 // ---------- search and filters (saved in this browser) ----------
-const F = Object.assign({ q: "", cf: {}, sort: "odate", dir: 1 }, (() => { try { return JSON.parse(localStorage.getItem("cc-pm2")) || {}; } catch (e) { return {}; } })());
-Object.keys(F.cf || {}).forEach(k => { if (!["name", "park", "des", "step", "odate", "otime", "stat", "access", "cdate", "type", "sys"].includes(k)) delete F.cf[k]; });   // filters on columns no longer shown
-const saveF = () => { try { localStorage.setItem("cc-pm2", JSON.stringify(F)); } catch (e) {} };
+const F = Object.assign({ q: "", cf: {}, sort: "ndate", dir: 1 }, (() => { try { return JSON.parse(localStorage.getItem("cc-pm3")) || {}; } catch (e) { return {}; } })());
+Object.keys(F.cf || {}).forEach(k => { if (!["park", "name", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "type", "sys", "num"].includes(k)) delete F.cf[k]; });   // filters on columns no longer shown
+const saveF = () => { try { localStorage.setItem("cc-pm3", JSON.stringify(F)); } catch (e) {} };
 const loc = perm => { const n = CC.splitName(perm.park); return n.name + (n.des ? " " + n.des : ""); };
 const typeOf = p => p.kind === "days" || p.leftover ? "release" : /lottery/i.test(p.label) || ["weekly", "daily", "oneTime"].includes(p.kind) ? "lottery" : "window";
 const TYPE = { lottery: "Lottery", release: "Rolling release", window: "Application window" };
@@ -128,14 +128,45 @@ function accessOf(perm, p, r) {
   const o = perm.openings && perm.openings[0]; return { t: o ? o.hike : "", n: p.accessNote || "" };
 }
 const noTime = (p, r) => r.approx && p.kind === "annual" || (!p.time && ["monthsBefore", "days"].includes(p.kind));
+const PM_PLACE = { "half-dome": ["Yosemite Valley", "Sierra Nevada"], "yose-wilderness": ["Park-wide (by trailhead)", "Sierra Nevada"], "yose-hsc-lottery": ["Tioga Road and Tuolumne Meadows", "Sierra Nevada"],
+  "north-pines-early": ["Yosemite Valley", "Sierra Nevada"], "ca-drawings": ["Several parks", "Statewide"] };
+const md10 = d => d ? d.toLocaleDateString("en-US", CC.tzOpt({ month: "2-digit", day: "2-digit", year: "numeric" })) : "";
+const dRe = /(\d\d\/\d\d\/\d{4})/g;
+// the trip dates this step covers, as [first, last] (MM/DD/YYYY), from its access period
+function span(x) { const m = (x.a.t || "").match(dRe) || []; return m.length ? [m[0], m[m.length - 1]] : null; }
+// the matching row of the permit's published summary (quota text)
+function opening(x) {
+  const O = x.perm.openings || [], w = s => String(s).toLowerCase().split(/[ (]/)[0];
+  return O.find(o => o.name === x.p.label) || O.find(o => x.p.label.startsWith(o.name)) || O.find(o => w(o.name) === w(x.p.label)) || O[x.perm.phases.indexOf(x.p)] || {};
+}
+const isOpen = x => x.s.k === "open";
+const PM_SHORT = { "half-dome": "Half Dome cables", "yose-wilderness": "Wilderness permit", "yose-hsc-lottery": "High Sierra Camps", "north-pines-early": "North Pines", "ca-drawings": "" };
+const pmName = x => { const s = PM_SHORT[x.perm.id]; return s === undefined ? x.perm.name + ": " + x.p.label : s ? s + ": " + x.p.label : x.p.label; };
+// the season this step covers: its valid range in the chosen year, else the dates in its access period
+function season(x) {
+  const v = x.p.valid; if (v) { const Y = CC.st.year, wrap = v.from > v.to; return [mdyI(Y + "-" + v.from), mdyI((wrap ? Y + 1 : Y) + "-" + v.to)]; }
+  return span(x);
+}
 const PMCOL = {
-  name: x => x.perm.name, park: x => CC.splitName(x.perm.park).name, des: x => CC.splitName(x.perm.park).des || "", loc: x => loc(x.perm), step: x => x.p.label, type: x => TYPE[typeOf(x.p)], stat: x => STATB[x.s.k],
-  odate: x => x.r.open && !x.r.na ? dayT(x.r.open) : "—", otime: x => x.r.open && !x.r.na ? (noTime(x.p, x.r) ? "Not published" : timeT(x.r.open)) : "—",
-  cdate: x => x.r.close && !x.r.na ? dayT(x.r.close) : x.r.na ? "—" : "None", access: x => x.a.t || "—", results: x => x.p.results || "", sys: x => x.perm.system
+  park: x => CC.splitName(x.perm.park).name, name: pmName, des: x => CC.splitName(x.perm.park).des || "",
+  city: x => (PM_PLACE[x.perm.id] || ["Not found"])[0], region: x => (PM_PLACE[x.perm.id] || ["", "Not found"])[1],
+  first: x => { const sp = season(x); return sp ? sp[0] : "Not published"; },
+  book: x => isOpen(x) ? "Yes" : "No",
+  thru: x => { if (!isOpen(x)) return x.s.k === "soon" ? "Not released yet" : x.r.na ? "Not this season" : "Closed";
+    if (x.r.cover) return mdyI(x.r.cover[1]);
+    if (x.p.kind === "days") return md10(new Date(Date.now() + x.p.days * 864e5));
+    if (x.p.kind === "daily") return md10(new Date(Date.now() + (x.p.daysBefore || 2) * 864e5));
+    const sp = span(x); return sp ? sp[1] : "Not published"; },
+  ndate: x => x.r.na ? "Not this season" : x.s.k === "soon" ? md10(x.r.open) : isOpen(x) ? (x.r.close ? "Closes " + md10(x.r.close) : "Open now") : "Closed",
+  ntime: x => x.r.na || x.s.k === "closed" ? "—" : x.s.k === "soon" ? (noTime(x.p, x.r) ? "Not published" : timeT(x.r.open)) : x.r.close ? timeT(x.r.close) : "—",
+  last: x => { const sp = season(x); return sp ? sp[1] : "Not published"; },
+  type: x => TYPE[typeOf(x.p)], sys: x => x.perm.system,
+  num: x => { const t = opening(x).permits; return t ? t.split(/ \(|, /)[0] : "Not published"; }
 };
 const tKey = d => d ? d.getTime() : Infinity;
 const LATE = { closed: 1e15, na: 2e15 };
-const PMSORT = { odate: x => (LATE[x.s.k] || 0) + tKey(!x.r.na && x.r.open), otime: x => x.r.open && !x.r.na ? CC.fmtTime(x.r.open) : "~", cdate: x => tKey(!x.r.na && x.r.close) };
+const pDate = s => { const m = /(\d\d)\/(\d\d)\/(\d{4})/.exec(s || ""); return m ? Date.parse(m[3] + "-" + m[1] + "-" + m[2]) : Infinity; };
+const PMSORT = { ndate: x => (LATE[x.s.k] || 0) + tKey(!x.r.na && (x.s.k === "soon" ? x.r.open : x.r.close)), first: x => pDate(PMCOL.first(x)), last: x => pDate(PMCOL.last(x)), thru: x => pDate(PMCOL.thru(x)), book: x => isOpen(x) ? 0 : 1 };
 function stepRows(now) {
   const out = [];
   PERMITS.filter(permOk).forEach(perm => perm.phases.forEach(p => {
@@ -148,20 +179,16 @@ function stepRows(now) {
 const passPM = (x, skip) => Object.keys(F.cf).every(k => k === skip || !F.cf[k] || !F.cf[k].length || !PMCOL[k] || !F.cf[k].includes(PMCOL[k](x)));
 let pmAllRows = [];
 function rowHtml(x) {
-  const { perm, p, r, s, a } = x;
-  const stat = '<span class="st ' + (s.k === "open" ? "open" : s.k === "soon" ? "later" : "none") + '"' + (s.k === "soon" ? ' data-pre="Opens " data-cd="' + r.open.getTime() + '"' : "") + ">" + esc(s.t) + "</span>";
-  const live = r.open && !r.na;
-  const pk = CC.splitName(perm.park);
-  return '<tr><th scope="row" data-l="Park">' + esc(pk.name) + '</th>' +
-    '<td data-l="Permit" class="pmn"><button type="button" class="nm" data-goperm="' + esc(perm.id) + '">' + esc(perm.name) + '</button></td>' +
-    '<td data-l="Type">' + (pk.des ? '<abbr class="des">' + esc(pk.des) + "</abbr>" : "") + "</td>" +
-    '<td data-l="Step">' + esc(p.label) + (p.what ? '<span class="when-t">' + esc(p.what) + "</span>" : "") + "</td>" +
-    '<td data-l="Open date">' + (live ? "<b>" + esc(dayT(r.open)) + "</b>" + (r.week ? '<span class="when-t">' + (p.leftover ? "" : "Week of ") + esc(r.week) + "</span>" : "") + (r.projected ? '<span class="when-t">Projected</span>' : "") : '<span class="nv">—</span>') + "</td>" +
-    '<td data-l="Open time">' + (live ? (noTime(p, r) ? '<span class="nv">Not published</span>' : esc(timeT(r.open))) : '<span class="nv">—</span>') + "</td>" +
-    '<td data-l="Days out">' + stat + "</td>" +
-    '<td data-l="Availability period">' + (a.t ? "<b>" + esc(a.t) + "</b>" : '<span class="nv">—</span>') + (a.n ? '<span class="when-t">' + esc(a.n) + "</span>" : "") + "</td>" +
-    '<td data-l="Booking closes">' + (r.close && !r.na ? esc(dayT(r.close)) + '<span class="when-t">' + esc(timeT(r.close)) + "</span>" : r.na ? '<span class="nv">' + esc(r.na) + "</span>" : "Until booked") + (p.results ? '<span class="when-t">Results: ' + esc(p.results) + "</span>" : "") + "</td>" +
-    '<td data-l="How it opens">' + TYPE[typeOf(p)] + '</td><td data-l="Booking site">' + esc(perm.system) + "</td></tr>";
+  const c = (k, l) => '<td data-l="' + l + '">' + esc(PMCOL[k](x)) + "</td>", nv = v => /^(Not |—|Closed)/.test(v);
+  const cell = (k, l) => { const v = PMCOL[k](x); return '<td data-l="' + l + '">' + (nv(v) ? '<span class="nv">' + esc(v) + "</span>" : esc(v)) + "</td>"; };
+  const yn = PMCOL.book(x);
+  return '<tr><th scope="row" data-l="Park">' + esc(PMCOL.park(x)) + "</th>" +
+    '<td data-l="Permit" class="pmn"><button type="button" class="nm" data-goperm="' + esc(x.perm.id) + '">' + esc(PMCOL.name(x)) + "</button></td>" +
+    '<td data-l="Type">' + (PMCOL.des(x) ? '<abbr class="des">' + esc(PMCOL.des(x)) + "</abbr>" : "") + "</td>" +
+    c("city", "City") + c("region", "Region") + cell("first", "First date of season") +
+    '<td data-l="Bookable"><span class="st ' + (yn === "Yes" ? "open" : "none") + '">' + yn + "</span></td>" +
+    cell("thru", "Released through") + cell("ndate", "Next release date") + cell("ntime", "Next release time") + cell("last", "Last date of season") +
+    c("type", "How it opens") + c("sys", "Booking site") + cell("num", "Number of permits") + "</tr>";
 }
 
 // ---------- Yosemite wilderness: rolling schedule, one row per week of start dates (the weekly lottery covers start dates 24 weeks later) ----------
@@ -261,8 +288,8 @@ function render() {
   if ($("#vPermits").hidden) return;
   const D = CC.st.year, now = new Date(), steps = PERMITS.reduce((t, x) => t + x.phases.length, 0);
   pmAllRows = stepRows(now);
-  const k = F.sort, key = PMSORT[k] || PMCOL[k] || PMCOL.odate, rows = pmAllRows.filter(x => passPM(x)).sort((a, b) => { const va = key(a), vb = key(b); return (typeof va === "number" ? va - vb : String(va).localeCompare(String(vb), undefined, { numeric: true })) * F.dir; });
-  $("#pmAll tbody").innerHTML = rows.map(rowHtml).join("") || '<tr><td colspan="11" class="empty">No permits match. Clear the search or a filter.</td></tr>';
+  const k = F.sort, key = PMSORT[k] || PMCOL[k] || PMSORT.ndate, rows = pmAllRows.filter(x => passPM(x)).sort((a, b) => { const va = key(a), vb = key(b); return (typeof va === "number" ? va - vb : String(va).localeCompare(String(vb), undefined, { numeric: true })) * F.dir; });
+  $("#pmAll tbody").innerHTML = rows.map(rowHtml).join("") || '<tr><td colspan="14" class="empty">No permits match. Clear the search or a filter.</td></tr>';
   $("#pmCount").textContent = rows.length + " of " + steps + " steps";
   renderRoll(now);
   renderTrailheads();

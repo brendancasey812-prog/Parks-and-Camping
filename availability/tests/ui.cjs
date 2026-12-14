@@ -164,18 +164,18 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  // ---- permits: search, location, status
  await h.goto(URL_+'#/permits');await h.waitForTimeout(300);
  const pm=()=>h.$$eval('#pmAll tbody tr',a=>a.map(r=>r.textContent));
- await check('permits: one row per step, with booking opens, open time, booking closes and access dates columns like the camping table',async()=>{const r=await pm();
+ await check('permits: one row per step, with the same columns as the Camping table (Park, Permit, Type, City, Region, First date of season, Bookable, Released through, Next release date and time, Last date of season, How it opens, Booking site, Number of permits)',async()=>{const r=await pm();
    const ks=await h.$$eval('#pmAll thead th[data-k]',a=>a.map(x=>x.dataset.k).join(','));
-   return r.length===8&&r.filter(t=>/^Yosemite/.test(t)&&/NP/.test(t)).length===7&&r.some(t=>/California State Parks/.test(t))&&ks==='park,name,des,step,odate,otime,stat,access,cdate,type,sys'&&(await h.$$('#pmAll thead .fb')).length===11&&!(await h.$('#pmLoc'))});
- await check('permits: Yosemite wilderness shows this week\'s lottery and the leftovers on sale, each with the start dates it covers',async()=>{const r=(await pm()).filter(t=>/wilderness/.test(t));
-   return r.some(t=>/Weekly lottery/.test(t)&&/\d\d\/\d\d\/20\d\d – \d\d\/\d\d\/20\d\d/.test(t))&&r.some(t=>/Lottery leftovers/.test(t)&&/Open now/.test(t))});
+   return r.length===8&&r.filter(t=>/^Yosemite/.test(t)&&/NP/.test(t)).length===7&&r.some(t=>/California State Parks/.test(t))&&ks==='park,name,des,city,region,first,book,thru,ndate,ntime,last,type,sys,num'&&(await h.$$('#pmAll thead .fb')).length===14&&!(await h.$('#pmLoc'))});
+ await check('permits: Yosemite wilderness shows the weekly lottery and the leftovers on sale',async()=>{const r=(await pm()).filter(t=>/wilderness/i.test(t));
+   return r.some(t=>/Weekly lottery/.test(t)&&/\d\d\/\d\d\/20\d\d/.test(t))&&r.some(t=>/Lottery leftovers/.test(t)&&/Open now/.test(t))});
  await check('permits: Yosemite wilderness rolling schedule: one row per start week, 24 weeks after its lottery; leftovers 12 days after; 7-day release 7 days before',async()=>{
    const rows=await h.evaluate(()=>PermitsApp.ywRollRows(new Date()));const shown=await h.$$eval('#ywRoll tbody tr',a=>a.length);
    const ok=rows.every(x=>{const d=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);return d(x.sun,x.from)===168&&d(x.from,x.to)===6})&&rows.every((x,i)=>!i||Date.parse(x.from)-Date.parse(rows[i-1].from)===7*864e5);
    return rows.length>=10&&shown===rows.length&&ok&&rows.some(x=>/on sale now|open now|opens/i.test(x.txt))});
- await check('permits: Half Dome preseason runs on Eastern time (opens 9:00 PM Pacific the day before, closes 8:59 PM Pacific on 03/31)',async()=>{const r=(await pm()).filter(t=>/Half Dome/.test(t)&&/Preseason/.test(t))[0]||'';
-   return /Feb 2[89]/.test(r)&&/9:00 PM P[SD]T/.test(r)&&/Mar 31/.test(r)&&/8:59 PM P[SD]T/.test(r)});
- await check('permits: Half Dome access dates are the cables-up season (May 15 – Oct 13)',async()=>{const r=(await pm()).filter(t=>/Half Dome/.test(t));return r.length===2&&r.every(t=>/05\/15\/20\d\d – 10\/13\/20\d\d/.test(t))});
+ await check('permits: Half Dome preseason runs on Eastern time (opens 9:00 PM Pacific the day before)',async()=>{const r=(await pm()).filter(t=>/Half Dome/.test(t)&&/Preseason/.test(t))[0]||'';
+   return /02\/2[89]\/20\d\d/.test(r)&&/9:00 PM P[SD]T/.test(r)});
+ await check('permits: Half Dome access dates are the cables-up season (May 15 – Oct 13)',async()=>{const r=(await pm()).filter(t=>/Half Dome/.test(t));return r.length===2&&r.every(t=>/05\/15\/20\d\d/.test(t)&&/10\/13\/20\d\d/.test(t))});
  await check('permits: the top-bar search narrows to Half Dome',async()=>{await h.fill('#q','half dome');await h.waitForTimeout(150);const r=await pm();return r.length===2&&r.every(t=>/Half Dome/.test(t))&&(await h.$$('#pmList .pm-card')).length===1});
  await check('permits: heading filter (Booking site, "only") narrows rows; Clear filters restores',async()=>{await h.fill('#q','');await h.waitForTimeout(100);
    await h.click('#pmAll thead th[data-k="sys"] .fb');await h.click('.cmenu .cm-l li:has-text("Recreation.gov") .cm-only');await h.waitForTimeout(150);await h.click('.cmenu [data-cm="ok"]');
