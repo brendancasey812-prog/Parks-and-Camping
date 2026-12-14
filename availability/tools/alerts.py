@@ -20,10 +20,11 @@ import urllib.request
 
 ROWS, OUT, DAY = sys.argv[1], sys.argv[2], sys.argv[3]
 UA = {"User-Agent": "Mozilla/5.0 (parks-and-camping data check)"}
-COND = re.compile(r"\bclos(ed|ure|ing|es)\b|construction|repair|reopen|water (system|is not|not available|unavailable|outage)|boil|"
-                  r"no (potable )?water|fire (restriction|ban)|flood|storm|snow|damage|hazard|outage|unavailable|not available|"
-                  r"maintenance|limited (services|access)|road (is )?(closed|work)|detour|delay", re.I)
-SKIP = re.compile(r"you are responsible|arriving one or more days late|check-?in at|check in at|cancel+ation|"
+COND = re.compile(r"\bclos(ed|ure|ing|es)\b|construction|repair|re-?open|water (system|is (not|off|turned off)|not available|unavailable|outage)|"
+                  r"boil water|fire (restriction|ban)|flood|storm damage|damage|evacuat|outage|maintenance|road (is )?(closed|work)|detour", re.I)
+SKIP = re.compile(r"drone|unmanned aircraft|wheelchair|general plan|travel (option|information)|bear-?proof|juvenile|under 18|kiosk|"
+                  r"electric vehicle|\bEV\b|lost, stolen|trees:|vehicle length|does not have|freaking out|fix it|lorem|covid|shelter in place|hard closure|"
+                  r"primitive camp|arrival will be delayed|pet information|exact change|you are responsible|arriving one or more days late|check-?in at|check in at|cancel+ation|"
                   r"reservations? (are|is) required|bear|quiet hours|pets? (must|are)|stay limit|max(imum)? (of )?\d+ (people|vehicles)|"
                   r"site alerts|equipment|occupancy|discount|pass holders", re.I)
 
@@ -63,6 +64,11 @@ def add(i, t, u):
 
 
 # 1) Recreation.gov notices
+for r in rows:                       # Recreation.gov id: the row's rg field, or its "rg-<id>" row id
+    if not r.get("rg"):
+        m = re.match(r"rg-(\d+)$", r["id"])
+        if m:
+            r["rg"] = m.group(1)
 rg_rows = [r for r in rows if r.get("rg")]
 for n, r in enumerate(rg_rows):
     d = get("https://www.recreation.gov/api/camps/campgrounds/" + str(r["rg"]))
@@ -111,10 +117,21 @@ for code in codes:
                     continue
                 if not me:
                     continue
-                ye = y if (me, de) >= (mo, dd) else y + 1          # an end date earlier in the year is next year's
-                if ye > y + 1 or (ye == y + 1 and (me, de) >= (mo, dd)):
+                import datetime as _dt
+                today = _dt.date(y, mo, dd)
+                hit = None
+                for ys in (y - 1, y):
+                    ye = ys if (ms, ds) <= (me, de) else ys + 1
+                    try:
+                        d0, d1 = _dt.date(ys, ms, ds), _dt.date(ye, me, de)
+                    except Exception:
+                        continue
+                    if d0 <= today + _dt.timedelta(days=30) and d1 >= today:
+                        hit = (d0, d1)
+                if not hit:
                     continue
-                ys = ye if (ms, ds) <= (me, de) else ye - 1
+                (d0, d1) = hit
+                ys, ye = d0.year, d1.year
                 desc = (ex.get("description") or "").strip()
                 t = (ex.get("name") or "Schedule change").strip() + " (%02d/%02d/%d – %02d/%02d/%d)" % (ms, ds, ys, me, de, ye) + (": " + desc if desc else "")
                 if COND.search(t) or "clos" in t.lower():
@@ -133,7 +150,7 @@ for k, (u, rs) in enumerate(ca.items()):
         continue
     for m in re.finditer(r'<div[^>]*class="[^"]*\balert-(?:danger|warning)\b[^"]*"[^>]*>(.*?)</div>\s*(?:</div>)?', h, re.S):
         t = re.sub(r"^\s*(Close|×)\s*", "", text(m.group(1)))
-        if len(t) > 20:
+        if len(t) > 20 and COND.search(t) and not SKIP.search(t):
             for r in rs:
                 add(r["id"], t, u)
 
