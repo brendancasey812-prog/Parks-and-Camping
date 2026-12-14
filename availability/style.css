@@ -561,3 +561,9 @@ html.barhide .cmap{height:calc(100dvh - 64px)}
 .cmap-info .go{display:inline-block;margin-top:.5rem}
 .pinbtn svg path{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .cmap[hidden],.cmap-info[hidden]{display:none!important}
+
+/* Completed (camped here) box: Camping table and map */
+.donebox{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.donebox input{width:18px;height:18px;margin:0;accent-color:#16a34a;cursor:pointer}
+.donebox.map{margin:6px 0 2px;font-weight:600}
+.cmap-key i.done{background:transparent!important;border:3px solid #111827;box-sizing:border-box}

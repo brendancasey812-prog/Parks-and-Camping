@@ -24,7 +24,8 @@
   function info(tr) {
     const cell = l => { const c = tr.querySelector('[data-l="' + l + '"]'); return c ? c.textContent.replace(/\s+/g, " ").trim() : ""; };
     const a = tr.querySelector("a.cg"), g = window.CAMP_GEO[tr.dataset.id];
-    $("#campMapInfo").innerHTML = '<button type="button" class="x" aria-label="Close">×</button><h3>' + esc(a ? a.textContent : cell("Campground")) + '</h3><div class="park">' + esc(cell("Park")) + (cell("Type") ? " · " + esc(cell("Type")) : "") + "</div><dl>" +
+    $("#campMapInfo").innerHTML = '<button type="button" class="x" aria-label="Close">×</button><h3>' + esc(a ? a.textContent : cell("Campground")) + '</h3><div class="park">' + esc(cell("Park")) + (cell("Type") ? " · " + esc(cell("Type")) : "") + "</div>" +
+      (window.CampDone ? '<label class="donebox map"><input type="checkbox" data-done="' + esc(tr.dataset.id) + '"' + (CampDone.has(tr.dataset.id) ? " checked" : "") + '> Completed: <span>' + (CampDone.has(tr.dataset.id) ? "Yes" : "No") + "</span></label>" : "") + "<dl>" +
       SHOW.map(l => { const v = cell(l); return v ? "<dt>" + esc(l === "Sites" ? "Number of sites" : l) + "</dt><dd>" + esc(v) + "</dd>" : ""; }).join("") + "</dl>" +
       (g && g[2] === "p" ? '<p class="sub">Shown at the park\'s location from its official page; the campground itself may be elsewhere in the park.</p>' : "") +
       (a ? '<a class="btn sm go" href="' + esc(a.getAttribute("href")) + '">Open campground details</a>' : "");
@@ -36,7 +37,8 @@
     trs.forEach(tr => {
       const g = window.CAMP_GEO[tr.dataset.id]; if (!g) return; n++;
       const bk = (tr.querySelector('[data-l="Bookable"]') || {}).textContent || "", yn = (bk.trim().match(/^(Yes|No|Likely|Unknown)/) || [])[1];
-      const m = L.circleMarker([g[0], g[1]], g[2] === "p" ? { radius: 6, color: colOf(yn), weight: 2, dashArray: "3 2", fillColor: colOf(yn), fillOpacity: .35 } : { radius: 6, color: "#fff", weight: 1.5, fillColor: colOf(yn), fillOpacity: .95 });
+      const dn = window.CampDone && CampDone.has(tr.dataset.id);
+      const m = L.circleMarker([g[0], g[1]], g[2] === "p" ? { radius: 6, color: dn ? "#111827" : colOf(yn), weight: dn ? 3 : 2, dashArray: "3 2", fillColor: colOf(yn), fillOpacity: .35 } : { radius: dn ? 7 : 6, color: dn ? "#111827" : "#fff", weight: dn ? 3 : 1.5, fillColor: colOf(yn), fillOpacity: .95 });
       m.bindTooltip(esc((tr.querySelector("a.cg") || {}).textContent || ""), { direction: "top", offset: [0, -6] });
       m.on("click", () => info(tr)); m.addTo(layer); b.push([g[0], g[1]]);
     });
@@ -44,12 +46,13 @@
     if (b.length && !fitted) { map.fitBounds(b, { padding: [24, 24], maxZoom: 12, animate: false }); fitted = true; }
   }
   async function setOn(v) {
-    on = v; const btn = $("#mapBtn"); btn.setAttribute("aria-pressed", String(v)); btn.querySelector(".pin-t").textContent = v ? "Table" : "Map"; btn.setAttribute("aria-label", v ? "Show the table" : "Show the map");
+    on = v; document.body.classList.toggle("cmap-on", v); const btn = $("#mapBtn"); btn.setAttribute("aria-pressed", String(v)); btn.querySelector(".pin-t").textContent = v ? "Table" : "Map"; btn.setAttribute("aria-label", v ? "Show the table" : "Show the map");
     $("#campMapWrap").hidden = !v; const tw = $("#parksTable").closest(".tw"); if (tw) tw.hidden = v;
     try { localStorage.setItem("cc-map", v ? "1" : ""); } catch (e) {}
     if (v && await ensure()) { map.invalidateSize(); fitted = false; draw(); }
   }
   $("#mapBtn").addEventListener("click", () => setOn(!on));
+  document.addEventListener("campdone", () => { if (on) draw(); });   // redraw the rings, keep the current view
   document.addEventListener("click", e => { if (e.target.closest("#campMapInfo .x")) $("#campMapInfo").hidden = true; });
   new MutationObserver(() => { if (on && !pending) { pending = true; requestAnimationFrame(() => { fitted = false; draw(); }); } }).observe($("#parksBody"), { childList: true });
   window.addEventListener("resize", () => { if (map && on) map.invalidateSize(); });

@@ -143,8 +143,17 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const v=await h.evaluate(()=>{const g=id=>{const c=document.querySelector('#parksBody tr[data-id="'+id+'"] td[data-l="Released through"]');return c?c.textContent:null};return [g('deva-furnace-creek'),g('nps-joshua-tree-national-park-ryan'),g('jotr-fcfs--belle')]});
    const want=await h.evaluate(()=>{const d=Engine.bookableThrough({kind:'rolling',months:6,time:'07:00'},new Date());const [y,m,dd]=d.split('-').map(Number);return String(m).padStart(2,'0')+'/'+String(dd).padStart(2,'0')+'/'+y});
    return v[0]==='11/21/2027'&&v[1]===want&&v[2]==='No reservations'});
- await check('column order: park, campground, type, city, region, first date of season, bookable, released through, next release date, next release time, last date of season, how it opens, booking site, number of sites',async()=>{
-   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|camp|des|city|region|first|book|thru|ndate|ntime|last|rule|sys|sites'});
+ await check('column order: park, campground, completed, type, city, region, first date of season, bookable, released through, next release date, next release time, last date of season, how it opens, booking site, number of sites',async()=>{
+   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|camp|done|des|city|region|first|book|thru|ndate|ntime|last|rule|sys|sites'});
+ await check('Completed box: ticking it says Yes, is saved, survives a re-render and does not open the campground',async()=>{
+   const id='yose-upper-pines',sel='#parksBody tr[data-id="'+id+'"] input[data-done]';await h.waitForSelector(sel);
+   const before=h.url();await h.click(sel);await h.waitForTimeout(200);
+   const saved=await h.evaluate(()=>JSON.parse(localStorage.getItem('campDone')||'[]'));
+   const txt=await h.$eval('#parksBody tr[data-id="'+id+'"] td[data-l="Completed"]',e=>e.innerText.trim());
+   await h.fill('#q','pines');await h.press('#q','Enter');await h.waitForTimeout(300);
+   const still=await h.$eval(sel,e=>e.checked);await h.click(sel);await h.fill('#q','');await h.press('#q','Enter');await h.waitForTimeout(300);
+   const after=await h.evaluate(()=>JSON.parse(localStorage.getItem('campDone')||'[]'));
+   return saved.includes(id)&&txt==='Yes'&&still&&!after.includes(id)&&h.url()===before});
  await check('Bookable: one word from the live calendar (Yes / No / Likely / Unknown), no notes under it; closed parks say No',async()=>{
    const g=id=>h.$eval('#parksBody tr[data-id="'+id+'"] td[data-l="Bookable"]',e=>e.innerText.trim()).catch(()=>'');
    const up=await g('yose-upper-pines'),bb=await g('sp-big-basin-redwoods-state-park-big-basin'),c4=await g('yose-camp4');const all=await h.$$eval('#parksBody td[data-l="Bookable"]',a=>a.map(x=>x.innerText.trim()));

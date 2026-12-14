@@ -105,7 +105,7 @@ const TAB_GROUP={dashboard:"",trips:"parks",camping:"",permits:"",explore:"parks
 let currentTab="grid";
 function showTab(t){
   if(t==="about"){toggleDrawer(!document.body.classList.contains("drawer-open"));return}
-  if(!TAB_SECTION[t])t="explore";currentTab=t;const sec=TAB_SECTION[t],grp=TAB_GROUP[t];
+  if(!TAB_SECTION[t])t="list";currentTab=t;const sec=TAB_SECTION[t],grp=TAB_GROUP[t];
   toggleDrawer(false);setNav(false);clearTimeout(hintT);if($("#toast")&&/Tap empty map/.test($("#toast").textContent))$("#toast").hidden=true;
   $("#navCur").textContent=TAB_LABEL[t]||"Menu";setHd(false);setFS(false);syncBnav(t);
   $$(".tabitem").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
@@ -826,7 +826,7 @@ $("#editsCsv")?.addEventListener("click",()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="edits-vs-official.csv";a.click()});
 // backup / move to another device (a JSON file you can AirDrop, email or keep in iCloud / Drive)
 $("#backupOut")?.addEventListener("click",()=>{
-  const data={app:"parks-and-camping",v:1,savedAt:new Date().toISOString(),checked:[...checked],edits,customRows,settings:{dot:dotScale,cols,showCA,dataset,theme:store.get("theme","system"),dash:store.get("dash",null),favorites:store.get("favorites",[]),countdown:store.get("countdown",null),trips:store.get("trips",[]),myPasses:store.get("myPasses",{}),dashList:store.get("dashList",null),savedCamps:store.get("savedCamps",[])}};
+  const data={app:"parks-and-camping",v:1,savedAt:new Date().toISOString(),checked:[...checked],edits,customRows,settings:{dot:dotScale,cols,showCA,dataset,theme:store.get("theme","system"),dash:store.get("dash",null),favorites:store.get("favorites",[]),countdown:store.get("countdown",null),trips:store.get("trips",[]),myPasses:store.get("myPasses",{}),dashList:store.get("dashList",null),savedCamps:store.get("savedCamps",[]),campDone:store.get("campDone",[])}};
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));a.download="parks-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();store.set("lastBackup",{at:new Date().toISOString(),n:changeCount()});store.set("backupSnooze",0);renderSaveState();toast("Backup file saved")});
 $("#backupIn")?.addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
@@ -834,7 +834,7 @@ $("#backupIn")?.addEventListener("change",async e=>{
     if(!confirm(`Replace this browser's data with the backup from ${d.savedAt?.slice(0,10)||"unknown date"}?\nBackup: ${(d.checked||[]).length} visited, ${Object.keys(d.edits||{}).length} edited units.\nHere now: ${checked.size} visited, ${Object.keys(edits).length} edited units (kept so you can undo).`))return;
     store.set("undoRestore",{...snap(),dot:dotScale,cols,showCA,dataset,theme:store.get("theme","system")});
     store.set("checked",d.checked||[]);store.set("edits",d.edits||{});store.set("customRows",d.customRows||[]);
-    const s=d.settings||{};if(s.dot)store.set("dot",s.dot);if(s.cols)store.set("cols",s.cols);if(s.theme)store.set("theme",s.theme);store.set("showCA",!!s.showCA);if(s.dataset)store.set("dataset",s.dataset);if(s.dash)store.set("dash",s.dash);if(s.favorites)store.set("favorites",s.favorites);if(s.countdown!==undefined)store.set("countdown",s.countdown);if(s.trips)store.set("trips",s.trips);if(s.myPasses)store.set("myPasses",s.myPasses);if(s.dashList)store.set("dashList",{...s.dashList,at:Date.now()});if(s.savedCamps)store.set("savedCamps",s.savedCamps);
+    const s=d.settings||{};if(s.dot)store.set("dot",s.dot);if(s.cols)store.set("cols",s.cols);if(s.theme)store.set("theme",s.theme);store.set("showCA",!!s.showCA);if(s.dataset)store.set("dataset",s.dataset);if(s.dash)store.set("dash",s.dash);if(s.favorites)store.set("favorites",s.favorites);if(s.countdown!==undefined)store.set("countdown",s.countdown);if(s.trips)store.set("trips",s.trips);if(s.myPasses)store.set("myPasses",s.myPasses);if(s.dashList)store.set("dashList",{...s.dashList,at:Date.now()});if(s.savedCamps)store.set("savedCamps",s.savedCamps);if(s.campDone)store.set("campDone",s.campDone);
     location.reload()}catch(err){alert("That file is not a Parks & Camping backup (.json saved from this site). Nothing was changed.")}finally{e.target.value=""}});
 
 // ---------- data safety: autosave indicator, backup reminder, undo for bulk actions ----------
@@ -1016,6 +1016,6 @@ renderSaveState();setTimeout(maybeNag,2500);mainView.onReady(()=>setMapSize(stor
 {const zs=$("#zoomSens"),zo=$("#zoomSensOut"),names=["gentle","relaxed","balanced","quick","very fast"];
   const show=()=>{zo.textContent=zs.value+" · "+names[zs.value-1]};zs.value=clamp(+store.get("zoomSens",4),1,5);show();zs.oninput=()=>{store.set("zoomSens",+zs.value);show()}}
 setDot(dotScale);setCols(cols);refresh();{const lt=()=>{const h=location.hash.slice(1).toLowerCase();return TAB_SECTION[h]&&h!=="about"?h:null};   // a link like …/#camping or …/#permits opens that tab
- showTab(lt()||(store.get("tab","explore")==="about"?"explore":store.get("tab","explore")));window.addEventListener("hashchange",()=>{const t=lt();if(t&&t!==currentTab)showTab(t)})}renderEditsPanel();
+ showTab(lt()||(t0=>t0==="about"||t0==="explore"&&!phoneMQ.matches?"list":t0)(store.get("tab","list")));window.addEventListener("hashchange",()=>{const t=lt();if(t&&t!==currentTab)showTab(t)})}renderEditsPanel();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();

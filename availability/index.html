@@ -85,11 +85,12 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
               <button id="clear" type="button" class="btn sm">Clear all</button><button id="csv" type="button" class="btn sm">Export CSV</button>
             </div>
           </div>
-          <div id="campMapWrap" class="cmap" hidden><div id="campMap" class="cmap-map" role="region" aria-label="Map of the campgrounds in the table"></div><div class="cmap-key"><span><i style="background:#16a34a"></i>Bookable</span><span><i style="background:#f59e0b"></i>Likely</span><span><i style="background:#dc2626"></i>Not bookable now</span><span><i style="background:#6b7280"></i>Unknown</span><span><i class="ring"></i>Park location</span><span id="campMapN"></span></div><div id="campMapInfo" class="cmap-info" hidden></div></div>
+          <div id="campMapWrap" class="cmap" hidden><div id="campMap" class="cmap-map" role="region" aria-label="Map of the campgrounds in the table"></div><div class="cmap-key"><span><i style="background:#16a34a"></i>Bookable</span><span><i style="background:#f59e0b"></i>Likely</span><span><i style="background:#dc2626"></i>Not bookable now</span><span><i style="background:#6b7280"></i>Unknown</span><span><i class="ring"></i>Park location</span><span><i class="done"></i>Completed</span><span id="campMapN"></span></div><div id="campMapInfo" class="cmap-info" hidden></div></div>
           <div class="tw" tabindex="-1"><table class="tbl" id="parksTable">
             <thead><tr>
               <th scope="col" data-k="name"><button type="button">Park</button></th>
               <th scope="col" data-k="camp"><button type="button">Campground</button></th>
+              <th scope="col" data-k="done"><button type="button" title="Tick when you have camped here. Saved in this browser and in your backup file">Completed</button></th>
               <th scope="col" data-k="des"><button type="button" title="Type of park: National Park, State Park, National Forest…">Type</button></th>
               <th scope="col" data-k="city"><button type="button">City</button></th>
               <th scope="col" data-k="region"><button type="button">Region</button></th>
@@ -106,6 +107,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
             <tr class="frow">
               <td><input id="fName" type="search" placeholder="Filter parks, campgrounds or towns" aria-label="Filter parks, campgrounds and towns"></td>
               <td><select id="fSaved" aria-label="Saved campgrounds"><option value="">All campgrounds</option><option value="1">Saved only</option></select></td>
+              <td></td>
               <td><select id="fDes" aria-label="Type"><option value="">All types</option></select></td>
               <td><select aria-label="Region" id="fRegion"><option value="">All regions</option></select></td>
               <td><select aria-label="Opens in" id="fAvail"><option value="">Any time</option><option value="open">Already open</option><option value="7d">Opens within 7 days</option><option value="30d">Opens within 30 days</option><option value="later">Opens later</option><option value="walk">No advance booking at the start of the season</option></select></td>

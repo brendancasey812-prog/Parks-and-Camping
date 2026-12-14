@@ -15,7 +15,7 @@ const todayPT = () => { const p = ptParts(new Date()); return E.iso(p.year, p.mo
 const saved = store.get("cc-state", {});
 const st = Object.assign({ year: 0, tz: "pt", q: "", kind: "", sys: "", region: "", avail: "", season: "", month: "", peak: "", walk: "", conf: "", saved: "", unk: true, sort: "name", dir: 1, des: "", csort: "name", cdir: 1, cq: "", cmode: "all", cf: {}, ccf: { park: "", f: {} } }, saved);
 delete st.target;
-Object.keys(st.cf || {}).forEach(k => { if (!["name", "camp", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
+Object.keys(st.cf || {}).forEach(k => { if (!["name", "camp", "done", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
 const persist = () => store.set("cc-state", st);
 function fmtAt(date, withTime = true) {
   const o = { weekday: "short", month: "short", day: "numeric", year: "numeric" };
@@ -283,7 +283,7 @@ function opensCell(s, c) {
 const NV = '<span class="nv">Not researched</span>', NF = '<span class="nv">Not found</span>';
 // ---------- column filters (Google Sheets style): per column, the values you untick are hidden ----------
 function opensBucket(c) { if (c.at) { if (c.status === "open") return "Open now"; const h = hoursUntil(c.at); return h <= 168 ? "Opens within 7 days" : h <= 720 ? "Opens within 30 days" : "Opens later"; } return STATUS_TEXT[c.status] || ""; }
-const PCOL_SHOWN = new Set(["name", "camp", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites"]);
+const PCOL_SHOWN = new Set(["name", "camp", "done", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites"]);
 // ---------- bookable today: read each morning from the campground's live Recreation.gov calendar (data/bookable.js) ----------
 const BK = window.BOOKABLE || {}, BK_DAY = window.BOOKABLE_CHECKED || "";
 function bookOf(s) {
@@ -392,7 +392,7 @@ const shortRule = s => { const r = s.rule, k = r.kind, pl = (n, w) => n + " " + 
   return t + (s.check.includes("rule") && !["none", "lottery"].includes(k) ? " (assumed)" : ""); };
 const bookYN = s => { const b = bookOf(s); if (b.k !== "Yes" && alwaysOpen(s) && (s.system === "fcfs" || b.k === "Not checked" || /first/i.test(b.k))) return "Yes"; return b.k === "Yes" ? "Yes" : b.k === "Likely (not checked)" ? "Likely" : b.k === "Not checked" ? "Unknown" : "No"; };
 const monYr = v => v === "Year-round" || v === "Always open" ? v : v.replace(/^At least /, "").replace(/^(\d\d)\/\d\d\/(\d{4})$/, (q, mm, yy) => MON3[+mm - 1] + " " + yy);
-const PCOL = { book: x => bookYN(x.r), first: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.first) : "Not found"; }, last: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.last) : "Not found"; }, ndate: x => { const r = nextRel(x.r); return r.at ? opensBucket({ at: r.at, status: "later" }) : r.t; }, ntime: x => { const r = nextRel(x.r); return r.at && x.r.rule.time ? fmtTime(r.at) : "—"; }, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => shortRule(x.r),
+const PCOL = { done: x => CampDone.has(x.r.id) ? "Yes" : "No", book: x => bookYN(x.r), first: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.first) : "Not found"; }, last: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.last) : "Not found"; }, ndate: x => { const r = nextRel(x.r); return r.at ? opensBucket({ at: r.at, status: "later" }) : r.t; }, ntime: x => { const r = nextRel(x.r); return r.at && x.r.rule.time ? fmtTime(r.at) : "—"; }, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => shortRule(x.r),
   days: x => opensBucket((x.first || x.calcs[0]).c), wday: x => x.first ? fmtWd(x.first.c.at) : "—", date: x => x.first ? fmtDOnly(x.first.c.at) : "—", time: x => x.first ? fmtTime(x.first.c.at) : "—",
   openD: x => x.openD || (calSeason(x.r) ? "From the booking calendar" : "Not found"), peakD: x => x.peakD ? peakDatesTxt(x.peakD) : "Not found", sites: x => x.sites == null ? "Not found" : String(x.sites),
   walk: x => x.walk || "Not researched", conf: x => confLabel(x.r) };
@@ -457,6 +457,7 @@ function opensParkCell(x) {
 const atOf = x => x.first ? x.first.c.at.getTime() : Infinity;
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], wdOf = x => x.first ? WD.indexOf(fmtWd(x.first.c.at).slice(0, 3)) : 9;
 const SORTP = {
+  done: (a, b) => CampDone.has(b.r.id) - CampDone.has(a.r.id) || a.r.name.localeCompare(b.r.name),
   first: (a, b) => edgeKey(a, "first").localeCompare(edgeKey(b, "first")) || a.r.name.localeCompare(b.r.name), last: (a, b) => edgeKey(a, "last").localeCompare(edgeKey(b, "last")) || a.r.name.localeCompare(b.r.name),
   ndate: (a, b) => { const k = x => { const r = nextRel(x.r); return r.at ? r.at.getTime() : Infinity; }; return k(a) - k(b) || a.r.name.localeCompare(b.r.name); },
   ntime: (a, b) => { const k = x => { const r = nextRel(x.r); return r.at ? (x.r.rule.time ? "1" + timeKey(r.at) : "2") : "3"; }, ka = k(a), kb = k(b); return (ka < kb ? -1 : ka > kb ? 1 : 0) || a.r.name.localeCompare(b.r.name); },
@@ -472,6 +473,19 @@ const SORTP = {
   walk: (a, b) => a.walk.localeCompare(b.walk), n: (a, b) => b.n - a.n, conf: (a, b) => b.researched / b.n - a.researched / a.n
 };
 let shownParks = [];
+// completed (camped here): localStorage "campDone" = [campground ids]; same origin as the main site, so its backup file carries it
+window.CampDone = (() => {
+  const get = () => { try { const v = JSON.parse(localStorage.getItem("campDone") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  return { ids: get, has: id => get().includes(id),
+    set(id, on) { const a = get().filter(x => x !== id); if (on) a.push(id); try { localStorage.setItem("campDone", JSON.stringify(a)); } catch (e) {} document.dispatchEvent(new CustomEvent("campdone", { detail: { id, on } })); } };
+})();
+const doneHtml = r => { const on = CampDone.has(r.id); return '<label class="donebox"><input type="checkbox" data-done="' + esc(r.id) + '"' + (on ? " checked" : "") + ' aria-label="Completed: ' + esc(r.name) + '"><span>' + (on ? "Yes" : "No") + "</span></label>"; };
+document.addEventListener("change", e => { const c = e.target.closest("input[data-done]"); if (c) CampDone.set(c.dataset.done, c.checked); });
+document.addEventListener("campdone", e => {
+  $$('input[data-done="' + CSS.escape(e.detail.id) + '"]').forEach(c => { c.checked = e.detail.on; const s = c.nextElementSibling; if (s) s.textContent = e.detail.on ? "Yes" : "No"; });
+  if (st.cf.done && st.cf.done.length && R.v === "parks" && !document.body.classList.contains("cmap-on")) renderParks();
+});
+window.addEventListener("storage", e => { if (e.key === "campDone" && R.v === "parks") renderParks(); });
 // save star (../saved.js, shared with the rest of the site): one per campground, in the table, the park page and the details panel
 const starHtml = r => window.Saved ? Saved.star(Saved.isCamp(r.id), r.name + (r.park ? ", " + r.park : "")) : "";
 document.addEventListener("click", e => {
@@ -494,7 +508,7 @@ function renderParks() {
     const nm = splitName(x.p.name), oc = opensCells(x);
     return '<tr class="link" data-park="' + esc(x.p.key) + '" data-id="' + esc(x.r.id) + '"><th scope="row" data-l="Park"><a class="nm link-cell" href="#/park/' + esc(x.p.key) + '" title="' + esc(x.p.name) + '">' + esc(nm.name) + "</a>" +
       "</th>" + '<td data-l="Campground" class="cgc">' + starHtml(x.r) + '<a class="cg link-cell" href="#/park/' + esc(x.p.key) + "/" + esc(x.r.id) + '">' + esc(x.r.name) + "</a>" + (x.r.edited ? '<span class="tag edit">Edited</span>' : "") +
-        "</td>" + '<td data-l="Type">' + (nm.des ? '<abbr class="des" title="' + esc(DES_FULL[nm.des] || "Statewide") + '">' + esc(nm.des) + "</abbr>" : "") + "</td>" + 
+        "</td>" + '<td data-l="Completed" class="donec">' + doneHtml(x.r) + "</td>" + '<td data-l="Type">' + (nm.des ? '<abbr class="des" title="' + esc(DES_FULL[nm.des] || "Statewide") + '">' + esc(nm.des) + "</abbr>" : "") + "</td>" + 
      
       '<td data-l="City">' + (x.r.city ? esc(x.r.city) : NF) + '</td><td data-l="Region">' + esc(x.p.region) + "</td>" +
       '<td data-l="First date of season">' + edgeCell(x.r, "first") + "</td>" +
@@ -505,7 +519,7 @@ function renderParks() {
       '<td data-l="How it opens">' + esc(shortRule(x.r)) + "</td>" +
       '<td data-l="Booking site">' + esc(x.sys) + "</td>" +
       '<td data-l="Sites" class="num">' + (x.sites == null ? NF : x.sites.toLocaleString() + (x.sitesMissing ? '<small>' + x.sitesMissing + " not counted</small>" : "")) + "</td></tr>";
-  }).join("") || '<tr><td colspan="14" class="empty">No parks match these filters. Clear a filter to see more.</td></tr>';
+  }).join("") || '<tr><td colspan="15" class="empty">No parks match these filters. Clear a filter to see more.</td></tr>';
   markFiltered("#parksTable", st.cf);
   $$("#parksTable thead th[data-k]").forEach(th => { const on = th.dataset.k === st.sort; if (on) th.setAttribute("aria-sort", st.dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
   $("#parksCount").textContent = sums.length + " campgrounds in " + new Set(sums.map(x => x.p.key)).size + " parks";
@@ -703,7 +717,7 @@ $("#year").onchange = e => { st.year = +e.target.value; persist(); paintYear(); 
 $("#tz").onchange = e => { st.tz = e.target.value; persist(); render(); };
 $$("#parksTable thead th[data-k] button").forEach(b => b.onclick = () => { const k = b.closest("th").dataset.k; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = 1; } persist(); render(); });
 $$("#campTable thead th[data-k] button").forEach(b => b.onclick = () => { const k = b.closest("th").dataset.k; if (st.csort === k) st.cdir = -st.cdir; else { st.csort = k; st.cdir = 1; } persist(); render(); });
-$("#parksBody").addEventListener("click", e => { if (e.target.closest("[data-star]")) return; const tr = e.target.closest("tr[data-park]"); if (tr && !e.target.closest("a")) nav("#/park/" + tr.dataset.park + "/" + tr.dataset.id); });
+$("#parksBody").addEventListener("click", e => { if (e.target.closest("[data-star],.donebox")) return; const tr = e.target.closest("tr[data-park]"); if (tr && !e.target.closest("a")) nav("#/park/" + tr.dataset.park + "/" + tr.dataset.id); });
 $("#campBody").addEventListener("click", e => { const pen = e.target.closest("[data-cedit]"); if (pen) { openEditor(pen.closest("tr").dataset.id, pen.dataset.cedit, pen.closest("td")); return; } const b = e.target.closest("[data-pick]"); const tr = e.target.closest("tr[data-id]"); const id = b ? b.dataset.pick : tr && tr.dataset.id; if (!id) return; selId = id; editing = false;
   $$("#campBody tr[data-id]").forEach(r => { const on = r.dataset.id === id; r.classList.toggle("sel", on); const p = r.querySelector("[data-pick]"); p && p.setAttribute("aria-pressed", on); });   // no redraw, so a double-click can land on the same cell
   renderPanel(shownCamps.find(x => x.s.id === id)); });
