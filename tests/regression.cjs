@@ -39,7 +39,7 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   await check('Filter','column sort Z→A',async()=>{await p.click('#colmenu [data-a=desc]');await p.waitForTimeout(150);const a=await txt(p,cell(1,'d'));return /^[T-Z]/.test(a.trim())});
   await p.context().close();
   p=await open();
-  await check('Filter','State Park designation shows state parks in cards, list and map',async()=>{await p.click('.tab.grp[data-group=parks]');await p.evaluate(()=>window.DashAPI.showTab('explore'));await p.click('#clear');
+  await check('Filter','State Park designation shows state parks in cards, list and map',async()=>{await p.evaluate(()=>window.DashAPI.showTab('explore'));await p.click('#clear');
     await p.click('#fDesig .ms-btn');await p.click('#fDesig input[value="State Park"]');await p.keyboard.press('Escape');await p.waitForTimeout(300);
     return /^96 of 258 CA state parks/.test(await txt(p,'#count'))&&/96 of 258 rows · California State Parks/.test(await txt(p,'#lcount'))});
   await check('Filter','California State Parks option lists all of them',async()=>{await p.click('#clear');await p.click('#fDesig .ms-btn');await p.click('#fDesig input[value="__CA"]');await p.keyboard.press('Escape');await p.waitForTimeout(300);

@@ -1016,6 +1016,6 @@ renderSaveState();setTimeout(maybeNag,2500);mainView.onReady(()=>setMapSize(stor
 {const zs=$("#zoomSens"),zo=$("#zoomSensOut"),names=["gentle","relaxed","balanced","quick","very fast"];
   const show=()=>{zo.textContent=zs.value+" · "+names[zs.value-1]};zs.value=clamp(+store.get("zoomSens",4),1,5);show();zs.oninput=()=>{store.set("zoomSens",+zs.value);show()}}
 setDot(dotScale);setCols(cols);refresh();{const lt=()=>{const h=location.hash.slice(1).toLowerCase();return TAB_SECTION[h]&&h!=="about"?h:null};   // a link like …/#camping or …/#permits opens that tab
- showTab(lt()||(t0=>t0==="about"||t0==="explore"&&!phoneMQ.matches?"list":t0)(store.get("tab",phoneMQ.matches?"explore":"list")));window.addEventListener("hashchange",()=>{const t=lt();if(t&&t!==currentTab)showTab(t)})}renderEditsPanel();
+ showTab(lt()||(t0=>t0==="about"?"list":t0)(store.get("tab",phoneMQ.matches?"explore":"list")));window.addEventListener("hashchange",()=>{const t=lt();if(t&&t!==currentTab)showTab(t)})}renderEditsPanel();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
