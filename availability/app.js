@@ -413,7 +413,7 @@ let R = route();
 function show() {
   R = route(); closeMenu(); closeEditor();
   ["parks", "park", "permits", "data"].forEach(v => $("#v" + v[0].toUpperCase() + v.slice(1)).hidden = v !== R.v);
-  { const d = $("#dLink"); if (d) { const on = R.v === "data"; d.href = on ? "#/" : "#/data"; d.textContent = on ? "Back to table" : "Sources"; } } { const pb = $("#pinBtn"); if (pb) pb.hidden = !(R.v === "parks" || R.v === "permits"); }
+  { const d = $("#dLink"); if (d) { const on = R.v === "data"; d.href = on ? "#/" : "#/data"; d.textContent = on ? "Back to table" : "Sources"; } } { const pb = $("#pinBtn"); if (pb) pb.hidden = !(R.v === "parks" || R.v === "permits"); } { const mb = $("#mapBtn"); if (mb) mb.hidden = R.v !== "parks"; }
   $$(".nav-i").forEach(a => { const on = a.dataset.nav === (R.v === "park" ? "parks" : R.v); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   $(".ask").style.visibility = R.v === "parks" || R.v === "permits" ? "visible" : "hidden";
   $("#q").placeholder = R.v === "permits" ? "Search permits, parks or steps" : "Search a park, or ask: walk-up sites in July, Yosemite peak season";

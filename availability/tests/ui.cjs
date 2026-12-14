@@ -117,6 +117,14 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const info=await h.$eval('#ywMapInfo',e=>e.textContent);
    await h.evaluate(()=>{document.querySelector('#ywMapCard').open=false;location.hash='#/parks'});await h.waitForTimeout(200);
    return !pre&&g.c>=20&&g.bp===4&&g.w===6&&g.t>=70&&g.z>=5&&/May Lake/.test(info)&&/people a day/.test(info)&&/Backpackers Campground/.test(info)});
+ await check('Camping map: the Map button shows the table rows on a map (official coordinates), follows the search, and Table brings the table back',async()=>{
+   await h.evaluate(()=>{location.hash='#/'});await h.waitForTimeout(300);await h.click('#mapBtn');
+   await h.waitForFunction(()=>/on the map/.test(document.querySelector('#campMapN').textContent),{timeout:15000});
+   const all=await h.textContent('#campMapN'),tbl=await h.isVisible('#parksTable');
+   await h.fill('#q','yosemite');await h.press('#q','Enter');await h.waitForTimeout(600);const yo=await h.textContent('#campMapN');
+   await h.fill('#q','');await h.press('#q','Enter');await h.waitForTimeout(300);await h.click('#mapBtn');await h.waitForTimeout(200);
+   const back=await h.isVisible('#parksTable')&&await h.evaluate(()=>!localStorage.getItem('cc-map'));
+   const a=+all.split(' ')[0],y=+yo.split(' ')[0];return !tbl&&a>=900&&y>=20&&y<a&&back});
  await check('official corrections: Crane Flat books 2 weeks ahead; Seacliff shows closed; Whiskeytown lists Oak Bottom',async()=>{const c=await prow(h,'nps-yosemite-national-park-crane-flat'),sc=await prow(h,'sp-seacliff-state-beach-seacliff');
    const wk=await h.$$eval('#parksBody tr[data-park=whiskeytown-national-recreation-area] td[data-l=Campground]',a=>a.map(x=>x.textContent));return c['How it opens']==='14 days ahead, daily'&&/^148/.test(c.Sites)&&sc['First date of season']==='Closed'&&sc['Next release date']==='Closed'&&wk.some(x=>/Oak Bottom Tent/.test(x))});
  await check('campgrounds named by their own name (Montaña de Oro → Islay Creek, 47 sites; Hazard Canyon horse camp listed)',async()=>{const r=await prow(h,'sp-monta-a-de-oro-state-park-monta-a-de-oro');

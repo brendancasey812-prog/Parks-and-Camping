@@ -549,3 +549,15 @@ html.unpin #parksTable thead th[data-k=name],html.unpin #parksTable thead th[dat
 .ymap-key{display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin-top:.6rem;font-size:.82rem}.ymap-key span{display:inline-flex;align-items:center;gap:.35rem}.ymap-key i{width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}.ymap-key i.sq{border-radius:2px;width:9px;height:9px}.ymap-key i.zn{border-radius:2px;background:#dc262633;border:1px solid #dc2626;box-shadow:none}
 .ymap-src{margin-top:.5rem}.ymap-info{margin-top:.6rem;padding:.7rem .85rem;border:1px solid var(--line-2);border-radius:10px;font-size:.88rem;line-height:1.45;color:var(--ink-2)}.ymap-info b{display:block;color:var(--ink);margin-bottom:.15rem}.ymap-info ul{margin:.3rem 0 0;padding-left:1.1rem}.ymap-info li b{display:inline}
 .ymap[open] .ymap-tap{display:none}
+
+.cmap{position:relative;display:flex;flex-direction:column;height:calc(100dvh - 118px);min-height:320px;border-radius:12px;overflow:hidden}
+html.barhide .cmap{height:calc(100dvh - 64px)}
+.cmap-map{flex:1;min-height:0;touch-action:none}
+.cmap-key{display:flex;flex-wrap:wrap;gap:.25rem .8rem;padding:.4rem .6rem;font-size:.76rem;border-top:1px solid var(--line)}.cmap-key span{display:inline-flex;align-items:center;gap:.3rem}.cmap-key i{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #0005}.cmap-key i.ring{background:transparent;border:2px dashed #374151;box-shadow:none}#campMapN{margin-left:auto;color:var(--muted)}
+.cmap-info{position:absolute;left:.5rem;right:.5rem;bottom:2.6rem;z-index:1000;max-height:55%;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line-2);border-radius:12px;box-shadow:0 6px 24px #0003;padding:.7rem .85rem;font-size:.86rem}
+@media (min-width:760px){.cmap-info{left:auto;width:340px;top:.6rem;bottom:auto;max-height:calc(100% - 3.6rem)}}
+.cmap-info h3{margin:0 1.6rem .15rem 0;font-size:.95rem}.cmap-info .park{color:var(--muted);margin-bottom:.4rem}.cmap-info dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .7rem;margin:0}.cmap-info dt{color:var(--muted)}.cmap-info dd{margin:0}
+.cmap-info .x{position:absolute;top:.35rem;right:.4rem;border:0;background:none;font-size:1.3rem;line-height:1;cursor:pointer;color:var(--muted);min-width:32px;min-height:32px}
+.cmap-info .go{display:inline-block;margin-top:.5rem}
+.pinbtn svg path{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.cmap[hidden],.cmap-info[hidden]{display:none!important}

@@ -39,6 +39,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
       </form>
       <button id="fsBtn" type="button" class="fsbtn" aria-haspopup="dialog" aria-controls="fsheet" aria-label="Camping settings: filters, quick picks, season and export" title="Settings"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4z"/><circle cx="12" cy="12" r="3"/></svg><span id="fsCount" class="count-pill" hidden></span></button>
       <button id="pinBtn" type="button" class="pinbtn" aria-pressed="true" title="Park and Campground stay at the left while you scroll sideways. Tap to let them scroll away" aria-label="Pin the Park and Campground columns"><svg class="pin-on" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg class="pin-off" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg><span class="pin-t">Pinned</span></button>
+      <button id="mapBtn" type="button" class="pinbtn" aria-pressed="false" hidden title="Show the campgrounds on a map (the same search and filters apply)" aria-label="Show the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="pin-t">Map</span></button>
       <a id="dLink" class="dlink" href="#/data" title="Where the dates come from, and how to correct them">Sources</a>
       <div class="when">
         <label class="mini">Year<select id="year" aria-label="Season year: the opening columns are for the first night of this season"></select></label>
@@ -84,6 +85,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
               <button id="clear" type="button" class="btn sm">Clear all</button><button id="csv" type="button" class="btn sm">Export CSV</button>
             </div>
           </div>
+          <div id="campMapWrap" class="cmap" hidden><div id="campMap" class="cmap-map" role="region" aria-label="Map of the campgrounds in the table"></div><div class="cmap-key"><span><i style="background:#16a34a"></i>Bookable</span><span><i style="background:#f59e0b"></i>Likely</span><span><i style="background:#dc2626"></i>Not bookable now</span><span><i style="background:#6b7280"></i>Unknown</span><span><i class="ring"></i>Park location</span><span id="campMapN"></span></div><div id="campMapInfo" class="cmap-info" hidden></div></div>
           <div class="tw" tabindex="-1"><table class="tbl" id="parksTable">
             <thead><tr>
               <th scope="col" data-k="name"><button type="button">Park</button></th>
@@ -221,5 +223,6 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
 <script src="engine.js"></script>
 <script src="app.js"></script>
 <script src="permits.js"></script>
+<script src="campmap.js"></script>
 </body>
 </html>

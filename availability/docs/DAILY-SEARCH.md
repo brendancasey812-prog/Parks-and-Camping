@@ -175,3 +175,13 @@ Run weekly with the trailheads: `python3 -I tools/yose_gis.py data/yose-gis.js <
 - Backpackers' campgrounds rule (Recreation.gov permit 445859 and https://www.nps.gov/yose/planyourvisit/bpcamp.htm): wilderness permit holders only,
   the night before and after a trip, no reservations, $8 per person per night paid in the Recreation.gov app.
 - Report in the PR any change in the number of camps, trailheads or no-camping zones. The base map (USGS The National Map topo tiles) loads in the visitor's browser.
+
+
+## Camping map (Map button on the Camping tab)
+Run weekly, after the federal and Oregon rebuilds:
+`NODE_PATH=/opt/node-tools/node_modules node tools/camp_rows.cjs > /tmp/rows.json && python3 -I tools/camp_geo.py /tmp/rows.json data/camp-geo.js <today>`.
+- Coordinates come only from official records, in this order: the Recreation.gov facility record (data/federal.js) or Oregon State Parks page (data/oregon.js);
+  the Recreation.gov campground record (https://www.recreation.gov/api/camps/campgrounds/<id>); the park's own GIS (Yosemite and Joshua Tree layers on the NPS public ArcGIS services);
+  for California State Parks, the park's location in the "Directions" link of its parks.ca.gov page (kind "p": drawn as a dashed ring, "the campground itself may be elsewhere in the park").
+- The tool prints the rows it could not place; report the count in the PR. Off-highway parks (ohv.parks.ca.gov) are not reachable from this environment.
+- The base map is USGS The National Map (Topo, which names lakes, peaks, parks and their boundaries; and Imagery with names). It loads in the visitor's browser.
