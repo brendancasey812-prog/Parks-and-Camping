@@ -366,7 +366,10 @@ window.Trips={
 };
 
 // ---------- a private import link: #addtrips=<base64url JSON list>; adds the trips to this browser, then opens the planner ----------
-{const m=location.hash.match(/^#addtrips=([A-Za-z0-9_-]+)/);if(m)try{const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")))));
+// short form: #t=PARK~YYYYMMDD~YYYYMMDD~HHMM~HHMM~site~confirmation~title|... (booked Recreation.gov camping trips)
+const shortTrips=h=>decodeURIComponent(h).split("|").map(x=>{const [pk,a,b,ti,to,site,conf,title]=x.split("~"),d=v=>v.slice(0,4)+"-"+v.slice(4,6)+"-"+v.slice(6,8),t=v=>v?v.slice(0,2)+":"+v.slice(2,4):"";
+  return{title:title||"",parkId:pk||"",start:d(a),end:d(b||a),startTime:t(ti),endTime:t(to),status:"booked",res:{provider:"recreation.gov",confirmation:conf||"",site:site||""}}});
+{const m=location.hash.match(/^#addtrips=([A-Za-z0-9_-]+)/),ms=location.hash.match(/^#t=(.+)$/);if(m||ms)try{const j=ms?shortTrips(ms[1]):JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")))));
   const n=window.Trips.add(Array.isArray(j)?j:[j]);history.replaceState(null,"",location.pathname+location.search+"#trips");setTimeout(()=>{A.showTab("trips");A.toast(n?n+" trip"+(n===1?"":"s")+" added to your Trip Planner":"Your trips are already saved; details updated")},0)}catch(e){console.warn("trip import failed",e)}}
 // ---------- lifecycle ----------
 let timer=0;
