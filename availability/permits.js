@@ -330,5 +330,11 @@ CC.permitQuery = () => F.q;
 CC.subs.push(render);
 window.addEventListener("hashchange", render);
 render();
-window.PermitsApp = { compute, nextEvents, ywRollRows };
+// every permit step's next opening or closing, for the site's dashboard
+function upcoming(now) { const out = [];
+  PERMITS.forEach(perm => perm.phases.forEach(p => { const r = compute(p, null, now), s = status(r, now), x = { perm, p, r, s, a: accessOf(perm, p, r) };
+    if (s.k === "soon" && r.open) out.push({ at: +r.open, kind: "opens", title: PMCOL.name(x), park: PMCOL.park(x), id: perm.id, approx: !!r.approx });
+    else if (s.k === "open" && r.close) out.push({ at: +r.close, kind: "closes", title: PMCOL.name(x), park: PMCOL.park(x), id: perm.id, approx: !!r.approx }); }));
+  return out.sort((a, b) => a.at - b.at); }
+window.PermitsApp = { compute, nextEvents, ywRollRows, upcoming };
 })();

@@ -359,9 +359,15 @@ window.Trips={
   open(id){A.showTab("trips");if(id){scope="all";const t=trips.find(x=>x.id===id);if(t){cursor=parse(t.start);select(id)}}},
   create(type){A.showTab("trips");return newPlan(type)},
   daysUntil:t=>diff(todayIso(),t.start),
+  // add booked trips (e.g. from a private import link); a trip whose confirmation number is already saved is updated, not duplicated
+  add(list){let n=0;(list||[]).forEach(x=>{if(!x||!x.start)return;const t=Object.assign(blank(x.type||"camp",x.start),x,{res:Object.assign(blank("camp",x.start).res,x.res||{}),hike:Object.assign({trail:"",miles:"",gain:""},x.hike||{})});
+    const c=t.res.confirmation,i=c?trips.findIndex(y=>y.res&&y.res.confirmation===c):-1;if(i>=0){t.id=trips[i].id;trips[i]=t}else{t.id=uid();trips.push(t);n++}});save();return n},
   label:{fmtRange,TYPES,STATUS,parkName,titleOf,nights}
 };
 
+// ---------- a private import link: #addtrips=<base64url JSON list>; adds the trips to this browser, then opens the planner ----------
+{const m=location.hash.match(/^#addtrips=([A-Za-z0-9_-]+)/);if(m)try{const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")))));
+  const n=window.Trips.add(Array.isArray(j)?j:[j]);history.replaceState(null,"",location.pathname+location.search+"#trips");setTimeout(()=>{A.showTab("trips");A.toast(n?n+" trip"+(n===1?"":"s")+" added to your Trip Planner":"Your trips are already saved; details updated")},0)}catch(e){console.warn("trip import failed",e)}}
 // ---------- lifecycle ----------
 let timer=0;
 function show(){trips=load();renderList();renderCal();setPane(pane);clearInterval(timer);timer=setInterval(()=>{if(view!=="month"&&$("#tab-trips").classList.contains("active"))renderCal()},60000)}

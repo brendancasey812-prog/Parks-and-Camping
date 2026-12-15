@@ -931,4 +931,14 @@ if (matchMedia("(min-width: 861px)").matches) $("#filters").open = activeFilters
 show();
 setInterval(() => { $$("[data-cd]").forEach(el => { const t = +el.dataset.cd; const cd = countdown(new Date(t)); el.textContent = (el.dataset.pre || "") + (el.dataset.bare !== undefined ? cd.replace(/^in /, "") : cd); if (t <= Date.now()) render(); }); }, 1000);
 window.__app = { st, calc, render, interpret };
+// for the site's dashboard (same origin): search the campgrounds and read one campground's standard fields and next release
+window.CampAPI = {
+  list: () => rows().map(r => ({ id: r.id, name: r.name, park: r.park, city: r.city || "" })),
+  info(id) { const r = rows().find(x => x.id === id); if (!r) return null;
+    const tmp = document.createElement("div"), x = sumOf(r);
+    const fields = stdFields(x).filter(f => f[0] !== "done").map(([k, l, h]) => { tmp.innerHTML = h; tmp.querySelectorAll("small").forEach(e => e.prepend(" · ")); return [k, l, tmp.textContent.replace(/\s+/g, " ").trim()]; });
+    const n = nextRel(r);
+    return { id: r.id, name: r.name, park: r.park, key: slug(r.park), fields, next: n.at ? +n.at : null, nextNote: n.n || n.t || "", nextTime: n.at && r.rule.time ? fmtTime(n.at) : "" }; }
+};
+try { if (window.parent !== window) window.parent.dispatchEvent(new Event("campapi-ready")); } catch (e) {}
 })();
