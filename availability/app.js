@@ -9,9 +9,12 @@ const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^
 const pad = n => String(n).padStart(2, "0");
 
 // ---------- dates and formatting ----------
-const ptParts = d => { const p = {}; new Intl.DateTimeFormat("en-US", { timeZone: E.TZ, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(d).forEach(x => p[x.type] = +x.value); return p; };
+// date formatters are slow to create, so each one is made once and reused (a table redraw formats thousands of dates)
+const DTFC = new Map(), DTF = (loc, o) => { const k = loc + JSON.stringify(o); let f = DTFC.get(k); if (!f) { f = new Intl.DateTimeFormat(loc || undefined, o); DTFC.set(k, f); } return f; };
+const ptParts = d => { const p = {}; DTF("en-US", { timeZone: E.TZ, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(d).forEach(x => p[x.type] = +x.value); return p; };
 const addDaysISO = (iso, n) => { const t = new Date(iso + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
-const todayPT = () => { const p = ptParts(new Date()); return E.iso(p.year, p.month, p.day); };
+let tdC = { t: 0, v: "" };   // today's date in Pacific time, worked out at most once a second
+const todayPT = () => { const n = Date.now(); if (n - tdC.t < 1000) return tdC.v; const p = ptParts(new Date(n)); tdC = { t: n, v: E.iso(p.year, p.month, p.day) }; return tdC.v; };
 const saved = store.get("cc-state", {});
 const st = Object.assign({ year: 0, tz: "pt", q: "", kind: "", sys: "", region: "", avail: "", season: "", month: "", peak: "", walk: "", conf: "", saved: "", unk: true, sort: "name", dir: 1, des: "", csort: "name", cdir: 1, cq: "", cmode: "all", cf: {}, ccf: { park: "", f: {} } }, saved);
 delete st.target;
@@ -21,15 +24,15 @@ function fmtAt(date, withTime = true) {
   const o = { weekday: "short", month: "short", day: "numeric", year: "numeric" };
   if (withTime) { o.hour = "numeric"; o.minute = "2-digit"; o.timeZoneName = "short"; }
   if (st.tz === "pt") o.timeZone = E.TZ;
-  return date.toLocaleString([], o);
+  return DTF("", o).format(date);
 }
 const tzOpt = o => (st.tz === "pt" ? Object.assign(o, { timeZone: E.TZ }) : o);
-const fmtWd = d => d.toLocaleDateString([], tzOpt({ weekday: "short" }));
-const fmtDOnly = d => d.toLocaleDateString("en-US", tzOpt({ month: "2-digit", day: "2-digit", year: "numeric" }));   // MM/DD/YYYY
+const fmtWd = d => DTF("", tzOpt({ weekday: "short" })).format(d);
+const fmtDOnly = d => DTF("en-US", tzOpt({ month: "2-digit", day: "2-digit", year: "numeric" })).format(d);   // MM/DD/YYYY
 const isoMdy = iso => { const [y, m, d] = iso.split("-"); return m + "/" + d + "/" + y; };
-const fmtDay = d => d.toLocaleDateString([], tzOpt({ weekday: "short", month: "short", day: "numeric", year: "numeric" }));
-const fmtTime = d => d.toLocaleTimeString("en-US", tzOpt({ hour: "numeric", minute: "2-digit", timeZoneName: "short" }));   // 5:00 AM PST
-const timeKey = d => d.toLocaleTimeString("en-GB", tzOpt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
+const fmtDay = d => DTF("", tzOpt({ weekday: "short", month: "short", day: "numeric", year: "numeric" })).format(d);
+const fmtTime = d => DTF("en-US", tzOpt({ hour: "numeric", minute: "2-digit", timeZoneName: "short" })).format(d);   // 5:00 AM PST
+const timeKey = d => DTF("en-GB", tzOpt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" })).format(d);
 const dateOf = iso => { const p = E.parseISO(iso); return new Date(p.y, p.m - 1, p.d, 12); };
 const fmtShort = iso => dateOf(iso).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
 const fmtDate = iso => dateOf(iso).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
@@ -476,8 +479,10 @@ const SORTP = {
 let shownParks = [];
 // completed (camped here): localStorage "campDone" = [campground ids]; same origin as the main site, so its backup file carries it
 window.CampDone = (() => {
+  let memo = { raw: null, set: new Set() };   // parsed once per stored value, not once per table row
   const get = () => { try { const v = JSON.parse(localStorage.getItem("campDone") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-  return { ids: get, has: id => get().includes(id),
+  const has = id => { const raw = localStorage.getItem("campDone"); if (raw !== memo.raw) memo = { raw, set: new Set(get()) }; return memo.set.has(id); };
+  return { ids: get, has,
     set(id, on) { const a = get().filter(x => x !== id); if (on) a.push(id); try { localStorage.setItem("campDone", JSON.stringify(a)); } catch (e) {} document.dispatchEvent(new CustomEvent("campdone", { detail: { id, on } })); } };
 })();
 const doneHtml = r => { const on = CampDone.has(r.id); return '<label class="donebox"><input type="checkbox" data-done="' + esc(r.id) + '"' + (on ? " checked" : "") + ' aria-label="Completed: ' + esc(r.name) + '"><span>' + (on ? "Yes" : "No") + "</span></label>"; };
@@ -526,15 +531,28 @@ function stdRow(x, withPark) {
     return '<td data-l="' + l + '"' + (k === "done" ? ' class="donec"' : k === "sites" ? ' class="num"' : k === "notes" ? ' class="notec"' : "") + ">" + h + "</td>"; }).join("");
   return '<tr class="link' + (!withPark && r.id === selId ? " sel" : "") + '"' + (withPark ? ' data-park="' + esc(x.p.key) + '"' : "") + ' data-id="' + esc(r.id) + '">' + (withPark ? parkTh : "") + campCell + cells + "</tr>";
 }
+const PAGE = (() => { try { return localStorage.getItem("cc-allrows") ? 1e9 : 120; } catch (e) { return 120; } })();   // tests set cc-allrows to draw every row
+let moreIO = null;
+function moreRows() {   // a sentinel row at the end of the table: when it nears the screen, the next 120 rows are added
+  const body = $("#parksBody"), n = +body.dataset.n || 0, old = body.querySelector("tr.more"); if (old) old.remove();
+  if (n >= shownParks.length) return;
+  body.insertAdjacentHTML("beforeend", '<tr class="more"><td colspan="17"><button type="button" class="morebtn">Showing ' + n + " of " + shownParks.length + " · show more</button></td></tr>");
+  const tr = body.lastElementChild; tr.querySelector("button").onclick = addRows;
+  if (!moreIO && "IntersectionObserver" in window) moreIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) addRows(); }, { rootMargin: "600px 0px" });
+  if (moreIO) { moreIO.disconnect(); moreIO.observe(tr); }
+}
+function addRows() { const body = $("#parksBody"), n = +body.dataset.n || 0; if (n >= shownParks.length) return; const old = body.querySelector("tr.more"); if (old) old.remove();
+  body.insertAdjacentHTML("beforeend", shownParks.slice(n, n + PAGE).map(x => stdRow(x, true)).join("")); body.dataset.n = Math.min(n + PAGE, shownParks.length); moreRows(); }
 function renderParks() {
   const list = rows().map(r => ({ r, c: calc(r) })).filter(x => matches(x.r, x.c)).map(x => x.r);
   // one row per campground: a one-campground park summary, so the park columns and menus work unchanged
   let sums = list.map(sumOf);
   const f = SORTP[st.sort] || SORTP.name; sums.sort((a, b) => f(a, b) * st.dir);
   allParkSums = sums; sums = sums.filter(x => passCF(x, PCOL, st.cf)); shownParks = sums;
-  $("#parksBody").innerHTML = sums.map(x => {
-    return stdRow(x, true);
-  }).join("") || '<tr><td colspan="17" class="empty">No parks match these filters. Clear a filter to see more.</td></tr>';
+  // draw the first 120 rows; more are added as the table is scrolled near its end (drawing all ~970 at once made every tap slow)
+  const body = $("#parksBody");
+  body.innerHTML = sums.slice(0, PAGE).map(x => stdRow(x, true)).join("") || '<tr><td colspan="17" class="empty">No parks match these filters. Clear a filter to see more.</td></tr>';
+  body.dataset.n = Math.min(PAGE, sums.length); moreRows();
   markFiltered("#parksTable", st.cf);
   $$("#parksTable thead th[data-k]").forEach(th => { const on = th.dataset.k === st.sort; if (on) th.setAttribute("aria-sort", st.dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
   $("#parksCount").textContent = sums.length + " campgrounds in " + new Set(sums.map(x => x.p.key)).size + " parks";

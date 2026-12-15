@@ -120,6 +120,7 @@ function showTab(t){
   document.body.dataset.group=grp||"";
   if(sec==="list")setDataset(store.get("dataset","nps")==="ca"?"ca":"nps");
   if(sec==="grid"){refreshOthers()}
+  if(sec==="visited")renderVisited();
   if(t==="explore"){setDataset(store.get("dataset","nps")==="ca"?"ca":"nps");mainView.init();if(narrow900.matches)setPane(store.get("pane",mmMQ.matches?"map":"table"),true);else{document.body.dataset.ex=exMode;setPane(exMode==="map"?"map":"table",true)}syncExSeg();setTimeout(()=>{mainView.map.invalidateSize();zoomToFilter(true)},80)}
   if(t==="map"){mainView.init();setTimeout(()=>{mainView.map.invalidateSize();zoomToFilter(true)},80)}
   store.set("tab",t);updateMM();
@@ -999,7 +1000,7 @@ $("#progress").onclick=()=>{filt.d.clear();filt.d.add("__NP63");filt.v.clear();f
 function refreshOthers(){
   const np=visible(),ca=wantCA()?visible(caParks):[],list=np.concat(ca);
   $("#count").textContent=(wantCA()?`${np.length?np.length+" of "+parks.length+" NPS units + ":""}${ca.length} of ${caParks.length} CA state parks`:`${np.length} of ${parks.length} NPS units${showCA?" (+ CA state parks on map)":""}`)+` · ${[...checked].filter(id=>!id.startsWith("T:")).length} checked`;
-  renderGrid(list);mapViews.forEach(v=>v.render());syncCAChecks();renderVisited();
+  if(currentTab==="grid")renderGrid(list);mapViews.forEach(v=>v.render());syncCAChecks();if(currentTab==="visited")renderVisited();   // hidden pages redraw when opened (showTab)
   renderChips();mmRender();dashSubs.forEach(f=>{try{f()}catch(e){}});
 }
 

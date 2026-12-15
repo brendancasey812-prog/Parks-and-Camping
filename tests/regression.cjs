@@ -273,7 +273,7 @@ const results=[];const check=async(g,n,fn)=>{if(bailed)throw new Error('stopped 
   await check('Passes','no page errors',async()=>!p.errs.length);
   await p.context().close();
   p=await open({},{checked:['CA:Hearst San Simeon|State Park']});
-  await check('Passes','a park whose designation was corrected keeps its visited check',async()=>(await p.evaluate(()=>JSON.parse(localStorage.getItem('checked'))))[0]==='CA:Hearst San Simeon|State Historical Monument'&&/Hearst San Simeon/.test(await txt(p,'#vlist')));
+  await check('Passes','a park whose designation was corrected keeps its visited check',async()=>(await p.evaluate(()=>JSON.parse(localStorage.getItem('checked'))))[0]==='CA:Hearst San Simeon|State Historical Monument'&&(await p.evaluate(()=>DashAPI.showTab('visited')),/Hearst San Simeon/.test(await txt(p,'#vlist'))));
   await p.context().close();
   });
   block('settings',async()=>{let p;

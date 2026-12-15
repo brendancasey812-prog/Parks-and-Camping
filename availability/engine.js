@@ -7,7 +7,9 @@
   const parseISO = s => { const [y, m, d] = s.split("-").map(Number); return { y, m, d }; };
   const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();               // days in month (m is 1-12)
   const fmtPT = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
-  function tzOffsetMin(date) { const p = {}; fmtPT.formatToParts(date).forEach(x => p[x.type] = +x.value); return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - date.getTime()) / 60000; }
+  const offC = new Map();   // Pacific time's UTC offset only changes on a UTC hour (2 AM PST = 10:00 UTC), so it is kept per hour
+  function tzOffsetMin(date) { const hk = Math.floor(date.getTime() / 36e5), c = offC.get(hk); if (c !== undefined && date.getTime() % 36e5 >= 0) return c; const v = tzOffsetMinRaw(date); offC.set(hk, v); return v; }
+  function tzOffsetMinRaw(date) { const p = {}; fmtPT.formatToParts(date).forEach(x => p[x.type] = +x.value); return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - date.getTime()) / 60000; }
   // the real instant when a clock in Pacific time reads y-m-d h:mi
   function ptInstant(y, m, d, h, mi) {
     const wall = Date.UTC(y, m - 1, d, h, mi); let t = wall;
