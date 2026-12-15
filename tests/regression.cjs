@@ -27,10 +27,12 @@ if(opt('--changed')){const {execSync}=require('child_process');let files=[];
   try{files=execSync('git diff --name-only origin/main...HEAD; git diff --name-only HEAD; git ls-files --others --exclude-standard',{cwd:path.join(__dirname,'..'),encoding:'utf8'}).split('\n').filter(Boolean)}catch(e){files=['?']}
   const s=new Set();let all=false;for(const f of new Set(files)){const c=COVER.find(([re])=>re.test(f));if(!c||c[1]===null){all=true;break}c[1].forEach(x=>s.add(x))}
   SEL=all?null:s;console.log('changed files: '+(files.join(', ')||'none')+' → '+(all?'all blocks':[...s].join(', ')||'no blocks'))}
+const SOLO=new Set(['cloud']);   // two browsers syncing through the fake cloud: too timing-sensitive to share the CPU
 const BLOCKS=[];const block=(name,fn)=>BLOCKS.push({name,fn});let bailed=false;
 const runBlocks=async()=>{const q=BLOCKS.filter(x=>!SEL||SEL.has(x.name));if(SEL)for(const n of SEL)if(!BLOCKS.some(x=>x.name===n))throw new Error('no test block named '+n+' (have: '+BLOCKS.map(x=>x.name).join(', ')+')');
   const run=async()=>{for(let x;(x=q.shift());){if(bailed)return;const t=Date.now();try{await x.fn()}catch(e){if(!bailed){results.push({g:x.name,n:'block crashed',ok:false,err:e.message.split('\n')[0]});console.log('FAIL | '+x.name+' crashed | '+e.message.split('\n')[0])}}console.log('---- '+x.name+' done in '+((Date.now()-t)/1000).toFixed(0)+'s')}};
-  await Promise.all(Array.from({length:Math.min(JOBS,q.length)},run))};
+  const solo=q.filter(x=>SOLO.has(x.name));for(const x of solo)q.splice(q.indexOf(x),1);
+  await Promise.all(Array.from({length:Math.min(JOBS,q.length)},run));q.push(...solo);await run()};   // timing-sensitive blocks run alone, after the rest
 const results=[];const check=async(g,n,fn)=>{if(bailed)throw new Error('stopped after the first failure');let ok=false,err='';try{ok=!!(await fn())}catch(e){err=e.message.split('\n')[0]}results.push({g,n,ok,err});console.log((ok?'PASS':'FAIL')+' | '+g.padEnd(9)+'| '+n+(err?' | '+err:''));if(!ok&&BAIL)bailed=true};
 (async()=>{
   await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL_=`http://127.0.0.1:${srv.address().port}/`;
