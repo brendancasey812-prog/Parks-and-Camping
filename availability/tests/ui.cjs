@@ -4,8 +4,8 @@ const ROOT=path.join(__dirname,'..','..'),MIME={'.html':'text/html','.js':'text/
 const srv=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',MIME[path.extname(f)]||'application/octet-stream');r.end(d)})});
 let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await fn())}catch(e){err=e.message.split('\n')[0]}n++;if(!ok)bad++;console.log((ok?'PASS':'FAIL')+' | '+name+(err?' | '+err:''))};
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL_=`http://127.0.0.1:${srv.address().port}/availability/`;const b=await chromium.launch();
- const open=async(o={},st)=>{const ctx=await b.newContext({viewport:{width:1280,height:900},acceptDownloads:true,...o});const p=await ctx.newPage();await p.route(/basemap\.nationalmap\.gov/,r=>r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=','base64')}));p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>m.type()==='error'&&p.errs.push(m.text()));
-  await p.goto(URL_);await p.evaluate(s=>{localStorage.clear();if(s)localStorage.setItem('cc-state',JSON.stringify(s))},st);await p.reload();await p.waitForTimeout(400);return p};
+ const open=async(o={},st)=>{const paged=o.paged;o={...o};delete o.paged;const ctx=await b.newContext({viewport:{width:1280,height:900},acceptDownloads:true,...o});const p=await ctx.newPage();await p.route(/basemap\.nationalmap\.gov/,r=>r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=','base64')}));p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>m.type()==='error'&&p.errs.push(m.text()));
+  await p.goto(URL_);await p.evaluate(s=>{localStorage.clear();if(!s||!s.__paged)localStorage.setItem('cc-allrows','1');if(s)localStorage.setItem('cc-state',JSON.stringify(s))},paged?{...(st||{}),__paged:1}:st);await p.reload();await p.waitForTimeout(400);return p};
  const rows=p=>p.$$eval('#parksBody tr',e=>e.map(r=>({id:r.dataset.id,t:r.textContent})));
  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
  const parks=p=>p.$$eval('#parksBody tr',e=>e.map(r=>r.textContent));
@@ -211,4 +211,12 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  await check('mobile: park page no horizontal scroll, rows stack',async()=>m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await check('mobile: menu opens drawer',async()=>{await m.click('#menuBtn');await m.waitForTimeout(300);return (await m.getAttribute('#menuBtn','aria-expanded'))==='true'});
  await check('mobile: no errors',async()=>{if(m.errs.length)console.log(m.errs);return m.errs.length===0});
+ {const q=await open({paged:true});
+  await check('long tables draw 120 rows first, then more as you scroll (or tap Show more); search still finds any campground',async()=>{
+   const n0=await q.$$eval('#parksBody tr[data-id]',e=>e.length),lbl=await q.textContent('#parksBody tr.more');
+   await q.$eval('#parksBody tr.more',e=>e.scrollIntoView());await q.waitForTimeout(400);const n1=await q.$$eval('#parksBody tr[data-id]',e=>e.length);
+   await q.click('#parksBody tr.more button');await q.waitForTimeout(200);const n2=await q.$$eval('#parksBody tr[data-id]',e=>e.length);
+   await q.fill('#q','north pines');await q.press('#q','Enter');await q.waitForTimeout(400);const f=await q.$$('#parksBody tr[data-id="yose-north-pines"]');
+   if(!(n0===120&&/Showing 120 of \d+/.test(lbl)&&n1===240&&n2===360&&f.length===1))throw new Error([n0,lbl,n1,n2,f.length].join(' | '));return true});
+  await q.context().close()}
  await b.close();srv.close();console.log(`\n${n-bad}/${n} passed`);process.exit(bad?1:0)})();

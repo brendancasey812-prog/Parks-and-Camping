@@ -5,7 +5,8 @@
    window.Saved: parks(), camps(), isPark(id), isCamp(id), togglePark(id), toggleCamp(row), removeCamp(id), on(fn), star(on,label). */
 (function () {
   if (window.Saved) return;
-  const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const memo = new Map();   // parsed once per stored value: tables ask "is this starred?" for every row
+  const get = (k, d) => { try { const raw = localStorage.getItem(k); if (raw == null) return d; let m = memo.get(k); if (!m || m.raw !== raw) { m = { raw, v: JSON.parse(raw) }; memo.set(k, m); } return Array.isArray(m.v) ? m.v.slice() : m.v; } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   const subs = new Set();
   const emit = () => subs.forEach(f => { try { f(); } catch (e) { console.warn(e); } });

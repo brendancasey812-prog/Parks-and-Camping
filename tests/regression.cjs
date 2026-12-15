@@ -12,7 +12,28 @@ const srv=http.createServer((q,r)=>{if(q.url.startsWith('/__cloud')){const k=new
     r.setHeader('content-type','application/json');return r.end(JSON.stringify(cloudDB[k]??null))}
   let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';
   fs.readFile(f,(e,d)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',MIME[path.extname(f)]||'application/octet-stream');r.end(d)})});
-const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await fn())}catch(e){err=e.message.split('\n')[0]}results.push({g,n,ok,err});console.log((ok?'PASS':'FAIL')+' | '+g.padEnd(9)+'| '+n+(err?' | '+err:''))};
+// Options (all optional; with none, every block runs, 4 at a time):
+//   --only=dashboard,planner   run just these blocks (names: see block(...) below)
+//   --changed                  run just the blocks that cover files changed since origin/main (or everything if a shared file changed)
+//   --bail                     stop at the first failure
+//   --jobs=N                   how many blocks run side by side (default 4; 1 runs them one after another)
+const ARG=process.argv.slice(2),opt=k=>{const a=ARG.find(x=>x===k||x.startsWith(k+'='));return a?(a.includes('=')?a.split('=')[1]:true):null};
+const BAIL=!!opt('--bail'),JOBS=Math.max(1,+(opt('--jobs')||4)),T0=Date.now();
+// which blocks cover which files; a file not listed here (app.js, index.html, style.css, ...) runs everything
+const COVER=[[/^dashboard\.js$/,['dashboard','planner','cloud']],[/^trips\.js$/,['planner','dashboard']],[/^cloud(-config)?\.js$/,['cloud']],[/^(passes\.js|data\/passes\.js)$/,['passes']],
+  [/^availability\//,['phone','cloud']],[/^tests\/regression\.cjs$/,null],[/\.md$|^\.github\/|^tools\//,[]]];
+let SEL=opt('--only')?new Set(String(opt('--only')).split(',').map(x=>x.trim()).filter(Boolean)):null;
+if(opt('--changed')){const {execSync}=require('child_process');let files=[];
+  try{files=execSync('git diff --name-only origin/main...HEAD; git diff --name-only HEAD; git ls-files --others --exclude-standard',{cwd:path.join(__dirname,'..'),encoding:'utf8'}).split('\n').filter(Boolean)}catch(e){files=['?']}
+  const s=new Set();let all=false;for(const f of new Set(files)){const c=COVER.find(([re])=>re.test(f));if(!c||c[1]===null){all=true;break}c[1].forEach(x=>s.add(x))}
+  SEL=all?null:s;console.log('changed files: '+(files.join(', ')||'none')+' → '+(all?'all blocks':[...s].join(', ')||'no blocks'))}
+const SOLO=new Set(['cloud']);   // two browsers syncing through the fake cloud: too timing-sensitive to share the CPU
+const BLOCKS=[];const block=(name,fn)=>BLOCKS.push({name,fn});let bailed=false;
+const runBlocks=async()=>{const q=BLOCKS.filter(x=>!SEL||SEL.has(x.name));if(SEL)for(const n of SEL)if(!BLOCKS.some(x=>x.name===n))throw new Error('no test block named '+n+' (have: '+BLOCKS.map(x=>x.name).join(', ')+')');
+  const run=async()=>{for(let x;(x=q.shift());){if(bailed)return;const t=Date.now();try{await x.fn()}catch(e){if(!bailed){results.push({g:x.name,n:'block crashed',ok:false,err:e.message.split('\n')[0]});console.log('FAIL | '+x.name+' crashed | '+e.message.split('\n')[0])}}console.log('---- '+x.name+' done in '+((Date.now()-t)/1000).toFixed(0)+'s')}};
+  const solo=q.filter(x=>SOLO.has(x.name));for(const x of solo)q.splice(q.indexOf(x),1);
+  await Promise.all(Array.from({length:Math.min(JOBS,q.length)},run));q.push(...solo);await run()};   // timing-sensitive blocks run alone, after the rest
+const results=[];const check=async(g,n,fn)=>{if(bailed)throw new Error('stopped after the first failure');let ok=false,err='';try{ok=!!(await fn())}catch(e){err=e.message.split('\n')[0]}results.push({g,n,ok,err});console.log((ok?'PASS':'FAIL')+' | '+g.padEnd(9)+'| '+n+(err?' | '+err:''));if(!ok&&BAIL)bailed=true};
 (async()=>{
   await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL_=`http://127.0.0.1:${srv.address().port}/`;
   const b=await chromium.launch();
@@ -21,7 +42,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
     const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
     await p.goto(URL_);await p.evaluate(s=>{localStorage.clear();if(s)for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]))},seed);await p.reload();await p.waitForTimeout(900);if(!(seed&&seed.tab)){await p.evaluate(()=>window.DashAPI.showTab('explore'));await p.waitForTimeout(300)}return p};
   const txt=(p,s)=>p.textContent(s);const menu=async p=>{if(await p.$eval('.hamb-menu',e=>e.hidden))await p.click('#hamb .hamb-btn');await p.waitForTimeout(150)};const drawer=async p=>{if(!(await p.isVisible('#tab-about')))await p.click('.tab[data-tab=about]');await p.waitForTimeout(150)};const cell=(r,k)=>`#lbody tr:nth-child(${r}) td.k-${k}`;
-  let p=await open();
+  block('explore',async()=>{let p;
+  p=await open();
   await check('Explore','table and map side by side',async()=>await p.isVisible('#lbody')&&await p.isVisible('#map'));
   await check('Explore','List / Split / Map toggle sits at the top middle',async()=>{const r=await p.$eval('#exSeg',e=>{const b=e.getBoundingClientRect();return{c:b.left+b.width/2,top:b.top}});return Math.abs(r.c-640)<30&&r.top<260&&(await p.$$('#exSeg button')).length===3});
   await check('Explore','Map shows only the map, List only the table, Split both; choice persists',async()=>{await p.click('#exSeg [data-m=map]');await p.waitForTimeout(500);const m=await p.isVisible('#map')&&!(await p.isVisible('#lbody'));
@@ -38,6 +60,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   await check('Filter','column filter menu opens from the keyboard (Enter on ▾)',async()=>{await p.click('#clear');await p.focus('#ltable th[data-k=d] .fbtn');await p.keyboard.press('Enter');return await p.isVisible('#colmenu')});
   await check('Filter','column sort Z→A',async()=>{await p.click('#colmenu [data-a=desc]');await p.waitForTimeout(150);const a=await txt(p,cell(1,'d'));return /^[T-Z]/.test(a.trim())});
   await p.context().close();
+  });
+  block('filter',async()=>{let p;
   p=await open();
   await check('Filter','State Park designation shows state parks in cards, list and map',async()=>{await p.evaluate(()=>window.DashAPI.showTab('explore'));await p.click('#clear');
     await p.click('#fDesig .ms-btn');await p.click('#fDesig input[value="State Park"]');await p.keyboard.press('Escape');await p.waitForTimeout(300);
@@ -47,6 +71,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   await check('Filter','adding National Parks shows both; removing the state chip goes back to NPS',async()=>{await p.click('#fDesig .ms-btn');await p.click('#fDesig input[value="__NP63"]');await p.keyboard.press('Escape');await p.waitForTimeout(300);
     const both=/^64 of 475 NPS units \+ 258 of 258 CA state parks/.test(await txt(p,'#count'));await p.click('.chip[data-v="__CA"]');await p.waitForTimeout(300);return both&&/64 of 475 rows · National Park Service/.test(await txt(p,'#lcount'))});
   await p.context().close();
+  });
+  block('cloud',async()=>{let p;
   // ---- dashboard list + cloud sync (fake Firebase served locally)
   const FAKE={app:`export function initializeApp(c){return {c}}`,
     auth:`let cbs=[],user=JSON.parse(localStorage.getItem('fakeUser')||'null');export function getAuth(){return {}}export class GoogleAuthProvider{}
@@ -99,6 +125,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   await check('Text','no emoji on any tab',async()=>{let bad='';for(const t of ['dashboard','explore','trips','grid','list','map','camping','passes','visited','about']){await p.evaluate(x=>window.DashAPI.showTab(x),t);await p.waitForTimeout(250);
     const m=(await p.evaluate(()=>document.body.innerText)).match(/\p{Extended_Pictographic}|\p{Emoji_Presentation}/u);if(m)bad+=t+':'+m[0]+' '}if(bad)throw new Error(bad);return true});
   await p.context().close();
+  });
+  block('edit',async()=>{let p;
   // ---- editing + undo/redo
   p=await open();
   await check('Edit','typing into a cell edits it and marks it edited',async()=>{await p.click(cell(1,'city'));await p.keyboard.type('Testville');await p.keyboard.press('Enter');return await p.$eval(cell(1,'city'),e=>e.textContent==='Testville'&&e.classList.contains('edited')&&/Official/.test(e.title))});
@@ -124,6 +152,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   await check('Safety','reset all checks confirms and offers Undo',async()=>{await drawer(p);p.once('dialog',d=>d.accept());await p.click('#reset');await p.waitForTimeout(200);const z=/^0 of 64/.test(await txt(p,'#progress'));await p.click('#toast button');await p.waitForTimeout(200);return z&&/^1 of 64/.test(await txt(p,'#progress'))});
   await check('Safety','save indicator shows after a change',async()=>/Saved in this browser/.test(await txt(p,'#saveState')));
   await p.context().close();
+  });
+  block('map',async()=>{let p;
   // ---- map
   p=await open();
   await check('Map','low zoom shows numbered clusters, zooming in removes them',async()=>{const c0=await p.$$eval('.clu',e=>e.length);await p.evaluate(()=>{window.parksMap.setView([37.5,-119.5],7,{animate:false})});await p.waitForTimeout(500);return c0>0&&(await p.$$eval('.clu',e=>e.length))===0});
@@ -135,6 +165,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   await check('Map','Layers menu: toggle state names off and on',async()=>{await p.click('#tab-map details.layers summary');const c0=await p.$$eval('.stlab',e=>e.length);await p.click('label:has(#stnames)');const c1=await p.$$eval('.stlab',e=>e.length);await p.click('label:has(#stnames)');return c1===0&&true});
   await check('Map','Alt+M shows the selected row on the map',async()=>{await p.click('#lbody tr:nth-child(4) td.k-name');await p.keyboard.press('Alt+m');await p.waitForTimeout(1300);return await p.evaluate(()=>window.parksMap.getZoom()>=9.9)});
   await p.context().close();
+  });
+  block('dashboard',async()=>{let p;
   // ---- dashboard
   p=await open({reducedMotion:'reduce'},{tab:'dashboard'});   // tiles jiggle in edit mode; reduced motion keeps clicks stable
   const tiles=()=>p.$$eval('#dashGrid .dw',e=>e.map(x=>x.dataset.id));
@@ -148,11 +180,11 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
     return tools&&out.join()==='1,2,3,4'&&kept===2});
   await check('Dashboard','move buttons reorder tiles and the order persists',async()=>{await p.click('#dashEdit');const a=await tiles();await p.click('#dashGrid .dw:nth-child(2) [data-edit=prev]');const b=await tiles();await p.reload();await p.waitForTimeout(600);const c=await tiles();
     return b[0]===a[1]&&b[1]===a[0]&&c.join()===b.join()});
-  await check('Dashboard','drag a tile onto another to reorder',async()=>{await p.click('#dashEdit');const a=await tiles();const f=await p.$eval('#dashGrid .dw:nth-child(1)',e=>{const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});const t2=await p.$eval('#dashGrid .dw:nth-child(3)',e=>{const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});
+  await check('Dashboard','drag a tile onto another to reorder',async()=>{await p.click('#dashEdit');const a=await tiles();await p.$eval('#dashGrid .dw:nth-child(1)',e=>e.scrollIntoView({block:'start'}));await p.waitForTimeout(150);const f=await p.$eval('#dashGrid .dw:nth-child(1)',e=>{const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});const t2=await p.$eval('#dashGrid .dw:nth-child(3)',e=>{const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});
     await p.mouse.move(f.x,f.y);await p.mouse.down();await p.mouse.move(f.x+20,f.y+5,{steps:3});await p.mouse.move(t2.x,t2.y,{steps:8});await p.mouse.up();await p.waitForTimeout(200);const b=await tiles();await p.click('#dashEdit');if(!(b.join()!==a.join()&&b.indexOf(a[0])>0))throw new Error('before '+a.slice(0,4)+' after '+b.slice(0,4));return true});
   await check('Dashboard','remove a tile, undo brings it back',async()=>{await p.click('#dashEdit');const n=(await tiles()).length;await p.click('#dashGrid .dw:nth-child(2) [data-edit=rm]');const less=(await tiles()).length===n-1;await p.click('#toast button');const back=(await tiles()).length===n;await p.click('#dashEdit');return less&&back});
   await check('Dashboard','Add widget dialog adds a widget',async()=>{await p.click('#dashEdit');const n=(await tiles()).length;await p.click('#dashAddBtn');await p.click('#dashAddList [data-add=countdown]');const ok=(await tiles()).length===n+1;await p.click('#dashEdit');return ok});
-  await check('Dashboard','Reset layout restores the default',async()=>{await p.click('#dashEdit');p.once('dialog',d=>d.accept());await p.click('#dashReset');await p.waitForTimeout(200);const n=(await tiles()).length;await p.click('#dashEdit');return n===20});
+  await check('Dashboard','Reset layout restores the default',async()=>{await p.click('#dashEdit');p.once('dialog',d=>d.accept());await p.click('#dashReset');await p.waitForTimeout(200);const n=(await tiles()).length;await p.click('#dashEdit');return n===22});
   await check('Dashboard','add favorite parks; they show on the widget and persist',async()=>{await p.click('.w-fav [data-act=addfav]');await p.fill('#dashPickQ','zion');await p.click('#dashPickList [data-pick]');await p.fill('#dashPickQ','acadia');await p.click('#dashPickList [data-pick]');await p.click('#dashPickDone');await p.reload();await p.waitForTimeout(600);
     const tx=await txt(p,'.w-fav');return /Zion/.test(tx)&&/Acadia/.test(tx)});
   await check('Dashboard','star a park in the list; it shows on the Saved widget; starter list has Mount Diablo, Big Basin and Scorpion',async()=>{await p.hover('.tabgroup[data-group=parks]');await p.evaluate(()=>window.DashAPI.showTab('explore'));await p.waitForTimeout(500);
@@ -162,8 +194,10 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   await check('Dashboard','trip countdown shows days left',async()=>{await p.click('.w-count [data-act=trip]');const d=new Date(Date.now()+10*864e5);const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');await p.fill('#tripTitle','Zion trip');await p.fill('#tripDate',iso);await p.click('#tripSave');return /^\s*(9|10)\b/.test(await txt(p,'.w-cd b'))&&/Zion trip/.test(await txt(p,'.w-count'))});
   await check('Dashboard','visited count updates the stats',async()=>{await p.hover('.tabgroup[data-group=parks]');await p.evaluate(()=>window.DashAPI.showTab('explore'));await p.waitForTimeout(500);await p.click('#lbody tr:nth-child(1) td.k-visited input');await p.click('.tab[data-tab=dashboard]');await p.waitForTimeout(400);
     return /^1\b/.test(await txt(p,'.dw-statVisited b'))&&/1\s*\n?\s*of 64|^1/.test((await p.$eval('.w-prog svg',e=>e.getAttribute('aria-label'))).replace('1 of 64','1\nof 64'))});
-  await check('Dashboard','layout, saved parks (3 starred + the 3 starter parks), saved campgrounds and trip travel in a backup',async()=>{await p.click('.tab[data-tab=about]');const [d]=await Promise.all([p.waitForEvent('download'),p.click('#backupOut')]);const j=JSON.parse(fs.readFileSync(await d.path(),'utf8'));return j.v===1&&j.settings.dash&&j.settings.dash.items.length===20&&j.settings.favorites.length===6&&Array.isArray(j.settings.savedCamps)&&j.settings.savedCamps.some(c=>c.id==='chis-scorpion')&&j.settings.countdown&&j.settings.countdown.title==='Zion trip'});
+  await check('Dashboard','layout, saved parks (3 starred + the 3 starter parks), saved campgrounds and trip travel in a backup',async()=>{await p.click('.tab[data-tab=about]');const [d]=await Promise.all([p.waitForEvent('download'),p.click('#backupOut')]);const j=JSON.parse(fs.readFileSync(await d.path(),'utf8'));return j.v===1&&j.settings.dash&&j.settings.dash.items.length===22&&j.settings.favorites.length===6&&Array.isArray(j.settings.savedCamps)&&j.settings.savedCamps.some(c=>c.id==='chis-scorpion')&&j.settings.countdown&&j.settings.countdown.title==='Zion trip'});
   await p.context().close();
+  });
+  block('planner',async()=>{let p;
   // ---- trip planner
   {const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');const da=n=>{const x=new Date();x.setHours(12);x.setDate(x.getDate()+n);return iso(x)};
    const seed=[{id:'t1',title:'Yosemite – Upper Pines',type:'camp',parkId:'YOSE',place:'Upper Pines',start:da(3),end:da(5),startTime:'',endTime:'',status:'booked',party:3,trip:'Summer',notes:'Bear canister',res:{provider:'recreation.gov',confirmation:'7200000001',url:'',facility:'232447',site:'A12'},hike:{trail:'',miles:'',gain:''}},
@@ -199,6 +233,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
    p=await open({viewport:{width:390,height:844},hasTouch:true},{tab:'trips',trips:seed,pane:'table'});
    await check('Planner','phones: Plans / Calendar toggle',async()=>{const a=await p.isVisible('.tp-list')&&!(await p.isVisible('.tp-cal'));await p.tap('#tpPane [data-p=cal]');await p.waitForTimeout(250);return a&&await p.isVisible('.tp-cal')&&!(await p.isVisible('.tp-list'))&&await p.isVisible('.mo')});
    await p.context().close()}
+  });
+  block('passes',async()=>{let p;
   // ---- state park passes
   p=await open();
   const pcount=async()=>+((await txt(p,'#pCount')).match(/^(\d+)/)||[0,-1])[1];
@@ -237,8 +273,10 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   await check('Passes','no page errors',async()=>!p.errs.length);
   await p.context().close();
   p=await open({},{checked:['CA:Hearst San Simeon|State Park']});
-  await check('Passes','a park whose designation was corrected keeps its visited check',async()=>(await p.evaluate(()=>JSON.parse(localStorage.getItem('checked'))))[0]==='CA:Hearst San Simeon|State Historical Monument'&&/Hearst San Simeon/.test(await txt(p,'#vlist')));
+  await check('Passes','a park whose designation was corrected keeps its visited check',async()=>(await p.evaluate(()=>JSON.parse(localStorage.getItem('checked'))))[0]==='CA:Hearst San Simeon|State Historical Monument'&&(await p.evaluate(()=>DashAPI.showTab('visited')),/Hearst San Simeon/.test(await txt(p,'#vlist'))));
   await p.context().close();
+  });
+  block('settings',async()=>{let p;
   // ---- settings, theme, drawer
   p=await open();
   await check('Settings','drawer opens, Esc closes',async()=>{await p.click('.tab[data-tab=about]');const o=await p.isVisible('#tab-about');await p.keyboard.press('Escape');return o&&!(await p.isVisible('#tab-about'))});
@@ -246,6 +284,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   await check('Settings','single dot-size control',async()=>(await p.$$('.dotsize')).length===1);
   await check('Settings','zoom sensitivity persists',async()=>{await p.fill('#zoomSens','2');await p.dispatchEvent('#zoomSens','input');await p.reload();await p.waitForTimeout(500);return (await p.inputValue('#zoomSens'))==='2'});
   await p.context().close();
+  });
+  block('listmenu',async()=>{let p;
   // ---- list menu + CSV (fresh page: hover timing)
   p=await open({},{tab:'list'});
   await check('List','hamburger opens on hover and closes on leave',async()=>{const bb=await p.locator('#hamb .hamb-btn').boundingBox();await p.mouse.move(bb.x+10,bb.y+10);await p.waitForTimeout(300);const o=await p.$eval('.hamb-menu',e=>!e.hidden);await p.mouse.move(900,600);await p.waitForTimeout(800);return o&&await p.$eval('.hamb-menu',e=>e.hidden)});
@@ -256,6 +296,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
   {const tp=await open({viewport:{width:800,height:800},hasTouch:true},{});
    await check('Explore','tablet: toggle offers List and Map only',async()=>{const vis=await tp.$$eval('#exSeg button',e=>e.filter(x=>x.offsetParent).map(x=>x.dataset.m));await tp.click('#exSeg [data-m=map]');await tp.waitForTimeout(400);const m=await tp.isVisible('#map')&&!(await tp.isVisible('#lbody'));await tp.click('#exSeg [data-m=list]');await tp.waitForTimeout(300);return vis.join()==='list,map'&&m&&await tp.isVisible('#lbody')});
    await tp.context().close()}
+  });
+  block('tablet',async()=>{let p;
   // ---- mobile: table cards (phone, table pane)
   p=await open({viewport:{width:390,height:800},hasTouch:true},{pane:'table'});
   await check('Mobile','Table/Map toggle',async()=>{await p.click(await p.isVisible('#exBar') ? '#exBar [data-m=map]' : '#paneSeg [data-pane=map]');await p.waitForTimeout(300);const m=await p.isVisible('#map')&&!(await p.isVisible('#lbody'));await p.click('#mmBar [data-m=list]');await p.waitForTimeout(300);return m&&await p.isVisible('#cardlist .rc')});
@@ -269,6 +311,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
     return h1>h0+40&&h2>h1&&hid&&await p.isVisible('.top')&&await p.$eval('.msz-dn',e=>e.disabled)});
   await check('Tablet','map size persists across reload',async()=>{await p.click('.msz-up');await p.reload();await p.waitForTimeout(1200);return await p.evaluate(()=>document.body.dataset.msz==='1')});
   await p.context().close();
+  });
+  block('mobilemap',async()=>{let p;
   // ---- mobile map: map-first screen
   {const ctx=await b.newContext({viewport:{width:390,height:800},hasTouch:true,isMobile:true,permissions:['geolocation'],geolocation:{latitude:37.75,longitude:-119.59,accuracy:50}});
    await ctx.route('**/mapservices.nps.gov/**',r=>r.abort());const m=await ctx.newPage();const opn=async()=>{if(await m.isVisible('#mmPill'))await m.tap('#mmPill');await m.waitForTimeout(350)};
@@ -288,6 +332,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
      const hid=!(await m.isVisible('#mmBar'))&&!(await m.isVisible('#mmFabs'))&&!(await m.isVisible('#mmPill'));await m.touchscreen.tap(195,400);await m.waitForTimeout(250);return hid&&await m.isVisible('#mmBar')&&await m.isVisible('#mmPill')});
    await check('MobileMap','List button returns to the table cards',async()=>{await m.tap('#mmBar [data-m=list]');await m.waitForTimeout(400);return await m.isVisible('#cardlist .rc')&&!(await m.evaluate(()=>document.body.classList.contains('mm')))});
    await ctx.close()}
+  });
+  block('phone',async()=>{let p;
   {const ctx=await b.newContext({viewport:{width:390,height:800},hasTouch:true,isMobile:true});const m=await ctx.newPage();
    await m.goto(URL_);await m.evaluate(()=>localStorage.clear());await m.reload();await m.waitForTimeout(1200);await m.evaluate(()=>document.querySelector('.tab[data-tab=dashboard]').click());await m.waitForTimeout(500);
    await check('Phone','header is one short row; the site tabs are a bar at the bottom of the screen (Home, Parks, Camping, Trips, More)',async()=>{const h=await m.$eval('.top',e=>e.getBoundingClientRect().height);const bn=await m.$eval('#bnav',e=>{const r=e.getBoundingClientRect();return {b:Math.round(r.bottom),n:e.querySelectorAll('[data-bt]').length,on:e.querySelector('.on')?.dataset.bt}});
@@ -315,6 +361,8 @@ const results=[];const check=async(g,n,fn)=>{let ok=false,err='';try{ok=!!(await
      await m.fill('#q','yose');await m.waitForTimeout(300);const n1=(await m.$$('#cardlist .rc')).length;await m.tap('#clear');await m.waitForTimeout(300);const n2=(await m.$$('#cardlist .rc')).length;
      const hh=await m.$eval('.top',e=>e.getBoundingClientRect().bottom);return !box&&!hd&&Math.abs(qTop-hh)<=12&&sheet&&n1===1&&n2>60&&(await m.inputValue('#q'))===''&&!(await m.isVisible('#tab-list .toolbar'))});
    await ctx.close()}
-  const bad=results.filter(r=>!r.ok);console.log(`\n${results.length-bad.length}/${results.length} passed`);
+  });
+  await runBlocks();
+  const bad=results.filter(r=>!r.ok);console.log(`\n${results.length-bad.length}/${results.length} passed`+(SEL?' (only: '+[...SEL].join(', ')+')':'')+(bailed?' (stopped at the first failure)':'')+` in ${((Date.now()-T0)/1000).toFixed(0)}s`);
   await b.close();srv.close();process.exit(bad.length?1:0);
 })();
