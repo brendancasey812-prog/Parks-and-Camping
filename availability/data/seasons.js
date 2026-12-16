@@ -7,7 +7,7 @@
      peakDates  busiest season; for state parks the default is California State Parks' peak-rate season, May 15 – Sep 15
      sites      individual campsites at this listing (released for booking unless the note says first-come); null when not found
      years      optional: a coming season's dates once published, by year, e.g. {"2027": "May 21 – Sep 12, 2027"} (the Year picker uses them) */
-window.DATA_SEASONS = "2026-12-15";
+window.DATA_SEASONS = "2026-12-16";
 window.SEASONS = {
   "rg-14770": {"openDates": "Closed for the remainder of the 2026 season", "peakDates": "", "src": [{"t": "BLM: Pit River Campground (read 2026-12-15): “CAMPGROUND IS CLOSED FOR THE REMAINDER OF THE SEASON.”", "u": "https://www.blm.gov/visit/pit-river-campground"}], "checked": "2026-12-15", "updated": "2026-12-15"},
   "rg-10203806": {"openDates": "Year-round", "peakDates": "", "src": [{"t": "Forest Service: Peavine (Angeles National Forest): “Peavine Campground is located just off the Big Pines Highway (HWY 2) and is open year-round and has 4 first-come, first-served campsites.”", "u": "https://www.fs.usda.gov/r05/angeles/recreation/peavine-campground"}], "checked": "2026-12-07"},
