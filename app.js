@@ -846,7 +846,7 @@ function renderSaveState(){
   el.classList.toggle("bad",!saveOK);el.setAttribute("aria-live",saveOK?"off":"assertive");
   el.textContent=saveOK?(savedAt?`✓ Saved in this browser · ${fmtTime(savedAt)}`:"✓ Saved in this browser"):"Could not save – browser storage is blocked. Save a backup file.";
   const lb=store.get("lastBackup",null);
-  $("#lastBackup").textContent=lb?`Last backup: ${new Date(lb.at).toLocaleDateString()}`:"No backup saved yet.";
+  $("#lastBackup").textContent=lb?`Last backup: ${new Date(lb.at).toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"})}`:"No backup saved yet.";
 }
 saveHook=renderSaveState;
 function backupDue(){const n=changeCount();if(!n)return false;const lb=store.get("lastBackup",null),snooze=store.get("backupSnooze",0);

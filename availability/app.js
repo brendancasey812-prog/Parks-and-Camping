@@ -21,21 +21,21 @@ delete st.target;
 Object.keys(st.cf || {}).forEach(k => { if (!["name", "camp", "done", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites", "notes", "upd"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
 const persist = () => store.set("cc-state", st);
 function fmtAt(date, withTime = true) {
-  const o = { weekday: "short", month: "short", day: "numeric", year: "numeric" };
+  const o = { weekday: "short", month: "2-digit", day: "2-digit", year: "numeric" };
   if (withTime) { o.hour = "numeric"; o.minute = "2-digit"; o.timeZoneName = "short"; }
   if (st.tz === "pt") o.timeZone = E.TZ;
-  return DTF("", o).format(date);
+  return DTF("en-US", o).format(date);
 }
 const tzOpt = o => (st.tz === "pt" ? Object.assign(o, { timeZone: E.TZ }) : o);
 const fmtWd = d => DTF("", tzOpt({ weekday: "short" })).format(d);
 const fmtDOnly = d => DTF("en-US", tzOpt({ month: "2-digit", day: "2-digit", year: "numeric" })).format(d);   // MM/DD/YYYY
 const isoMdy = iso => { const [y, m, d] = iso.split("-"); return m + "/" + d + "/" + y; };
-const fmtDay = d => DTF("", tzOpt({ weekday: "short", month: "short", day: "numeric", year: "numeric" })).format(d);
+const fmtDay = d => DTF("en-US", tzOpt({ weekday: "short", month: "2-digit", day: "2-digit", year: "numeric" })).format(d);
 const fmtTime = d => DTF("en-US", tzOpt({ hour: "numeric", minute: "2-digit", timeZoneName: "short" })).format(d);   // 5:00 AM PST
 const timeKey = d => DTF("en-GB", tzOpt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" })).format(d);
 const dateOf = iso => { const p = E.parseISO(iso); return new Date(p.y, p.m - 1, p.d, 12); };
-const fmtShort = iso => dateOf(iso).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
-const fmtDate = iso => dateOf(iso).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+const fmtShort = iso => isoMdy(iso);
+const fmtDate = iso => dateOf(iso).toLocaleDateString("en-US", { weekday: "short", month: "2-digit", day: "2-digit", year: "numeric" });
 function countdown(at) {
   const ms = at - new Date(); if (ms <= 0) return "now";
   const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
@@ -308,7 +308,8 @@ function bookOf(s) {
   if (s.system === "rc" || s.system === "osp") { const t = thruOf(s); return t.k === "date" && !t.off && !offSeason ? { k: "Likely (not checked)", t: "Likely", n: SYSTEMS[s.system].name + " rule: booking through " + t.t + " (its live calendar can't be read from here)" } : { k: "Not yet", t: "Not yet", n: next || "off season" }; }
   return { k: "Not checked", t: "Not checked", n: (s.rg ? "no booking calendar on Recreation.gov" : "booked outside Recreation.gov") + (next ? "; " + next : "") };
 }
-function bookCell(s) { const yn = bookYN(s); return '<span class="st ' + (yn === "Yes" ? "open" : yn === "Likely" ? "later" : "none") + '">' + esc(yn) + "</span>"; }
+const bkClass = yn => "bk bk-" + (yn === "Yes" ? "yes" : yn === "Likely" ? "likely" : yn === "No" ? "no" : "unk");   // colored pill; the word stays, so color isn't the only signal
+function bookCell(s) { const yn = bookYN(s); return '<span class="' + bkClass(yn) + '">' + esc(yn) + "</span>"; }
 // ---------- season edges: the first and last night of the season for the year chosen in Year ----------
 const MON_RE = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?";
 const EDGE_RE = new RegExp("(early |mid-|late )?" + MON_RE + "(?:\\s+(\\d{1,2}))?(?:,?\\s*(20\\d\\d))?\\s*[–-]\\s*(?:through\\s+)?(early |mid-|late )?" + MON_RE + "(?:\\s+(\\d{1,2}))?(?:,?\\s*(20\\d\\d))?", "i");
@@ -766,7 +767,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeNav(); 
 // data page
 function renderData() {
   const n = Object.keys(edits).length; $("#editSummary").textContent = n ? n + " campground" + (n > 1 ? "s" : "") + " edited on this device." : "No edits yet. Open a campground and choose Edit details to correct a date, season or note.";
-  $("#aboutDate").textContent = dateOf(window.DATA_CHECKED).toLocaleDateString([], { month: "long", day: "numeric", year: "numeric" });
+  $("#aboutDate").textContent = isoMdy(window.DATA_CHECKED);
 }
 $("#exportEdits").onclick = () => { download("campsite-edits.json", JSON.stringify({ app: "california-camping", v: 1, savedAt: new Date().toISOString(), edits }, null, 1), "application/json"); };
 $("#importEdits").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.app !== "california-camping" || typeof d.edits !== "object") throw 0; if (!confirm("Replace your current edits with the " + Object.keys(d.edits).length + " in this file?")) return; edits = d.edits; store.set("cc-edits", edits); toast("Edits imported."); render(); } catch (err) { alert("That file is not an edits export from this site. Nothing changed."); } finally { e.target.value = ""; } };

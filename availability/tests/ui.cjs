@@ -44,7 +44,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
  await check('reset restores original data',async()=>{await p.click('#panel [data-act=edit]');await p.click('#panel [data-act=reset]');await p.waitForTimeout(200);return !/Test note/.test(await p.textContent('#panel'))});
  await p.goto(URL_+'#/permits');await p.waitForTimeout(300);
  await check('permits: coming-up table and per-permit tables',async()=>(await p.$$('#pmSoon tbody tr')).length>=2&&(await p.$$('#pmList .pm-card')).length===5);   // Half Dome, Yosemite wilderness, High Sierra Camps, North Pines, State Parks drawings
- await check('half dome preseason is March 1 to 31 Eastern (Feb 28/29, 9:00 PM Pacific to Mar 31)',async()=>{const t=await p.textContent('#half-dome');return /Feb 2[89]/.test(t)&&/Mar 31/.test(t)&&/Eastern/.test(t)});
+ await check('half dome preseason is March 1 to 31 Eastern (Feb 28/29, 9:00 PM Pacific to Mar 31)',async()=>{const t=await p.textContent('#half-dome');return /02\/2[89]/.test(t)&&/03\/31/.test(t)&&/Eastern/.test(t)});
  await check('permits: reminder downloads .ics',async()=>{const [d]=await Promise.all([p.waitForEvent('download'),p.click('#pmSoon [data-ev="0"]')]);return /\.ics$/.test(d.suggestedFilename())});
  await p.goto(URL_+'#/data');await p.waitForTimeout(200);
  await check('data page shows edit summary and export',async()=>{const [d]=await Promise.all([p.waitForEvent('download'),p.click('#exportEdits')]);return /\.json$/.test(d.suggestedFilename())});

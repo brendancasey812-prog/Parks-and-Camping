@@ -185,7 +185,7 @@ function render(){
 function tick(){
   const d=new Date();
   $$("[data-live=time]").forEach(e=>e.textContent=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}));
-  $$("[data-live=date]").forEach(e=>e.textContent=d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}));
+  $$("[data-live=date]").forEach(e=>e.textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"2-digit",day:"2-digit",year:"numeric"}));
 }
 
 // ---------- editing ----------

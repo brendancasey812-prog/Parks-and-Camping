@@ -186,7 +186,7 @@ function rowHtml(x) {
     '<td data-l="Permit" class="pmn"><button type="button" class="nm" data-goperm="' + esc(x.perm.id) + '">' + esc(PMCOL.name(x)) + "</button></td>" +
     '<td data-l="Type">' + (PMCOL.des(x) ? '<abbr class="des">' + esc(PMCOL.des(x)) + "</abbr>" : "") + "</td>" +
     c("city", "City") + c("region", "Region") + cell("first", "First date of season") +
-    '<td data-l="Bookable"><span class="st ' + (yn === "Yes" ? "open" : "none") + '">' + yn + "</span></td>" +
+    '<td data-l="Bookable"><span class="bk bk-' + (yn === "Yes" ? "yes" : "no") + '">' + yn + "</span></td>" +
     cell("thru", "Released through") + cell("ndate", "Next release date") + cell("ntime", "Next release time") + cell("last", "Last date of season") +
     c("type", "How it opens") + c("sys", "Booking site") + cell("num", "Number of permits") + "</tr>";
 }

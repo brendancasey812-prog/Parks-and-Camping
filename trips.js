@@ -17,9 +17,10 @@ const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const weekStart=d=>addDays(d,-d.getDay());
 const todayIso=()=>iso(new Date());
 const MONTHS=["january","february","march","april","may","june","july","august","september","october","november","december"];
-const fmtRange=(s,e)=>{const a=parse(s),b=parse(e||s),o={month:"short",day:"numeric"};
-  if(s===(e||s))return a.toLocaleDateString([],{...o,year:"numeric"});
-  return a.toLocaleDateString([],o)+" – "+b.toLocaleDateString([],a.getFullYear()===b.getFullYear()?o:{...o,year:"numeric"})+(a.getFullYear()===b.getFullYear()?", "+a.getFullYear():"")};
+const MDY={month:"2-digit",day:"2-digit",year:"numeric"};   // dates are MM/DD/YYYY across the site
+const fmtRange=(s,e)=>{const a=parse(s),b=parse(e||s);
+  if(s===(e||s))return a.toLocaleDateString("en-US",MDY);
+  return a.toLocaleDateString("en-US",MDY)+" – "+b.toLocaleDateString("en-US",MDY)};
 const fmtTime=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})};
 const mins=t=>{const [h,m]=t.split(":").map(Number);return h*60+(m||0)};
 
@@ -78,7 +79,7 @@ function visibleRange(){
   return[iso(s),iso(addDays(s,weeks*7-1))]}
 function title(){
   if(view==="day")return cursor.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric",year:"numeric"});
-  if(view==="week"){const s=weekStart(cursor),e=addDays(s,6),o={month:"short",day:"numeric"};return s.toLocaleDateString([],o)+" – "+(s.getMonth()===e.getMonth()?e.getDate():e.toLocaleDateString([],o))+", "+e.getFullYear()}
+  if(view==="week"){const s=weekStart(cursor),e=addDays(s,6);return s.toLocaleDateString("en-US",MDY)+" – "+e.toLocaleDateString("en-US",MDY)}
   return cursor.toLocaleDateString([],{month:"long",year:"numeric"})}
 function packLanes(evs,startCol){ // evs sorted; returns [{e,a,b,lane}]; a,b are 1-based grid-column start / end(exclusive)
   const lanes=[],out=[];

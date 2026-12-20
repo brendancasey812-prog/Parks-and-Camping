@@ -579,3 +579,10 @@ tr.more td{text-align:center;padding:.6rem}.morebtn{min-height:36px;padding:.3re
   .donebox::before{content:"";position:absolute;inset:-8px -6px}
   #parksTable a.link-cell,#campTable a.link-cell,#pmAll a.link-cell{display:inline-block;padding:7px 0;margin:-7px 0}
 }
+
+/* Bookable pills: tinted background, dark text (AA contrast in light and dark themes) */
+.bk{display:inline-block;min-width:3.4em;padding:.12rem .55rem;border-radius:999px;font-weight:700;font-size:.8rem;line-height:1.35;text-align:center;border:1px solid transparent;white-space:nowrap}
+.bk-yes{background:#dcfce7;color:#14532d;border-color:#86efac}
+.bk-likely{background:#fef3c7;color:#78350f;border-color:#fcd34d}
+.bk-no{background:#eef0f2;color:#374151;border-color:#d1d5db}
+.bk-unk{background:transparent;color:var(--muted);border-color:var(--line-2,#d1d5db);border-style:dashed}
