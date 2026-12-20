@@ -888,3 +888,8 @@ body.hd .top,body.camping.hd .top{transform:none!important;margin-top:0!importan
 .dash-mgr li{display:flex;align-items:center;gap:.3rem;padding:.25rem .3rem .25rem .6rem;border-radius:10px;background:var(--surface)}
 .dm-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem;font-weight:600}.dm-n i{font-style:normal;font-weight:400;color:var(--muted)}
 .dash-tools .dash-mgr button{min-height:32px;width:32px;padding:0;display:grid;place-items:center;font-size:.85rem}.dash-tools .dash-mgr button:disabled{opacity:.35}.dash-mgr button.rm{color:#b91c1c}
+
+/* Accessibility: dark-mode contrast for event times and the Clear button */
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .w-ev-l em{color:var(--accent)}:root:not([data-theme="light"]) body.has-filt .filters #clear{color:#04180f}}
+:root[data-theme="dark"] .w-ev-l em{color:var(--accent)}
+:root[data-theme="dark"] body.has-filt .filters #clear{color:#04180f}

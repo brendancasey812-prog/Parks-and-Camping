@@ -571,3 +571,11 @@ html.barhide .cmap{height:calc(100dvh - 64px)}
 /* Notes column: wraps, small text */
 td.notec{min-width:240px;max-width:360px;white-space:normal;font-size:12.5px;line-height:1.35}
 tr.more td{text-align:center;padding:.6rem}.morebtn{min-height:36px;padding:.3rem 1rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}
+
+/* Accessibility: bigger tap targets on touch screens (about 44px), without changing row height much */
+@media(pointer:coarse){
+  .donebox{position:relative;min-height:32px}
+  .donebox input{width:22px;height:22px}
+  .donebox::before{content:"";position:absolute;inset:-8px -6px}
+  #parksTable a.link-cell,#campTable a.link-cell,#pmAll a.link-cell{display:inline-block;padding:7px 0;margin:-7px 0}
+}
