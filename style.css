@@ -893,3 +893,6 @@ body.hd .top,body.camping.hd .top{transform:none!important;margin-top:0!importan
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .w-ev-l em{color:var(--accent)}:root:not([data-theme="light"]) body.has-filt .filters #clear{color:#04180f}}
 :root[data-theme="dark"] .w-ev-l em{color:var(--accent)}
 :root[data-theme="dark"] body.has-filt .filters #clear{color:#04180f}
+
+/* Bold headers on the main-site tables */
+.lt th{font-weight:700}

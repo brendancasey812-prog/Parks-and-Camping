@@ -586,3 +586,13 @@ tr.more td{text-align:center;padding:.6rem}.morebtn{min-height:36px;padding:.3re
 .bk-likely{background:#fef3c7;color:#78350f;border-color:#fcd34d}
 .bk-no{background:#eef0f2;color:#374151;border-color:#d1d5db}
 .bk-unk{background:transparent;color:var(--muted);border-color:var(--line-2,#d1d5db);border-style:dashed}
+
+/* Gridlines and bold headers on every data table */
+.tbl td,.tbl tbody th,.tbl thead th{border-right:1px solid var(--line)}
+.tbl td:last-child,.tbl tbody th:last-child,.tbl thead th:last-child{border-right:0}
+.tbl thead th{border-bottom:2px solid var(--line-2)}
+.tbl thead button,.tbl thead span.h,.tbl thead th:not(:has(button)){font-weight:700;color:var(--ink)}
+.tbl.simple td,.tbl.simple th{border-right:0}
+@media(max-width:860px){.tbl.stack td,.tbl.stack tbody th{border-right:0}}
+/* Bold headers on phones: let a header's column widen so its words never run under the filter arrow */
+@media(pointer:coarse){#parksTable thead th[data-k]:not([data-k=name]):not([data-k=camp]) button:first-child,#pmAll thead th[data-k]:not([data-k=park]):not([data-k=name]) button:first-child{padding-right:calc(34px + .55rem)}}
