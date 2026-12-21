@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parks Atlas</title>
+<meta name="description" content="An atlas of U.S. national parks and California state parks: map, park guide, campgrounds and passes.">
+<meta name="theme-color" content="#0b1411">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preload" href="../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="atlas.css">
+</head>
+<body data-view="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#home" aria-label="Parks Atlas home"><span class="brand-mark"></span><span>Parks <em>Atlas</em></span></a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="#home" data-v="home"><span data-ic="home"></span><b>Home</b></a>
+    <a href="#map" data-v="map"><span data-ic="map"></span><b>Map</b></a>
+    <a href="#parks" data-v="parks"><span data-ic="grid"></span><b>Parks</b></a>
+    <a href="#camping" data-v="camping"><span data-ic="tent"></span><b>Camping</b></a>
+    <a href="#passes" data-v="passes"><span data-ic="pass"></span><b>Passes</b></a>
+  </nav>
+  <a class="classic" href="../" title="Open the full site with tables, permits and trips">Classic site</a>
+</header>
+
+<main id="main">
+  <!-- HOME -->
+  <section class="view" id="v-home" aria-labelledby="h-home">
+    <div class="hero">
+      <p class="eyebrow" id="heroDate"></p>
+      <h1 id="h-home">Where to <em>next?</em></h1>
+      <p class="lede">474 national park units, 258 California state parks, about 800 campgrounds and the passes that get you in, all on one map.</p>
+      <div class="hero-cta">
+        <button class="btn primary" id="surprise" type="button"><span data-ic="dice"></span>Surprise me</button>
+        <a class="btn" href="#map"><span data-ic="map"></span>Open the map</a>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="sec-head"><h2>Passport</h2><p id="ppNote">Visit a national park and stamp it here.</p></div>
+    <div class="passport" id="passport"></div>
+    <div class="sec-head"><h2>Go exploring</h2></div>
+    <div class="jump" id="jump"></div>
+  </section>
+
+  <!-- MAP + CAMPING share one map -->
+  <section class="view mapview" id="v-map" aria-label="Map">
+    <div id="map" class="map" role="region" aria-label="Interactive map. Arrow keys pan, plus and minus zoom."></div>
+    <aside class="side" id="side" aria-label="List">
+      <button class="grab" id="grab" type="button" aria-label="Expand or collapse the list"></button>
+      <div class="side-pane" id="sideList">
+        <div class="side-head">
+          <h2 id="sideTitle">Parks</h2><span class="count" id="sideCount"></span>
+        </div>
+        <label class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Search parks, states, highlights" autocomplete="off"></label>
+        <div class="chips" id="chips" role="group" aria-label="Filter"></div>
+        <ul class="rows" id="rows"></ul>
+      </div>
+      <div class="side-pane detail" id="sideDetail" hidden></div>
+    </aside>
+    <div class="legend" id="legend" hidden></div>
+  </section>
+
+  <!-- PARKS GALLERY -->
+  <section class="view" id="v-parks" aria-labelledby="h-parks">
+    <div class="page-head">
+      <div><p class="eyebrow">Park guide</p><h1 id="h-parks">Every park, at a <em>glance</em></h1></div>
+      <div class="page-tools">
+        <label class="search"><span data-ic="search"></span><input id="gq" type="search" placeholder="Search" autocomplete="off"></label>
+        <div class="chips" id="gchips" role="group" aria-label="Filter"></div>
+      </div>
+    </div>
+    <div class="themes" id="themes" role="group" aria-label="Landscape"></div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <!-- PASSES -->
+  <section class="view" id="v-passes" aria-labelledby="h-passes">
+    <div class="page-head">
+      <div><p class="eyebrow">California State Parks</p><h1 id="h-passes">Your <em>passes</em></h1>
+      <p class="lede">Mark the passes you hold, then see every park each one opens and tick off the ones you've been to.</p></div>
+    </div>
+    <div class="cards" id="passCards"></div>
+    <div class="passpanel" id="passPanel"></div>
+  </section>
+</main>
+
+<dialog class="sheet" id="sheet" aria-label="Park details"><div class="sheet-in" id="sheetIn"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../vendor/leaflet.js"></script>
+<script src="../data/parks.js"></script>
+<script src="../data/details.js"></script>
+<script src="../data/passes.js"></script>
+<script src="../availability/data/sites.js"></script>
+<script src="../availability/data/seasons.js"></script>
+<script src="../availability/data/campgrounds.js"></script>
+<script src="../availability/data/federal.js"></script>
+<script src="../availability/data/oregon.js"></script>
+<script src="../availability/data/camp-geo.js"></script>
+<script src="../availability/data/bookable.js"></script>
+<script src="icons.js"></script>
+<script src="atlas.js"></script>
+</body>
+</html>
