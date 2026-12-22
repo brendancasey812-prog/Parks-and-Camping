@@ -4,8 +4,13 @@
   --bg:#0b1411;--bg2:#0f1b17;--panel:rgba(14,24,20,.82);--glass:rgba(18,30,25,.72);--line:rgba(220,240,228,.1);--line2:rgba(220,240,228,.18);
   --tx:#eef4ef;--mut:#9fb2a8;--dim:#6f857a;--acc:#c6f36b;--acc2:#ff7a45;--r:18px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);
   --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--serif:Fraunces,Georgia,serif;
-  color-scheme:dark;
+  color-scheme:dark;--ifill:rgba(255,255,255,.08);
 }
+.badge,.pin,.card-art,.jglyph,.stampbtn,.sheet .badge{--ifill:rgba(255,255,255,.62)}
+.card-art{--ifill:rgba(255,255,255,.7)}
+.stamp{--ifill:transparent}
+.stamp.inked{--ifill:color-mix(in srgb,var(--ink) 14%,transparent)}
+.stamp:hover .ring{--ifill:rgba(43,42,36,.06)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,rgba(198,243,107,.08),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(79,125,255,.08),transparent 60%),var(--bg);
@@ -77,7 +82,7 @@ h1 em{font-weight:300}
   background:linear-gradient(180deg,#f3eddf,#e9e1cf);color:#2b2a24;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),inset 0 0 60px rgba(120,100,60,.12),0 20px 50px rgba(0,0,0,.35)}
 .stamp{display:flex;flex-direction:column;align-items:center;gap:7px;--ink:#555;transition:transform .3s var(--spring)}
 .stamp .ring{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;color:rgba(43,42,36,.22);border:1.5px dashed rgba(43,42,36,.22);transition:all .3s}
-.stamp .ring .ic{width:30px;height:30px}
+.stamp .ring .ic{width:38px;height:38px}
 .stamp .nm{font:600 10.5px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;text-align:center;color:rgba(43,42,36,.4);max-width:100px}
 .stamp:hover{transform:translateY(-2px)}
 .stamp:hover .ring{border-color:rgba(43,42,36,.45);color:rgba(43,42,36,.5)}
@@ -100,9 +105,9 @@ h1 em{font-weight:300}
 
 /* badges */
 .badge{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b));color:#0b1411;box-shadow:0 4px 14px color-mix(in srgb,var(--a) 35%,transparent)}
-.badge .ic{width:24px;height:24px}
+.badge .ic{width:28px;height:28px}
 .badge.sm{width:32px;height:32px;border-radius:10px}
-.badge.sm .ic{width:19px;height:19px}
+.badge.sm .ic{width:22px;height:22px}
 
 /* map view */
 #v-map{position:fixed;inset:0}
@@ -119,7 +124,7 @@ h1 em{font-weight:300}
 .pinwrap{background:none;border:0}
 .pin{--s:30px;position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;
   background:linear-gradient(135deg,var(--a),var(--b));color:#0b1411;border:2px solid rgba(11,20,17,.85);box-shadow:0 4px 12px rgba(0,0,0,.35);transition:transform .3s var(--spring),box-shadow .3s}
-.pin .ic{width:62%;height:62%}
+.pin .ic{width:72%;height:72%}
 .pin:not(.np){--s:20px;border-width:1.5px}
 .pin:not(.np) .ic{width:66%;height:66%}
 .pin.np{--s:34px}
@@ -224,7 +229,7 @@ h1 em{font-weight:300}
   content-visibility:auto;contain-intrinsic-size:auto 250px;transition:transform .4s var(--spring),border-color .25s,box-shadow .3s;animation:cardIn .6s var(--ease) both;animation-delay:calc(var(--i)*22ms)}
 @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
 .card-art{aspect-ratio:1/.82;display:grid;place-items:center;color:#0b1411;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.45),transparent 50%),linear-gradient(135deg,var(--a),var(--b));position:relative;overflow:hidden}
-.card-art .ic{width:44%;height:44%;stroke-width:1.5;transition:transform .5s var(--spring);filter:drop-shadow(0 6px 10px rgba(0,0,0,.15))}
+.card-art .ic{width:54%;height:54%;stroke-width:1.5;transition:transform .5s var(--spring);filter:drop-shadow(0 6px 10px rgba(0,0,0,.15))}
 .card-art::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,.12))}
 .card:hover{transform:translateY(-6px);border-color:var(--line2);box-shadow:0 22px 40px rgba(0,0,0,.4)}
 .card:hover .card-art .ic{transform:scale(1.12) rotate(-5deg)}
@@ -314,7 +319,7 @@ h1 em{font-weight:300}
   .stat b{font-size:24px}
   .passport{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));padding:20px 12px;gap:18px 4px}
   .stamp .ring{width:58px;height:58px}
-  .stamp .ic{width:25px!important;height:25px!important}
+  .stamp .ic{width:31px!important;height:31px!important}
   .stamp .nm{font-size:9.5px}
   .jcard{min-height:160px;padding:16px}
   .jcard b{font-size:21px}

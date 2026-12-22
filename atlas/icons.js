@@ -83,13 +83,15 @@ const BY_NAME=[[/cave|cavern/i,"cave"],[/dune|sand/i,"dunes"],[/volcan|lava|crat
 const BY_DESIG=[[/battle|military/i,"flag"],[/memorial/i,"monument"],[/seashore|lakeshore|beach/i,"wave"],[/river|riverway/i,"river"],
   [/trail|parkway/i,"trail"],[/vehicular/i,"trail"],[/recreation/i,"canoe"],[/preserve|reserve/i,"leaf"],[/histor|heritage|affiliated|site/i,"history"],
   [/monument/i,"monument"],[/national park|state park/i,"mountain"]];
+const ART=window.NP_ART||{codes:[]};
+ART.codes.forEach(c=>{OF["np-"+c]=OF[NP_ICON[c]]||{CONG:"forest",CHIR:"desert",WOTR:"history"}[c]||"forest"});
 function iconFor(p){
-  if(p.code&&NP_ICON[p.code]&&/National Park/.test(p.d))return NP_ICON[p.code];
+  if(p.code&&/National Park/.test(p.d)){if(ART.codes.includes(p.code))return "np-"+p.code;if(NP_ICON[p.code])return NP_ICON[p.code]}
   for(const [re,k] of BY_NAME)if(re.test(p.name))return k;
   for(const [re,k] of BY_DESIG)if(re.test(p.d))return k;
   return "leaf";
 }
-const sprite=()=>`<svg xmlns="http://www.w3.org/2000/svg" style="display:none">${Object.entries(I).map(([k,d])=>
+const sprite=()=>(ART.sprite?ART.sprite():"")+`<svg xmlns="http://www.w3.org/2000/svg" style="display:none">${Object.entries(I).map(([k,d])=>
   `<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>`).join("")}</svg>`;
 const ico=(k,cls="")=>`<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${k}"/></svg>`;
 const theme=k=>THEME[OF[k]||"forest"];
