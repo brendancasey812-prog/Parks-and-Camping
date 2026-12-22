@@ -1,0 +1,36 @@
+# Parks & Camping: working notes
+
+Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github.io/Parks-and-Camping/
+- Main site: `index.html`, `app.js`, `dashboard.js`, `trips.js`, `saved.js`, `style.css`.
+- Camping and permits app: `availability/` (embedded in the main site with `?embed=1`).
+- Parks Atlas: `atlas/` (its own page at `/atlas/`). It reads the same data files as the Camping table and must
+  agree with it on every campground (next release, nights opening, bookable through, season, status).
+- `sw.js` is the service worker: bump its cache name `V` on every front-end change. The Atlas uses that value to
+  offer "A new version is ready".
+
+## How the owner likes to work
+- Push to `main` only after the tests pass. Commit as Brendan Casey with a Co-Authored-By trailer.
+- GitHub: `gh api` REST only (no `gh pr`, no GraphQL).
+- Merge data-update pull requests only when the owner says so.
+- Keep replies short; put any approval question in its own final paragraph.
+- Dates are MM/DD/YYYY. Text quoted from official pages keeps its original wording.
+- Never print the RIDB key (env `RIDB_API_KEY`, sent only as an `apikey` header). Never probe calirdr.usedirect.com.
+- Never put the owner's personal trips or reservation numbers into this public repo.
+- Check iPhone, iPad and desktop sizes for UI changes.
+
+## Display decisions
+- Campground items in the Atlas do not show "Busiest" / peak season (no Busiest tile, no busiest tint on the
+  month strip). Keep it that way when adding or changing campground views.
+- Campground cards stay slim: one status line, a grid of key facts (next release, nights it opens, bookable now
+  through, season, campsites), then only the facts that are known. Don't repeat what the header or the Book
+  button already says.
+
+## Tests (run before any push to main)
+- `availability/`: `node tests/engine.test.cjs` and `NODE_PATH=/opt/node-tools/node_modules node tests/ui.cjs`
+- Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/regression.cjs` (about a minute; `--only=<blocks>`).
+  The "List" check in the `cloud` block is flaky (about 1 run in 4 to 6, with or without changes); re-run it.
+
+## Scheduled jobs
+- Daily campsite data (7:30 AM PT): follows `availability/docs/DAILY-SEARCH.md`, opens "Campsite data update YYYY-MM-DD".
+- Weekly Atlas map data (Sundays 3:41 AM PT): follows `atlas/tools/README.md`, opens "Atlas map data update YYYY-MM-DD".
+- Both only change data files and never merge their pull requests.

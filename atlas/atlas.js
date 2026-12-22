@@ -64,8 +64,8 @@ window.addEventListener("storage",e=>{if(e.key==="checked"){visited.clear();stor
 const badge=(p,cls="")=>{const [a,b]=theme(p.icon);return `<span class="badge ${cls}" style="--a:${a};--b:${b}">${ico(p.icon)}</span>`};
 const stateLine=p=>p.states.length>3?p.states.slice(0,3).join(", ")+" +"+(p.states.length-3):p.states.join(", ");
 const MONTHS="JFMAMJJASOND";
-const monthStrip=c=>Array.isArray(c.open)?`<div class="months" aria-label="Season">${[...MONTHS].map((m,i)=>{const o=c.open.includes(i+1),pk=(c.peak||[]).includes(i+1);
-  return `<span class="${o?"o":""} ${pk?"pk":""}" title="${["January","February","March","April","May","June","July","August","September","October","November","December"][i]}${o?pk?": open, busiest":": open":": closed"}">${m}</span>`}).join("")}</div>`:"";
+const monthStrip=c=>Array.isArray(c.open)?`<div class="months" aria-label="Season">${[...MONTHS].map((m,i)=>{const o=c.open.includes(i+1),pk=false;
+  return `<span class="${o?"o":""} ${pk?"pk":""}" title="${["January","February","March","April","May","June","July","August","September","October","November","December"][i]}${o?": open":": closed"}">${m}</span>`}).join("")}</div>`:"";
 
 function slotEl(p){const on=visited.has(p.id);
   return `<button class="slot ${on?"on":""} ${on&&fresh===p.id?"fresh":""}" type="button" data-park="${esc(p.id)}" aria-label="${esc(p.full)}${on?", visited":", not visited yet"}">${on&&BADGES.has(p.code)?BADGES.svg(p.code):`<span class="cork"><span>${esc(p.short)}</span></span>`}</button>`}
@@ -133,7 +133,6 @@ function campDetail(c,{inMap}){
     <div class="ctiles">
       ${fc?tile("Reservations","None: first come, first served","","wide hi"):tile("Next release",nextV,nextSub,"wide hi")+tile("Nights it opens",f.next.nights||"",f.next.nights?"arrival dates that go on sale":"")+tile("Bookable now through",f.thru)}
       ${tile("Season "+f.year,season,f.seasonNote)}
-      ${tile("Busiest",f.peak)}
       ${tile("Campsites",f.sites)}
     </div>
     ${monthStrip(c)}
