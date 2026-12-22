@@ -350,3 +350,37 @@ h1 em{font-weight:300}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* board: a dark display board with a cork slot per national park; visited parks show their badge */
+.passport{display:block;padding:34px clamp(14px,3vw,40px) 30px;background:radial-gradient(120% 80% at 50% 0,#22201d,#121110 70%);color:#c99b62;border-radius:22px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 24px 60px rgba(0,0,0,.5);margin-bottom:56px}
+.board-head{text-align:center;margin-bottom:26px;font-family:var(--sans);text-transform:uppercase}
+.board-head b{display:block;font-weight:800;font-size:clamp(26px,4.4vw,52px);letter-spacing:.06em;line-height:1;background:linear-gradient(180deg,#e2b77c,#b07a45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.board-head span{display:block;margin-top:8px;font-weight:700;font-size:clamp(12px,1.7vw,19px);letter-spacing:.14em;color:#c99b62}
+.board-foot{text-align:center;margin-top:24px;font:800 clamp(13px,2vw,22px)/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#c99b62}
+.board-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(8px,1.4vw,16px) clamp(6px,1.2vw,14px);max-width:900px;margin:0 auto}
+.slot{position:relative;aspect-ratio:100/128;display:block;transition:transform .3s var(--spring)}
+.slot:hover{transform:translateY(-3px)}
+.cork{position:absolute;inset:4%;clip-path:polygon(50% 0,100% 16%,100% 84%,50% 100%,0 84%,0 16%);display:flex;align-items:flex-end;justify-content:center;padding:0 6% 30%;
+  background:radial-gradient(circle at 20% 30%,rgba(0,0,0,.12) 0 1px,transparent 1.5px) 0 0/7px 7px,radial-gradient(circle at 70% 60%,rgba(255,240,210,.18) 0 1px,transparent 1.5px) 0 0/9px 9px,linear-gradient(160deg,#c49464,#a87a4c);
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.45)}
+.cork>span{font:600 clamp(7px,.95vw,11px)/1.1 var(--sans);text-transform:uppercase;letter-spacing:.02em;color:rgba(40,25,12,.72);text-align:center}
+.slot:hover .cork{filter:brightness(1.07)}
+.emblem .cork{flex-direction:column;align-items:center;justify-content:center;padding:0;background:#151413;box-shadow:inset 0 0 0 2px #b07a45}
+.emblem b{font:800 clamp(18px,2.6vw,30px)/1 var(--sans);color:#e2b77c}
+.emblem span,.emblem small{font:700 clamp(7px,.9vw,10px)/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#c99b62}
+.npbadge{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.slot .npbadge{filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.slot.fresh .npbadge{animation:press .6s var(--ease)}
+.card-art.has-badge{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--b) 40%,#1a2420),#121a17 75%)}
+.card-art.has-badge .npbadge{width:auto;height:88%;transition:transform .5s var(--spring)}
+.card-art.has-badge::after{display:none}
+.card:hover .card-art.has-badge .npbadge{transform:scale(1.06) rotate(-2deg)}
+.dt-badge{position:absolute;right:16px;top:14px;width:92px;transform:rotate(4deg)}
+.dt-hero:has(.dt-badge) h2,.dt-hero:has(.dt-badge) .eyebrow{max-width:calc(100% - 100px)}
+.dt-hero:has(.dt-badge){min-height:156px}
+@media (max-width:1060px){.board-grid{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:760px){.board-grid{grid-template-columns:repeat(4,1fr)}.passport{padding:24px 12px}.cork>span{font-size:9px}.dt-badge{width:78px}}
+.emblem .cork{background:#b07a45;box-shadow:none}
+.emblem .cork::before{content:"";position:absolute;inset:3px;clip-path:polygon(50% 0,100% 16%,100% 84%,50% 100%,0 84%,0 16%);background:#151413}
+.emblem .cork>*{position:relative}

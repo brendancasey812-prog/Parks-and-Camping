@@ -26,14 +26,16 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");
 
 /* ---------- data ---------- */
 const BLURB=window.PARK_BLURBS||{},NDET=window.NAT_DETAILS||{};
-const nps=(window.PARKS_RAW||[]).map(r=>{const det=NDET[r[5]]||[];const np=r[1]==="National Park";
+const BADGES=window.BADGES||{NP63:[],SHORT:{},has:()=>false,svg:()=>""};
+const nps=(window.PARKS_RAW||[]).map(r=>{const det=NDET[r[5]]||[];const np=BADGES.NP63.length?BADGES.NP63.includes(r[5]):r[1]==="National Park";
   return {id:r[5],kind:"nps",name:r[0],d:r[1],np,states:r[2],lat:r[3],lng:r[4],code:r[5],url:r[6],approx:!!r[7],city:det[0]||"",hl:det[1]||"",blurb:np?BLURB[r[0]]||"":""}});
 const ca=(window.CA_PARKS||[]).map(r=>({id:"CA:"+r[0]+"|"+r[1],key:r[0]+"|"+r[1],kind:"ca",name:r[0],d:r[1],np:false,states:["CA"],city:r[2],lat:r[3],lng:r[4],hl:r[5],approx:!!r[6],
   url:"https://www.google.com/search?q="+encodeURIComponent(r[0]+" "+r[1]+" California State Parks")}));
 const parks=[...nps,...ca].filter(p=>p.lat!=null&&p.lng!=null);
 parks.forEach(p=>{p.icon=iconFor(p);p.th=OF[p.icon]||"forest";p.full=p.np?p.name+" National Park":p.name;});
 const byId=new Map(parks.map(p=>[p.id,p]));
-const nationalParks=parks.filter(p=>p.np).sort((a,b)=>a.name.localeCompare(b.name));
+parks.forEach(p=>{p.short=p.np&&BADGES.SHORT[p.code]||p.name});
+const nationalParks=parks.filter(p=>p.np).sort((a,b)=>a.short.localeCompare(b.short));
 
 const PASSES=window.PASSES||[];
 const passesFor=p=>p.kind!=="ca"?[]:PASSES.map(ps=>({ps,st:ps.parks[p.key]})).filter(x=>x.st);
@@ -72,12 +74,11 @@ const MONTHS="JFMAMJJASOND";
 const monthStrip=c=>Array.isArray(c.open)?`<div class="months" aria-label="Season">${[...MONTHS].map((m,i)=>{const o=c.open.includes(i+1),pk=(c.peak||[]).includes(i+1);
   return `<span class="${o?"o":""} ${pk?"pk":""}" title="${["January","February","March","April","May","June","July","August","September","October","November","December"][i]}${o?pk?": open, busiest":": open":": closed"}">${m}</span>`}).join("")}</div>`:"";
 
-function stampEl(p,{big=false}={}){const on=visited.has(p.id),[a]=theme(p.icon),r=(hash(p.id)%11)-5;
-  return `<button class="stamp ${on?"inked":""} ${big?"big":""}" type="button" data-park="${esc(p.id)}" style="--ink:${a};--r:${r}deg" aria-label="${esc(p.full)}${on?", visited":""}">
-    <span class="ring">${ico(p.icon)}</span><span class="nm">${esc(p.name)}</span></button>`}
-
+function slotEl(p){const on=visited.has(p.id);
+  return `<button class="slot ${on?"on":""} ${on&&fresh===p.id?"fresh":""}" type="button" data-park="${esc(p.id)}" aria-label="${esc(p.full)}${on?", visited":", not visited yet"}">${on&&BADGES.has(p.code)?BADGES.svg(p.code):`<span class="cork"><span>${esc(p.short)}</span></span>`}</button>`}
+let fresh=null;
 function toggleVisit(id,btn){const p=byId.get(id);if(!p)return;
-  if(visited.has(id)){visited.delete(id);toast(`Stamp removed: ${p.name}`)}else{visited.add(id);toast(`Stamped: ${p.full}`);
+  if(visited.has(id)){visited.delete(id);toast(`Removed from your board: ${p.name}`)}else{visited.add(id);fresh=id;toast(p.np?`${p.short} added to your board`:`Visited: ${p.full}`);
     if(btn&&!reduce.matches){btn.classList.remove("press");void btn.offsetWidth;btn.classList.add("press")}}
   saveVisited();refreshAll(id)}
 function toggleFav(id){const p=byId.get(id);if(favs.has(id)){favs.delete(id);toast("Removed from saved")}else{favs.add(id);toast(`Saved: ${p.name}`)}saveFavs();refreshAll(id)}
@@ -91,14 +92,14 @@ function parkDetail(p,{inMap}){
   return `<article class="dt" style="--a:${a};--b:${b}">
   <div class="dt-hero">
     ${inMap?`<button class="iconbtn back" type="button" data-act="back" aria-label="Back to the list">${ico("back")}</button>`:`<button class="iconbtn back" type="button" data-act="close" aria-label="Close">${ico("close")}</button>`}
-    <span class="dt-glyph">${ico(p.icon)}</span>
+    ${p.np&&BADGES.has(p.code)?`<span class="dt-badge">${BADGES.svg(p.code)}</span>`:`<span class="dt-glyph">${ico(p.icon)}</span>`}
     <p class="eyebrow">${esc(p.d)} · ${esc(stateLine(p))}</p>
     <h2>${esc(p.full)}</h2>
   </div>
   <div class="dt-body">
     ${p.blurb?`<p class="blurb">${esc(p.blurb)}</p>`:""}
     <div class="acts">
-      <button class="btn stampbtn ${on?"on":""}" type="button" data-act="visit" data-id="${esc(p.id)}">${on?ico("check")+"Visited":ico(p.icon)+"Stamp my passport"}</button>
+      <button class="btn stampbtn ${on?"on":""}" type="button" data-act="visit" data-id="${esc(p.id)}">${on?ico("check")+"Visited":ico(p.icon)+(p.np?"Add to my board":"I've been here")}</button>
       <button class="iconbtn ${fav?"on":""}" type="button" data-act="fav" data-id="${esc(p.id)}" aria-pressed="${fav}" aria-label="Save park">${ico("heart")}</button>
       ${!inMap?`<button class="iconbtn" type="button" data-act="showmap" data-id="${esc(p.id)}" aria-label="Show on map">${ico("pin")}</button>`:""}
       <a class="iconbtn" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Official page (opens in a new tab)">${ico("ext")}</a>
@@ -274,7 +275,7 @@ function renderGallery(){
   const list=base.filter(p=>G.th==="all"||p.th===G.th).sort((a,b)=>a.name.localeCompare(b.name));
   $("#gallery").innerHTML=list.map((p,i)=>{const [a,b]=theme(p.icon),v=visited.has(p.id);
     return `<button class="card ${v?"vis":""}" type="button" data-park="${esc(p.id)}" style="--a:${a};--b:${b};--i:${Math.min(i,24)}">
-      <span class="card-art">${ico(p.icon)}</span>
+      <span class="card-art ${p.np&&BADGES.has(p.code)?"has-badge":""}">${p.np&&BADGES.has(p.code)?BADGES.svg(p.code):ico(p.icon)}</span>
       ${v?`<span class="card-stamp" title="Visited">${ico("check")}</span>`:""}
       <span class="card-txt"><b>${esc(p.name)}</b><small>${esc(p.np?"National Park":p.d)} · ${esc(stateLine(p))}</small></span></button>`}).join("")||`<p class="empty">Nothing matches.</p>`;
 }
@@ -283,10 +284,10 @@ function renderGallery(){
 const sheet=$("#sheet");
 function openSheet(html,from){
   const show=()=>{$("#sheetIn").innerHTML=html;if(!sheet.open)sheet.showModal();$("#sheetIn").scrollTop=0};
-  const art=from&&from.querySelector(".card-art,.ring");
+  const art=from&&from.querySelector(".card-art,.npbadge,.cork");
   if(art&&document.startViewTransition&&!reduce.matches){art.style.viewTransitionName="hero";
-    const t=document.startViewTransition(()=>{art.style.viewTransitionName="";show();const g=$("#sheetIn .dt-glyph");g&&(g.style.viewTransitionName="hero")});
-    t.finished.finally(()=>{const g=$("#sheetIn .dt-glyph");g&&(g.style.viewTransitionName="")})}
+    const t=document.startViewTransition(()=>{art.style.viewTransitionName="";show();const g=$("#sheetIn .dt-badge,#sheetIn .dt-glyph");g&&(g.style.viewTransitionName="hero")});
+    t.finished.finally(()=>{const g=$("#sheetIn .dt-badge,#sheetIn .dt-glyph");g&&(g.style.viewTransitionName="")})}
   else show();
 }
 sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.close()});
@@ -304,8 +305,10 @@ function renderHome(){
   const S=[["National Parks",vNP,nationalParks.length,THEME.alpine,"#parks"],["All NPS units",vN,nps.length,THEME.forest,"#map"],
     ["CA State Parks",vC,ca.length,THEME.desert,"#passes"],["Passes held",held,PASSES.length,THEME.history,"#passes"]];
   $("#stats").innerHTML=S.map(([l,v,t,th,h])=>`<a class="stat" href="${h}">${ringSVG(v,t,th)}<span><b>${v}<small>/${t}</small></b>${l}</span></a>`).join("");
-  $("#ppNote").textContent=vNP?`${vNP} of ${nationalParks.length} national parks stamped. ${vNP===nationalParks.length?"You've seen them all.":"Keep going."}`:"Stamp each national park as you visit it. Tap a stamp to see that park.";
-  $("#passport").innerHTML=nationalParks.map(p=>stampEl(p)).join("");
+  $("#ppNote").textContent=vNP?`${vNP} of ${nationalParks.length} collected. ${vNP===nationalParks.length?"You've seen them all.":"Keep going."}`:"Mark a national park visited and its badge lands on the board.";
+  $("#passport").innerHTML=`<div class="board-head"><b>National Parks</b><span>of the United States</span></div><div class="board-grid">
+    <div class="slot emblem" aria-hidden="true"><span class="cork"><b>${vNP}</b><span>of ${nationalParks.length}</span><small>parks</small></span></div>${nationalParks.map(slotEl).join("")}</div>
+    <div class="board-foot">Keep exploring</div>`;
   const J=[["#map","map","The map","Every park, pinned and named",THEME.alpine,`${nationalParks.length} national parks`],
     ["#parks","grid","Park guide","Browse by landscape",THEME.forest,`${parks.length} parks`],
     ["#camping","tent","Camping","When sites open, and where",THEME.camp,`${open} with open sites`],
@@ -397,7 +400,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.pass){curPass=t.dataset.pass;store.set("atlas.pass",curPass);passQ="";renderPasses();if(narrow.matches)$("#passPanel").scrollIntoView({behavior:reduce.matches?"auto":"smooth"});return}
   if(t.dataset.visit){const id=t.dataset.visit;toggleVisit(id);return}
   if(t.dataset.park){const p=byId.get(t.dataset.park);if(!p)return;
-    if(view==="home"&&t.classList.contains("stamp")){openSheet(parkDetail(p,{inMap:false}),t);return}
+    if(view==="home"&&t.classList.contains("slot")){openSheet(parkDetail(p,{inMap:false}),t);return}
     if(view==="parks")setHash("parks/"+p.id);
     openSheet(parkDetail(p,{inMap:false}),t);return}
 });
