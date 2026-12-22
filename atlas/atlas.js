@@ -213,6 +213,13 @@ function parkList(){const f=(PARK_CHIPS.find(c=>c[0]===F.parks)||PARK_CHIPS[0])[
 function campList(){const f=(CAMP_CHIPS.find(c=>c[0]===F.camps)||CAMP_CHIPS[0])[2],q=F.cq.trim().toLowerCase();
   return camps.filter(c=>f(c)&&campMatch(c,q)).sort((a,b)=>a.name.localeCompare(b.name))}
 
+/* view settings: Icons or List, and how many per line ("auto" fits the screen) */
+const VIEW={gal:{mode:"icons",cols:"auto",...store.get("atlas.gview",{})},side:{mode:"list",cols:"2",...store.get("atlas.sview",{})}};
+const COLS={gal:["1","2","3","4","auto"],side:["1","2","3"]};
+function viewCtl(k){const v=VIEW[k],opts=COLS[k];
+  return `<div class="seg" role="group" aria-label="Layout"><button type="button" data-vmode="icons" data-vk="${k}" aria-pressed="${v.mode==="icons"}">${ico("grid")}Icons</button><button type="button" data-vmode="list" data-vk="${k}" aria-pressed="${v.mode==="list"}">${ico("rows")}List</button></div>
+  <div class="seg" role="group" aria-label="Per line"><span class="seglbl">Per line</span>${opts.map(c=>`<button type="button" data-vcols="${c}" data-vk="${k}" aria-pressed="${v.cols===c}">${c==="auto"?"Auto":c}</button>`).join("")}</div>`}
+function setView(k,patch){Object.assign(VIEW[k],patch);store.set(k==="gal"?"atlas.gview":"atlas.sview",VIEW[k]);k==="gal"?renderGallery():renderSide()}
 const CHUNK=150;let rowsData=[],rowsShown=0,rowObs;
 function renderSide(){
   const isC=mode==="camps",list=isC?campList():parkList();rowsData=list;rowsShown=0;
@@ -222,10 +229,12 @@ function renderSide(){
   $("#q").value=isC?F.cq:F.q;
   const chips=isC?CAMP_CHIPS:PARK_CHIPS,cur=isC?F.camps:F.parks;
   $("#chips").innerHTML=chips.map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k===cur}">${isC&&k!=="all"?`<i style="--s:${STATUS[k][1]}"></i>`:""}${l}</button>`).join("");
-  $("#rows").innerHTML="";appendRows();
+  $("#sideView").innerHTML=viewCtl("side");const ul=$("#rows");ul.className="rows "+(VIEW.side.mode==="icons"?"tiles":"lines")+" c"+VIEW.side.cols;ul.innerHTML="";appendRows();
   if(isC){showCamps(list);$("#legend").hidden=false}else{buildParkMarkers(list);$("#legend").hidden=true}
 }
+function tileArt(x){return x.kind==="camp"?`<span class="cdot" style="--s:${stOf(x)[1]}">${ico("tent")}</span>`:x.np&&BADGES.has(x.code)?BADGES.svg(x.code,{label:false}):badge(x)}
 function rowHTML(x){
+  if(VIEW.side.mode==="icons")return `<li><button class="row tile ${visited.has(x.id)?"vis":""}" type="button" data-id="${esc(x.id)}"><span class="tart">${tileArt(x)}</span><span class="tn">${esc(x.short||x.name)}</span>${x.kind==="camp"?`<small style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</small>`:visited.has(x.id)?`<span class="tick" title="Visited">${ico("check")}</span>`:""}</button></li>`;
   if(x.kind==="camp")return `<li><button class="row" type="button" data-id="${esc(x.id)}"><span class="cdot" style="--s:${stOf(x)[1]}">${ico("tent")}</span>
     <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.park||x.region||"")}</small></span><span class="rs" style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</span></button></li>`;
   return `<li><button class="row ${visited.has(x.id)?"vis":""}" type="button" data-id="${esc(x.id)}">${badge(x)}
@@ -273,11 +282,17 @@ function renderGallery(){
   $("#themes").innerHTML=Object.entries(TH_LABEL).filter(([k])=>k==="all"||counts[k]).map(([k,l])=>{const [a,b]=k==="all"?["#e8efe9","#e8efe9"]:THEME[k];
     return `<button type="button" class="theme" data-th="${k}" aria-pressed="${k===G.th}" style="--a:${a};--b:${b}"><i></i>${l}<small>${k==="all"?base.length:counts[k]}</small></button>`}).join("");
   const list=base.filter(p=>G.th==="all"||p.th===G.th).sort((a,b)=>a.name.localeCompare(b.name));
-  $("#gallery").innerHTML=list.map((p,i)=>{const [a,b]=theme(p.icon),v=visited.has(p.id);
-    return `<button class="card ${v?"vis":""}" type="button" data-park="${esc(p.id)}" style="--a:${a};--b:${b};--i:${Math.min(i,24)}">
-      <span class="card-art ${p.np&&BADGES.has(p.code)?"has-badge":""}">${p.np&&BADGES.has(p.code)?BADGES.svg(p.code):ico(p.icon)}</span>
-      ${v?`<span class="card-stamp" title="Visited">${ico("check")}</span>`:""}
-      <span class="card-txt"><b>${esc(p.name)}</b><small>${esc(p.np?"National Park":p.d)} · ${esc(stateLine(p))}</small></span></button>`}).join("")||`<p class="empty">Nothing matches.</p>`;
+  const v=VIEW.gal,g=$("#gallery");$("#galView").innerHTML=viewCtl("gal");
+  g.className="gallery "+(v.mode==="list"?"glist":"gicons")+" c"+v.cols;
+  const art=p=>p.np&&BADGES.has(p.code)?BADGES.svg(p.code):ico(p.icon),hasB=p=>p.np&&BADGES.has(p.code);
+  g.innerHTML=list.map((p,i)=>{const [a,b]=theme(p.icon),vis=visited.has(p.id),sub=`${esc(p.np?"National Park":p.d)} · ${esc(stateLine(p))}`;
+    if(v.mode==="list")return `<button class="lrow ${vis?"vis":""}" type="button" data-park="${esc(p.id)}" style="--a:${a};--b:${b}">
+      <span class="lart">${hasB(p)?BADGES.svg(p.code,{label:false}):badge(p)}</span><span class="ltxt"><b>${esc(p.name)}</b><small>${sub}</small>${p.hl?`<em>${esc(p.hl)}</em>`:""}</span>
+      ${vis?`<span class="tick" title="Visited">${ico("check")}</span>`:favs.has(p.id)?`<span class="tick fav" title="Saved">${ico("heart")}</span>`:""}</button>`;
+    return `<button class="card ${vis?"vis":""}" type="button" data-park="${esc(p.id)}" style="--a:${a};--b:${b};--i:${Math.min(i,24)}">
+      <span class="card-art ${hasB(p)?"has-badge":""}">${art(p)}</span>
+      ${vis?`<span class="card-stamp" title="Visited">${ico("check")}</span>`:""}
+      <span class="card-txt"><b>${esc(p.name)}</b><small>${sub}</small>${p.blurb||p.hl?`<em>${esc(p.blurb||p.hl)}</em>`:""}</span></button>`}).join("")||`<p class="empty">Nothing matches.</p>`;
 }
 
 /* ---------- sheet (detail outside the map) ---------- */
@@ -395,6 +410,8 @@ document.addEventListener("click",e=>{
   if(t.dataset.parkGo){select(t.dataset.parkGo);return}
   if(t.classList.contains("row")){select(t.dataset.id);return}
   if(t.dataset.chip){if(mode==="camps"){F.camps=t.dataset.chip;store.set("atlas.cf",F.camps)}else{F.parks=t.dataset.chip;store.set("atlas.pf",F.parks)}renderSide();return}
+  if(t.dataset.vmode){setView(t.dataset.vk,{mode:t.dataset.vmode});return}
+  if(t.dataset.vcols){setView(t.dataset.vk,{cols:t.dataset.vcols});return}
   if(t.dataset.gchip){G.set=t.dataset.gchip;G.th="all";store.set("atlas.gf",G.set);renderGallery();return}
   if(t.dataset.th){G.th=t.dataset.th;renderGallery();return}
   if(t.dataset.pass){curPass=t.dataset.pass;store.set("atlas.pass",curPass);passQ="";renderPasses();if(narrow.matches)$("#passPanel").scrollIntoView({behavior:reduce.matches?"auto":"smooth"});return}

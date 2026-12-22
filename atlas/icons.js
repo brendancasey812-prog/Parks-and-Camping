@@ -53,6 +53,7 @@ const I={
   back:"M15 5l-7 7 7 7",
   home:"M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10",
   map:"M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14",
+  rows:"M4 6h16M4 12h16M4 18h16",
   grid:"M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z",
   pass:"M3 6h18v12H3ZM3 10h18M7 15h4",
   ext:"M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
