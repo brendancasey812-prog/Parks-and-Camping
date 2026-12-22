@@ -29,6 +29,8 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - `availability/`: `node tests/engine.test.cjs` and `NODE_PATH=/opt/node-tools/node_modules node tests/ui.cjs`
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/regression.cjs` (about a minute; `--only=<blocks>`).
   The "List" check in the `cloud` block is flaky (about 1 run in 4 to 6, with or without changes); re-run it.
+- Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/atlas.cjs` (a few seconds): the Atlas must match the
+  Camping table on all campgrounds and load every camping data file. The daily job runs it too.
 
 ## Scheduled jobs
 - Daily campsite data (7:30 AM PT): follows `availability/docs/DAILY-SEARCH.md`, opens "Campsite data update YYYY-MM-DD".
