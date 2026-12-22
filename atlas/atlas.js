@@ -142,20 +142,15 @@ function campDetail(c,{inMap}){
   </div></article>`}
 
 /* ---------- map ---------- */
-let map=null,mode="parks",parkLayer,campLayer,markers=new Map(),campMarkers=new Map(),selected=null;
+let topo=null,map=null,mode="parks",parkLayer,campLayer,markers=new Map(),campMarkers=new Map(),selected=null;
 const LOWER48=[[24.5,-124.8],[49.4,-66.9]];
 function initMap(){
   if(map)return;
-  map=L.map("map",{minZoom:3,maxZoom:12,zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:110,wheelDebounceTime:16,worldCopyJump:true,
+  map=L.map("map",{minZoom:3,maxZoom:16,zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:110,wheelDebounceTime:16,worldCopyJump:true,
     inertiaDeceleration:2400,zoomControl:false,attributionControl:true,preferCanvas:false});
   map.attributionControl.setPrefix(false);
   L.control.zoom({position:"bottomright"}).addTo(map);
-  const Tiles=L.GridLayer.extend({createTile(co,done){const size=this.getTileSize(),t=document.createElement("canvas");t.width=size.x;t.height=size.y;
-    const z=co.z-1,go=lv=>{const zz=z-lv;if(zz<0){done(null,t);return}const im=new Image();
-      im.onload=()=>{const g=t.getContext("2d");if(!lv)g.drawImage(im,0,0,size.x,size.y);else{const n=2**lv,s=im.width/n;g.drawImage(im,(co.x%n)*s,(co.y%n)*s,s,s,0,0,size.x,size.y)}done(null,t)};
-      im.onerror=()=>go(lv+1);im.src=`../tiles/${zz}/${co.x>>lv}/${co.y>>lv}.webp`};go(0);return t}});
-  new Tiles({tileSize:512,minZoom:3,maxZoom:12,maxNativeZoom:8,keepBuffer:4,className:"terrain",
-    attribution:'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> · Natural Earth · US Census'}).addTo(map);
+  topo=window.TopoMap?TopoMap.attach(map):null;
   map.fitBounds(LOWER48,{animate:false,paddingTopLeft:narrow.matches?[0,20]:[400,60],paddingBottomRight:narrow.matches?[0,290]:[0,0]});
   parkLayer=L.layerGroup().addTo(map);campLayer=L.layerGroup();
   const zc=()=>{const z=map.getZoom(),el=map.getContainer();el.classList.toggle("lbl-np",z>=5.2);el.classList.toggle("lbl-all",z>=7.2)};
@@ -441,5 +436,14 @@ document.addEventListener("mouseout",e=>{const r=e.target.closest&&e.target.clos
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&view!=="home"&&!sheet.open&&selected)closeSideDetail()});
 
 $("#legend").innerHTML=["open","likely","fcfs","nyr","full","closed","unknown"].map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("");
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("../sw.js").catch(()=>{});
+/* new version check: the site's release number lives in sw.js; when it changes while the Atlas is open, offer a one-tap update */
+{const getV=()=>fetch("../sw.js",{cache:"no-store"}).then(r=>r.text()).then(t=>(t.match(/const V="([^"]+)"/)||[])[1]||null).catch(()=>null);
+  let V0=null;getV().then(v=>V0=v);
+  const check=()=>getV().then(v=>{if(!V0||!v||v===V0||document.querySelector(".updbar"))return;
+    const b=document.createElement("div");b.className="updbar";b.setAttribute("role","status");
+    b.innerHTML=`<span>A new version of the Atlas is ready.</span><button type="button">Update</button><button type="button" class="ghost" aria-label="Later">Later</button>`;
+    b.querySelector("button").onclick=()=>location.reload();b.querySelector(".ghost").onclick=()=>b.remove();document.body.appendChild(b)});
+  setInterval(check,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});window.addEventListener("focus",check)}
 route();
 })();

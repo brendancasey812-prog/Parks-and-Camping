@@ -1,5 +1,5 @@
 // Offline-first cache so the map and app load instantly on repeat visits (and with no connection).
-const V="parks-v91";
+const V="parks-v92";
 const CORE=["./","index.html","style.css","app.js","saved.js","tablekit.js","dashboard.js","trips.js","cloud-config.js","cloud.js","passes.js","data/parks.js","data/details.js","data/passes.js","data/geo.js","vendor/leaflet.js","vendor/leaflet.css","vendor/topojson-client.min.js",
   "fonts/inter-latin-wght-normal.woff2","fonts/fraunces-latin-wght-normal.woff2","manifest.webmanifest","icon.svg","icon-180.png"];
 self.addEventListener("install",e=>{
@@ -20,7 +20,9 @@ self.addEventListener("fetch",e=>{
     const c=await caches.open(V);
     if(stat){const hit=await c.match(r);if(hit)return hit;
       try{const res=await fetch(r);if(res.ok)c.put(r,res.clone());return res}catch(err){return new Response("",{status:504})}}
-    try{const res=await fetch(r);if(res.ok)c.put(r,res.clone());return res}                  // app files: latest first
+    // app files and data: always ask the server (a quick "not changed" when nothing changed), so a reload never mixes old and new files
+    const fresh=r.mode==="navigate"?new Request(r.url,{cache:"no-cache",credentials:"same-origin"}):new Request(r,{cache:"no-cache"});
+    try{const res=await fetch(fresh);if(res.ok)c.put(r,res.clone());return res}
     catch(err){return (await c.match(r))||(await c.match("index.html"))||new Response("offline",{status:503})}
   })());
 });
