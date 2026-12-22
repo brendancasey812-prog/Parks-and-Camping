@@ -161,7 +161,22 @@ function initMap(){
       if(G.statesTopo&&window.topojson)L.geoJSON(topojson.mesh(G.statesTopo,G.statesTopo.objects.states,(a,b)=>a!==b),{pane:"lines",renderer:r,interactive:false,style:{color:"#1d3a30",weight:1,opacity:.55,dashArray:"4 4"}}).addTo(map);
       if(G.borders)L.geoJSON(G.borders,{pane:"lines",renderer:r,interactive:false,style:{color:"#16302a",weight:1.4,opacity:.7}}).addTo(map)};document.head.appendChild(g)};document.head.appendChild(s)},400);
   buildCampMarkers();
+  initYose();
 }
+/* Yosemite close-up: the park's own GIS points for campgrounds and trailheads, from zoom 10 */
+const YOSE_BOX=L.latLngBounds([[37.49,-119.89],[38.19,-119.2]]);let yoseLayer=null,yoseLoading=false;
+function initYose(){const sync=()=>{const on=map.getZoom()>=9.8&&map.getBounds().intersects(YOSE_BOX);
+  if(on&&!yoseLayer&&!yoseLoading){yoseLoading=true;const sc=document.createElement("script");sc.src="../availability/data/yose-gis.js";sc.onload=buildYose;document.head.appendChild(sc);return}
+  if(yoseLayer)on?yoseLayer.addTo(map):map.removeLayer(yoseLayer)};map.on("zoomend moveend",sync);sync()}
+function buildYose(){const G=window.YOSE_GIS||{},grp=L.layerGroup(),r=L.canvas({padding:.3});
+  const KIND={campground:["Campground","#34d399"],horse:["Horse camp","#d49a5c"],backpackers:["Backpackers camp","#60a5fa"],wilderness:["Wilderness camp","#a5b4c4"]};
+  const norm=t=>String(t).toLowerCase().replace(/campground|backpackers?'? camp|camp/g,"").replace(/[^a-z]/g,"");
+  (G.camps||[]).forEach(c=>{const [lab,col]=KIND[c.kind]||KIND.campground;const m=L.circleMarker(c.ll,{renderer:r,radius:7,weight:2,color:"#0b1411",fillColor:col,fillOpacity:1});
+    m.bindTooltip(`<b>${esc(c.name)}</b><br>${lab} · Yosemite GIS`,{direction:"top",offset:[0,-6],className:"tip"});
+    const match=camps.find(x=>/yosemite/i.test(x.park)&&norm(x.name)&&norm(x.name)===norm(c.name));if(match)m.on("click",()=>select(match.id,{fly:false}));grp.addLayer(m)});
+  (G.trailheads||[]).forEach(t=>{const m=L.circleMarker(t.ll,{renderer:r,radius:4.5,weight:1.5,color:"#0b1411",fillColor:"#f5d98a",fillOpacity:1});
+    m.bindTooltip(`<b>${esc(t.name)}</b><br>Trailhead · Yosemite GIS`,{direction:"top",offset:[0,-5],className:"tip"});grp.addLayer(m)});
+  yoseLayer=grp;yoseLoading=false;if(map.getZoom()>=9.8&&map.getBounds().intersects(YOSE_BOX))grp.addTo(map)}
 function pinIcon(p){const [a,b]=theme(p.icon);return L.divIcon({className:"pinwrap",iconSize:[0,0],
   html:`<div class="pin ${p.np?"np":""} ${visited.has(p.id)?"vis":""}" style="--a:${a};--b:${b}"><span class="hex">${ico(p.icon)}</span><span class="lbl">${esc(p.short||p.name)}</span></div>`})}
 function buildParkMarkers(list){
@@ -245,17 +260,17 @@ function appendRows(){const ul=$("#rows"),next=rowsData.slice(rowsShown,rowsShow
 function openSideDetail(html){const d=$("#sideDetail"),l=$("#sideList");d.innerHTML=html;d.hidden=false;l.hidden=true;d.scrollTop=0;
   d.classList.remove("in");void d.offsetWidth;d.classList.add("in");if(narrow.matches&&sheetState()==="peek")setSheet("half");
   const h=d.querySelector("h2");h&&h.setAttribute("tabindex","-1");h&&h.focus({preventScroll:true})}
-function closeSideDetail(){const id=selected;if(selected)mark(selected,false);selected=null;$("#sideDetail").hidden=true;$("#sideList").hidden=false;
+function closeSideDetail(){const id=selected;if(selected)mark(selected,false);selected=null;if(topo)topo.highlight(null);$("#sideDetail").hidden=true;$("#sideList").hidden=false;
   setHash(mode==="camps"?"camping":"map");const r=id&&document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);r&&r.focus({preventScroll:false})}
 function select(id,{fly=true}={}){
   const p=byId.get(id),c=campById.get(id),x=p||c;if(!x)return;
   const want=c?"camps":"parks";if(mode!==want){go(c?"camping":"map",{keep:true})}
   if(p&&!markers.has(id)){F.parks=p.np?"np":p.kind==="ca"?"ca":"nps";F.q="";store.set("atlas.pf",F.parks);renderSide()}
   if(c&&!campLayer.hasLayer(campMarkers.get(id))){F.camps="all";F.cq="";renderSide()}
-  if(selected&&selected!==id)mark(selected,false);selected=id;mark(id,true);
+  if(selected&&selected!==id)mark(selected,false);selected=id;mark(id,true);const bb=topo?topo.highlight(p&&p.kind==="nps"?p.code:null):null;
   openSideDetail(p?parkDetail(p,{inMap:true}):campDetail(c,{inMap:true}));
   setHash((c?"camping/":"map/")+id);
-  if(fly)flyTo(x.lat,x.lng);
+  if(fly){if(bb&&bb.isValid()&&!reduce.matches){const side=$("#side");map.flyToBounds(bb,{duration:1.1,maxZoom:11,paddingTopLeft:narrow.matches?[20,70]:[side.offsetWidth+50,90],paddingBottomRight:narrow.matches?[20,sheetVisible()+20]:[70,50]})}else flyTo(x.lat,x.lng)}
 }
 
 /* mobile bottom sheet */

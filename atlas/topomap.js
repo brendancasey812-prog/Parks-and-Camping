@@ -95,21 +95,36 @@ function attach(map,{onReady}={}){
   map.on("resize viewreset moveend zoomend",draw);
   map.on("zoomstart",()=>{cv.style.opacity="0"});map.on("zoomend",()=>{cv.style.opacity="1"});
 
+  /* park boundaries (NPS): load when zoomed in to park level or when a park is picked; the picked park is highlighted */
+  let bounds=null,bLoading=false,hiCode=null;const bLayers=new Map();
+  map.createPane("bounds").style.zIndex=235;
+  const decode=r=>{const out=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];out.push([y/1000,x/1000])}return out};
+  function buildBounds(){const rd=L.canvas({pane:"bounds",padding:.3}),grp=L.layerGroup();
+    (window.NPS_BOUNDS||[]).forEach(([code,name,rings])=>{const pg=L.polygon(rings.map(decode),{renderer:rd,interactive:false,color:"#2f7d4f",weight:1.4,opacity:.8,dashArray:"5 4",fillColor:"#3f9d5f",fillOpacity:.08});bLayers.set(code,pg);grp.addLayer(pg)});
+    bounds=grp;syncBounds();if(hiCode)highlight(hiCode)}
+  const wantBounds=()=>st.bounds&&(map.getZoom()>=5.5||hiCode);
+  function syncBounds(){if(wantBounds()&&!bounds&&!bLoading){bLoading=true;load("data/boundaries.js").then(buildBounds).catch(()=>{bLoading=false});return}
+    if(bounds)wantBounds()?bounds.addTo(map):map.removeLayer(bounds)}
+  function highlight(code){const prev=hiCode&&bLayers.get(hiCode);if(prev)prev.setStyle({color:"#2f7d4f",weight:1.4,dashArray:"5 4",fillOpacity:.08});
+    hiCode=code||null;const pg=code&&bLayers.get(code);if(pg){pg.setStyle({color:"#c6f36b",weight:3,dashArray:null,fillOpacity:.14});pg.bringToFront()}syncBounds();return pg?pg.getBounds():null}
+  st.bounds=store.get("atlas.bounds",true);map.on("zoomend",syncBounds);
+  function setBounds(on){st.bounds=on;store.set("atlas.bounds",on);syncBounds();paintCtl()}
+
   /* layers menu */
   const Ctl=L.Control.extend({onAdd(){const d=L.DomUtil.create("div","layerctl");L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d}});
   const ctl=new Ctl({position:"topright"}).addTo(map),el=ctl.getContainer();let open=false;
   function paintCtl(){el.innerHTML=`<button type="button" class="lc-btn" aria-expanded="${open}" aria-label="Map layers" title="Map layers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5Zm-10 9L12 18l10-5.5M2 16.5 12 22l10-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
     <div class="lc-pop" ${open?"":"hidden"}><p class="lc-h">Base map</p>${Object.entries(BASES).map(([k,b])=>`<button type="button" class="lc-opt" data-base="${k}" aria-pressed="${st.base===k}"><b>${b.label}</b><small>${b.note}</small></button>`).join("")}
-      <label class="lc-sw"><input type="checkbox" data-names ${st.names?"checked":""}><span>Rivers and names</span></label>${st.base==="topo"?`<p class="lc-note">USGS Topo shows its own names, so ours are hidden.</p>`:""}</div>`}
+      <label class="lc-sw"><input type="checkbox" data-names ${st.names?"checked":""}><span>Rivers and names</span></label><label class="lc-sw"><input type="checkbox" data-bounds ${st.bounds?"checked":""}><span>Park boundaries</span></label>${st.base==="topo"?`<p class="lc-note">USGS Topo shows its own names, so ours are hidden.</p>`:""}</div>`}
   el.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.classList.contains("lc-btn")){open=!open;paintCtl();return}if(t.dataset.base)setBase(t.dataset.base)});
-  el.addEventListener("change",e=>{if(e.target.dataset.names!==undefined)setNames(e.target.checked)});
+  el.addEventListener("change",e=>{if(e.target.dataset.names!==undefined)setNames(e.target.checked);if(e.target.dataset.bounds!==undefined)setBounds(e.target.checked)});
 
   const hint=L.DomUtil.create("button","zoomhint",map.getContainer());hint.type="button";hint.hidden=true;hint.textContent="More detail: switch to Topo";
   L.DomEvent.disableClickPropagation(hint);hint.onclick=()=>setBase("topo");
   map.on("zoomend",()=>{hint.hidden=!(st.base==="terrain"&&map.getZoom()>=10.5)});
   setBase(st.base);
   setTimeout(()=>load("data/topo.js").then(()=>{ready=true;buildRivers();draw();onReady&&onReady()}).catch(()=>{}),250);
-  return {redraw:draw,setBase,setNames};
+  return {redraw:draw,setBase,setNames,highlight,boundsOf:code=>{const pg=bLayers.get(code);return pg?pg.getBounds():null}};
 }
 window.TopoMap={attach};
 })();
