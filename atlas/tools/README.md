@@ -19,7 +19,7 @@ mkdir -p $S/ne $S/gnis $S/dem $S/nps $S/tools
 
 # Natural Earth
 B=https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson
-for f in ne_10m_rivers_north_america ne_10m_lakes ne_10m_lakes_north_america ne_10m_geography_regions_elevation_points \
+for f in ne_10m_rivers_north_america ne_10m_rivers_lake_centerlines ne_10m_lakes ne_10m_lakes_north_america ne_10m_geography_regions_elevation_points \
          ne_10m_geography_regions_polys ne_10m_geography_marine_polys; do curl -sf -o $S/ne/$f.geojson $B/$f.geojson; done
 
 # USGS GNIS (about 47 MB zipped)

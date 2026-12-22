@@ -47,7 +47,9 @@ function attach(map,{onReady}={}){
   function buildRivers(){const r=L.canvas({pane:"rivers",padding:.3}),grp=L.layerGroup();
     (window.TOPO.rivers||[]).forEach(([n,mz,c])=>{const ll=[];for(let i=0;i<c.length;i+=2)ll.push([c[i+1],c[i]]);
       const pl=L.polyline(ll,{renderer:r,interactive:false,color:"#4f93bf",opacity:.85,weight:mz<=4?2.2:mz<=6?1.5:1});pl._mz=mz;pl._name=n;pl._ll=ll;pl._bb=L.latLngBounds(ll);grp.addLayer(pl)});
-    riversLayer=grp;const vis=()=>{const z=map.getZoom();grp.eachLayer(l=>l.setStyle({opacity:l._mz<=z+.5&&z<=10.2?.85:0}))};   // these lines are country-scale: past zoom 10 the Topo map is the accurate onemap.on("zoomend",vis);vis();
+    riversLayer=grp;
+    // these lines are country-scale: past zoom 10 the Topo map is the accurate one
+    const vis=()=>{const z=map.getZoom();grp.eachLayer(l=>l.setStyle({opacity:l._mz<=z+.5&&z<=10.2?.85:0}))};map.on("zoomend",vis);vis();
     syncRivers()}
 
   /* names: candidates in view, by priority, placed only where they don't collide */
@@ -74,7 +76,7 @@ function attach(map,{onReady}={}){
     cand.sort((a,b)=>ST[a[0]].p-ST[b[0]].p||a[4]-b[4]);
     let n=0;const MAX=z<6?60:z<8?140:260;
     // river names along their line
-    if(riversLayer&&z>=6&&z<=10.2){const vb=map.getBounds(),named=[];for(const pl of riversLayer.getLayers()){if(!pl._name||pl._mz>z||!vb.intersects(pl._bb))continue;if(n>MAX)break;
+    if(riversLayer&&z>=4.5&&z<=10.2){const vb=map.getBounds(),named=[];for(const pl of riversLayer.getLayers()){if(!pl._name||pl._mz>z||!vb.intersects(pl._bb))continue;if(n>MAX)break;
       const pts=pl._ll.filter(p=>p[0]>Sb&&p[0]<N&&p[1]>W&&p[1]<E);if(pts.length<3)continue;
       const i=Math.floor(pts.length/2),a=map.latLngToContainerPoint(pts[i-1]),c=map.latLngToContainerPoint(pts[Math.min(pts.length-1,i+1)]);
       let ang=Math.atan2(c.y-a.y,c.x-a.x);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;if(Math.abs(ang)>1.1)continue;

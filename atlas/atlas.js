@@ -202,7 +202,7 @@ function mark(id,on){
 }
 function flyTo(lat,lng){
   const z=Math.max(map.getZoom(),mode==="camps"?9:7.2),pt=map.project([lat,lng],z),side=$("#side");
-  const d=narrow.matches?L.point(0,sheetVisible()/2-30):L.point(-(side.offsetWidth+24)/2,0);
+  const d=narrow.matches?L.point(0,sheetVisible()/2-30):L.point(sideHidden()?0:-(side.offsetWidth+24)/2,0);
   const c=map.unproject(pt.add(d),z);
   if(reduce.matches)map.setView(c,z,{animate:false});else map.flyTo(c,z,{duration:1.1,easeLinearity:.2});
 }
@@ -236,7 +236,7 @@ const CHUNK=150;let rowsData=[],rowsShown=0,rowObs;
 function renderSide(){
   const isC=mode==="camps",list=isC?campList():parkList();rowsData=list;rowsShown=0;
   $("#sideTitle").textContent=isC?"Campgrounds":"Parks";
-  $("#sideCount").textContent=list.length.toLocaleString();
+  $("#sideCount").textContent=list.length.toLocaleString();paintFab&&paintFab();
   $("#q").placeholder=isC?"Search campgrounds, parks, regions":"Search parks, states, highlights";
   $("#q").value=isC?F.cq:F.q;
   const chips=isC?CAMP_CHIPS:PARK_CHIPS,cur=isC?F.camps:F.parks;
@@ -257,8 +257,8 @@ function appendRows(){const ul=$("#rows"),next=rowsData.slice(rowsShown,rowsShow
   if(rowObs)rowObs.disconnect();
   if(rowsShown<rowsData.length){rowObs=new IntersectionObserver(e=>{if(e[0].isIntersecting)appendRows()},{root:$("#sideList"),rootMargin:"400px"});rowObs.observe(ul.lastElementChild)}}
 
-function openSideDetail(html){const d=$("#sideDetail"),l=$("#sideList");d.innerHTML=html;d.hidden=false;l.hidden=true;d.scrollTop=0;
-  d.classList.remove("in");void d.offsetWidth;d.classList.add("in");if(narrow.matches&&sheetState()==="peek")setSheet("half");
+function openSideDetail(html){if(sideHidden())showSide();const d=$("#sideDetail"),l=$("#sideList");d.innerHTML=html;d.hidden=false;l.hidden=true;d.scrollTop=0;
+  d.classList.remove("in");void d.offsetWidth;d.classList.add("in");if(narrow.matches&&(sheetState()==="peek"||sheetState()==="hidden"))setSheet("half");
   const h=d.querySelector("h2");h&&h.setAttribute("tabindex","-1");h&&h.focus({preventScroll:true})}
 function closeSideDetail(){const id=selected;if(selected)mark(selected,false);selected=null;if(topo)topo.highlight(null);$("#sideDetail").hidden=true;$("#sideList").hidden=false;
   setHash(mode==="camps"?"camping":"map");const r=id&&document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);r&&r.focus({preventScroll:false})}
@@ -270,18 +270,36 @@ function select(id,{fly=true}={}){
   if(selected&&selected!==id)mark(selected,false);selected=id;mark(id,true);const bb=topo?topo.highlight(p&&p.kind==="nps"?p.code:null):null;
   openSideDetail(p?parkDetail(p,{inMap:true}):campDetail(c,{inMap:true}));
   setHash((c?"camping/":"map/")+id);
-  if(fly){if(bb&&bb.isValid()&&!reduce.matches){const side=$("#side");map.flyToBounds(bb,{duration:1.1,maxZoom:11,paddingTopLeft:narrow.matches?[20,70]:[side.offsetWidth+50,90],paddingBottomRight:narrow.matches?[20,sheetVisible()+20]:[70,50]})}else flyTo(x.lat,x.lng)}
+  if(fly){if(bb&&bb.isValid()&&!reduce.matches){const side=$("#side");map.flyToBounds(bb,{duration:1.1,maxZoom:11,paddingTopLeft:narrow.matches?[20,70]:[sideHidden()?40:side.offsetWidth+50,90],paddingBottomRight:narrow.matches?[20,sheetVisible()+20]:[70,50]})}else flyTo(x.lat,x.lng)}
 }
 
 /* mobile bottom sheet */
-const sheetVisible=()=>{const h=$("#side").offsetHeight;return {peek:282,half:h*.52,full:h*.7}[sheetState()]};
-const sheetState=()=>$("#side").dataset.s||"peek";
-function setSheet(s){$("#side").dataset.s=s;setTimeout(()=>map&&map.invalidateSize({pan:false}),350)}
-$("#grab").onclick=()=>setSheet({peek:"half",half:"full",full:"peek"}[sheetState()]);
-(()=>{let y0=null,s0;const g=$("#grab");
-  g.addEventListener("touchstart",e=>{y0=e.touches[0].clientY;s0=sheetState()},{passive:true});
-  g.addEventListener("touchend",e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(Math.abs(dy)<24)return;
-    const order=["peek","half","full"],i=order.indexOf(s0);setSheet(order[Math.max(0,Math.min(2,i+(dy<0?1:-1)))])});})();
+/* the list panel: phones get a bottom sheet (hidden / peek / half / full), wider screens a side panel that can slide away.
+   Swipe it off (down on phones, left elsewhere, or the hide button); the small "Parks" button brings it back. */
+const SHEET={hidden:0,peek:210},sideEl=$("#side"),fab=$("#sideFab");
+const sheetState=()=>sideEl.dataset.s||"peek";
+const sideHidden=()=>narrow.matches?sheetState()==="hidden":sideEl.classList.contains("away");
+const sheetVisible=()=>{const h=sideEl.offsetHeight,st=sheetState();return st==="half"?h*.5:st==="full"?h:SHEET[st]??SHEET.peek};
+function paintFab(){fab.hidden=!sideHidden();fab.querySelector("b").textContent=$("#sideTitle").textContent;fab.querySelector("small").textContent=$("#sideCount").textContent}
+function setSheet(s){sideEl.dataset.s=s;paintFab();setTimeout(()=>map&&map.invalidateSize({pan:false}),350)}
+function setAway(on){sideEl.classList.toggle("away",on);paintFab();if(!on)setTimeout(()=>{const h=sideEl.querySelector("h2");h&&h.focus({preventScroll:true})},300)}
+function hideSide(){narrow.matches?setSheet("hidden"):setAway(true)}
+function showSide(){narrow.matches?setSheet(sheetState()==="hidden"?"peek":sheetState()):setAway(false)}
+$("#grab").onclick=()=>setSheet({hidden:"peek",peek:"half",half:"full",full:"peek"}[sheetState()]);
+$("#sideHide").onclick=hideSide;fab.onclick=showSide;
+(()=>{let x0=null,y0=null,s0;
+  const start=e=>{const t=e.touches?e.touches[0]:e;x0=t.clientX;y0=t.clientY;s0=sheetState()};
+  const end=e=>{if(y0==null)return;const t=e.changedTouches?e.changedTouches[0]:e,dx=t.clientX-x0,dy=t.clientY-y0;x0=y0=null;
+    if(narrow.matches){if(Math.abs(dy)<28||Math.abs(dx)>Math.abs(dy))return;const order=["hidden","peek","half","full"],i=order.indexOf(s0);setSheet(order[Math.max(0,Math.min(3,i+(dy<0?1:-1)))]);return}
+    if(dx<-60&&Math.abs(dx)>Math.abs(dy)*1.5)hideSide()};
+  // touch swipes on the handle and the header; mouse drags on the header (not on its controls)
+  for(const el of [$("#grab"),sideEl.querySelector(".side-head")]){el.addEventListener("touchstart",start,{passive:true});el.addEventListener("touchend",end)}
+  sideEl.querySelector(".side-head").addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&!e.target.closest("button"))start(e)});
+  window.addEventListener("pointerup",e=>{if(e.pointerType==="mouse")end(e)});
+  // two-finger sideways swipe on a trackpad over the panel
+  let acc=0,accT=0;sideEl.addEventListener("wheel",e=>{if(narrow.matches||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;const n=Date.now();if(n-accT>300)acc=0;accT=n;acc+=e.deltaX;if(acc>90){acc=0;hideSide()}},{passive:true});
+})();
+narrow.addEventListener("change",()=>{sideEl.classList.remove("away");if(sheetState()==="hidden")sideEl.dataset.s="peek";paintFab()});
 
 /* ---------- gallery ---------- */
 const TH_LABEL={all:"All",alpine:"Peaks & glaciers",desert:"Desert & rock",forest:"Forest & wild",water:"Coast & water",fire:"Volcanic",night:"Caves & dark sky",history:"History"};

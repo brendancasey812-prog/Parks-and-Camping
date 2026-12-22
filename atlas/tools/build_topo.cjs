@@ -1,7 +1,7 @@
 /* Builds atlas/data/topo.js: river lines and place names for the Atlas map's "Names" layer.
    Sources (public domain):
      Natural Earth 10m (https://github.com/nvkelso/natural-earth-vector/tree/master/geojson):
-       ne_10m_rivers_north_america, ne_10m_lakes_north_america, ne_10m_lakes, ne_10m_geography_regions_polys,
+       ne_10m_rivers_north_america, ne_10m_rivers_lake_centerlines, ne_10m_lakes_north_america, ne_10m_lakes, ne_10m_geography_regions_polys,
        ne_10m_geography_regions_elevation_points, ne_10m_geography_marine_polys
      USGS GNIS Domestic Names, national text file (https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/)
        summits, ranges, falls, glaciers
@@ -33,6 +33,11 @@ const rivers=[];
 for(const f of ne("ne_10m_rivers_north_america")){const p=f.properties;if(!f.geometry)continue;
   for(const l of lines(f.geometry)){const pts=l.filter(inBox);if(pts.length<2)continue;const s=dp(pts,p.scalerank<=7?0.008:0.015);if(s.length<2)continue;
     rivers.push([p.name||"",Math.max(4,Math.round(+(p.min_zoom||p.scalerank||6))),flat(s)])}}
+
+// the major rivers (Mississippi, Colorado, Columbia...) so the country view has its big rivers
+for(const f of ne("ne_10m_rivers_lake_centerlines")){const p=f.properties;if(!f.geometry||p.featurecla!=="River"||+p.scalerank>7)continue;
+  for(const l of lines(f.geometry)){const pts=l.filter(inBox);if(pts.length<2)continue;const s=dp(pts,0.01);if(s.length<2)continue;
+    rivers.push([p.name||"",Math.max(3,Math.min(6,Math.round(+(p.min_zoom||p.scalerank||5)))),flat(s)])}}
 
 /* labels: [type, name, lng, lat, minZoom] ; types: L lake, R range/region, S sea, P peak, W waterfall, G glacier */
 const labels=[],seen=new Set();
