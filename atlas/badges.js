@@ -143,16 +143,19 @@ const PAL={ACAD:"peach",NPSA:"tropic",ARCH:"magenta",BADL:"alpine",BIBE:"peach",
   LACL:"dusk",LAVO:"dusk",MACA:"night",MEVE:"desert",MORA:"alpine",NERI:"gold",NOCA:"alpine",OLYM:"peach",PEFO:"volcano",PINN:"alpine",REDW:"forest",ROMO:"alpine",SAGU:"dusk",
   SEQU:"alpine",SHEN:"peach",THRO:"gold",VIIS:"alpine",VOYA:"gold",WHSA:"alpine",WICA:"night",WRST:"peach",YELL:"alpine",YOSE:"peach",ZION:"alpine"};
 const HEX="M50 3L94 22V104L50 125L6 104V22Z",CLIP="M50 9.5L88.5 26V92H11.5V26Z";
+const MEMO=new Map();
 function svg(code,{label=true}={}){
-  const fn=S[code];if(!fn)return "";const c=P[PAL[code]||"peach"],id="b"+(uid++),R=rng(code);
+  const key=code+(label?1:0);if(MEMO.has(key))return MEMO.get(key);
+  const fn=S[code];if(!fn)return "";const c=P[PAL[code]||"peach"],id="b"+code+(label?"":"n"),R=rng(code);
   const name=(SHORT[code]||code).toUpperCase(),fs=Math.min(9.2,72/(name.length*.7)),fit=name.length*fs*.72>70;
-  return `<svg class="npbadge" viewBox="0 0 100 128" role="img" aria-label="${SHORT[code]||code} National Park badge"><defs>${H.sky(c,id+"s")}<clipPath id="${id}c"><path d="${CLIP}"/></clipPath></defs>
+  const out=`<svg class="npbadge" viewBox="0 0 100 128" role="img" aria-label="${SHORT[code]||code} National Park badge"><defs>${H.sky(c,id+"s")}<clipPath id="${id}c"><path d="${CLIP}"/></clipPath></defs>
   <path d="${HEX}" fill="#151515" stroke="#151515" stroke-width="5" stroke-linejoin="round"/>
   <g clip-path="url(#${id}c)"><rect width="100" height="100" fill="url(#${id}s)"/>${fn(c,R).join("")}</g>
   <path d="${CLIP}" fill="none" stroke="#151515" stroke-width="1.6"/>
   <path d="M50 6.5L91.5 24.4V102.4L50 121.5L8.5 102.4V24.4Z" fill="none" stroke="#c9a86a" stroke-width=".7" stroke-linejoin="round" opacity=".85"/>
   ${label?`<text x="50" y="103" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="${f(fs)}" fill="#f4efe6" letter-spacing=".2"${fit?` textLength="72" lengthAdjust="spacingAndGlyphs"`:""}>${name}</text>
   <text x="50" y="110.5" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="3.6" letter-spacing="1" fill="#cfc7b8">• NATIONAL PARK •</text>`:""}</svg>`;
+  MEMO.set(key,out);return out;
 }
 window.BADGES={svg,NP63,SHORT,has:c=>!!S[c]};
 })();

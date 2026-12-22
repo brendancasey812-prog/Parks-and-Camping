@@ -25,10 +25,11 @@ let toastT;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
 
 /* ---------- data ---------- */
-const BLURB=window.PARK_BLURBS||{},NDET=window.NAT_DETAILS||{};
+const NB=s=>String(s).toLowerCase().replace(/[^a-z]/g,""),BLURB={},NDET=window.NAT_DETAILS||{};
+Object.entries(window.PARK_BLURBS||{}).forEach(([k,v])=>BLURB[NB(k)]=v);
 const BADGES=window.BADGES||{NP63:[],SHORT:{},has:()=>false,svg:()=>""};
 const nps=(window.PARKS_RAW||[]).map(r=>{const det=NDET[r[5]]||[];const np=BADGES.NP63.length?BADGES.NP63.includes(r[5]):r[1]==="National Park";
-  return {id:r[5],kind:"nps",name:r[0],d:r[1],np,states:r[2],lat:r[3],lng:r[4],code:r[5],url:r[6],approx:!!r[7],city:det[0]||"",hl:det[1]||"",blurb:np?BLURB[r[0]]||"":""}});
+  return {id:r[5],kind:"nps",name:r[0],d:r[1],np,states:r[2],lat:r[3],lng:r[4],code:r[5],url:r[6],approx:!!r[7],city:det[0]||"",hl:det[1]||"",blurb:np?BLURB[NB(r[0])]||BLURB[NB(r[0].replace(/^National Park of /,""))]||"":""}});
 const ca=(window.CA_PARKS||[]).map(r=>({id:"CA:"+r[0]+"|"+r[1],key:r[0]+"|"+r[1],kind:"ca",name:r[0],d:r[1],np:false,states:["CA"],city:r[2],lat:r[3],lng:r[4],hl:r[5],approx:!!r[6],
   url:"https://www.google.com/search?q="+encodeURIComponent(r[0]+" "+r[1]+" California State Parks")}));
 const parks=[...nps,...ca].filter(p=>p.lat!=null&&p.lng!=null);
@@ -222,7 +223,8 @@ function viewCtl(k){const v=VIEW[k],b=(attr,val,on,icon,label)=>`<button type="b
   return `<button type="button" class="setbtn" data-vset="${k}" aria-expanded="${VOPEN[k]}" aria-label="View settings" title="View settings">${ico("sliders")}${ico(v.mode==="list"?"vlist":"vicons")}${ico("cols"+v.cols)}</button>
   <div class="setbar ${v.mode==="list"&&k==="side"?"listmode":""}" ${VOPEN[k]?"":"hidden"} role="group" aria-label="View settings">
     <div class="ibg">${b("data-vmode","icons",v.mode==="icons","vicons","Icons")}${b("data-vmode","list",v.mode==="list","vlist","List")}</div>
-    <div class="ibg">${COLS[k].map(c=>b("data-vcols",c,v.cols===c,"cols"+c,COL_LABEL[c])).join("")}</div></div>`}
+    <div class="ibg">${COLS[k].map(c=>b("data-vcols",c,v.cols===c,"cols"+c,COL_LABEL[c])).join("")}</div>
+    <div class="ibg">${b("data-vreset","1",false,"reset","Reset to default")}</div></div>`}
 function setView(k,patch){Object.assign(VIEW[k],patch);store.set(k==="gal"?"atlas.gview":"atlas.sview",VIEW[k]);k==="gal"?renderGallery():renderSide()}
 const CHUNK=150;let rowsData=[],rowsShown=0,rowObs;
 function renderSide(){
@@ -278,6 +280,7 @@ $("#grab").onclick=()=>setSheet({peek:"half",half:"full",full:"peek"}[sheetState
 /* ---------- gallery ---------- */
 const TH_LABEL={all:"All",alpine:"Peaks & glaciers",desert:"Desert & rock",forest:"Forest & wild",water:"Coast & water",fire:"Volcanic",night:"Caves & dark sky",history:"History"};
 const G={set:store.get("atlas.gf","np"),th:"all",q:""};
+let galGen=0;
 function renderGallery(){
   $("#gchips").innerHTML=PARK_CHIPS.slice(0,5).map(([k,l])=>`<button type="button" class="chip" data-gchip="${k}" aria-pressed="${k===G.set}">${l}</button>`).join("");
   const f=PARK_CHIPS.find(c=>c[0]===G.set)[2],q=G.q.trim().toLowerCase();
@@ -289,14 +292,16 @@ function renderGallery(){
   const v=VIEW.gal,g=$("#gallery");$("#galView").innerHTML=viewCtl("gal");
   g.className="gallery "+(v.mode==="list"?"glist":"gicons")+" c"+v.cols;
   const art=p=>p.np&&BADGES.has(p.code)?BADGES.svg(p.code):ico(p.icon),hasB=p=>p.np&&BADGES.has(p.code);
-  g.innerHTML=list.map((p,i)=>{const [a,b]=theme(p.icon),vis=visited.has(p.id),sub=`${esc(p.np?"National Park":p.d)} · ${esc(stateLine(p))}`;
+  const item=(p,i)=>{const [a,b]=theme(p.icon),vis=visited.has(p.id),sub=`${esc(p.np?"National Park":p.d)} · ${esc(stateLine(p))}`;
     if(v.mode==="list")return `<button class="lrow ${vis?"vis":""}" type="button" data-park="${esc(p.id)}" style="--a:${a};--b:${b}">
       <span class="lart">${hasB(p)?BADGES.svg(p.code,{label:false}):badge(p)}</span><span class="ltxt"><b>${esc(p.name)}</b><small>${sub}</small>${p.hl?`<em>${esc(p.hl)}</em>`:""}</span>
       ${vis?`<span class="tick" title="Visited">${ico("check")}</span>`:favs.has(p.id)?`<span class="tick fav" title="Saved">${ico("heart")}</span>`:""}</button>`;
     return `<button class="card ${vis?"vis":""}" type="button" data-park="${esc(p.id)}" style="--a:${a};--b:${b};--i:${Math.min(i,24)}">
       <span class="card-art ${hasB(p)?"has-badge":""}">${art(p)}</span>
       ${vis?`<span class="card-stamp" title="Visited">${ico("check")}</span>`:""}
-      <span class="card-txt"><b>${esc(p.name)}</b><small>${sub}</small>${p.blurb||p.hl?`<em>${esc(p.blurb||p.hl)}</em>`:""}</span></button>`}).join("")||`<p class="empty">Nothing matches.</p>`;
+      <span class="card-txt"><b>${esc(p.name)}</b><small>${sub}</small>${p.blurb||p.hl?`<em>${esc(p.blurb||p.hl)}</em>`:""}</span></button>`};
+  const FIRST=36,gen=++galGen;g.innerHTML=list.slice(0,FIRST).map(item).join("")||`<p class="empty">Nothing matches.</p>`;
+  if(list.length>FIRST)requestAnimationFrame(()=>setTimeout(()=>{if(gen===galGen)g.insertAdjacentHTML("beforeend",list.slice(FIRST).map((p,i)=>item(p,i+FIRST)).join(""))},0));
 }
 
 /* ---------- sheet (detail outside the map) ---------- */
@@ -415,6 +420,7 @@ document.addEventListener("click",e=>{
   if(t.classList.contains("row")){select(t.dataset.id);return}
   if(t.dataset.chip){if(mode==="camps"){F.camps=t.dataset.chip;store.set("atlas.cf",F.camps)}else{F.parks=t.dataset.chip;store.set("atlas.pf",F.parks)}renderSide();return}
   if(t.dataset.vset){const k=t.dataset.vset;VOPEN[k]=!VOPEN[k];$(k==="gal"?"#galView":"#sideView").innerHTML=viewCtl(k);return}
+  if(t.dataset.vreset){const k=t.dataset.vk;setView(k,k==="gal"?{mode:"icons",cols:"auto"}:{mode:"list",cols:"2"});toast("View reset");return}
   if(t.dataset.vmode){setView(t.dataset.vk,{mode:t.dataset.vmode});return}
   if(t.dataset.vcols){setView(t.dataset.vk,{cols:t.dataset.vcols});return}
   if(t.dataset.gchip){G.set=t.dataset.gchip;G.th="all";store.set("atlas.gf",G.set);renderGallery();return}
