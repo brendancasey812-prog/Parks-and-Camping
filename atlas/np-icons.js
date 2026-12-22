@@ -64,7 +64,37 @@ YELL:[["f","M6 27c1.2-2.6 5-4 10-4s8.8 1.4 10 4Z"],["f","M14.4 23.4c.7-5 1-9.5 1
 YOSE:[["f","M4 26c0-8 4.5-15.5 12.5-17.5 2-.5 3.5-.3 4.5.5V26Z"],["f","M25 19l-2.5 4.5h1.5L22 26h6l-2-2.5h1.5Z"],["s","M3 26h26M8 19.5v-2M11 15v-1.5"],["d",C(26.5,7,1.6)]],
 ZION:[["f","M3 27V9l3-3h4v21Z"],["f","M29 27V11l-2-3h-5v19Z"],["s","M10 27c1.5-1.4 4-1.8 6-1s4.5.4 6-1M3 13h7M3 18h7M22 15h7M22 20h7"],["d",C(16,6.5,2)]]
 };
-const sym=(code,parts)=>`<symbol id="i-np-${code}" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${parts.map(([k,d])=>
+
+/* the 8 "National Park and Preserve" units */
+Object.assign(NP,{
+DENA:[["f","M3 24 13 8c1.2-1.8 3.8-1.8 5 0l11 16Z"],["s","M9.4 13.8l2.4 1.4 2.3-1.8 2 1.6 2.3-1.7 2.2 1.6"],["s",W(5,28,5)]],
+GAAR:[["f","M3 23 10 10l6 7 6-10 7 16Z"],["s","M16 17c-1 3 2 5 0 7s1 3 0 4M8.6 12.6l1.4-2.6 1.5 1.8M20.6 9.6l1.4-2.6 1.6 2.4"]],
+GLBA:[["f","M3 24 11 10l4 5 4-7 10 16Z"],["f","M13 24c1-3 2-5 4-6 2 1 3 3 4 6Z"],["s","M9 13.5l2-3.5 2 2.5M16 21l1 1.5"],["s",W(3,27.6,6)]],
+KATM:[["f","M9.8 12.2a2.9 2.9 0 1 1 3.4-2.7"],["f","M18.8 9.5a2.9 2.9 0 1 1 3.4 2.7"],["f","M8 17a8 8 0 0 1 16 0c0 4.4-3.6 7-8 7s-8-2.6-8-7Z"],["d",C(12.6,15.4,1.05)],["d",C(19.4,15.4,1.05)],["d",E(16,18.6,1.4,1)],["f","M10 23c2.2-2.2 7.8-2.2 10 0-2.2 2.2-7.8 2.2-10 0Z"],["f","M20 23l3-2.4v4.8Z"],["d",C(12.4,22.8,.6)]],
+LACL:[["f","M3 21l8-11 4 5 4-6 10 12Z"],["s","M9.4 12.6l1.6-2.6 1.6 2"],["f","M4 25c3-1.6 7-2.2 12-2.2s9 .6 12 2.2c-3 1.6-7 2.2-12 2.2s-9-.6-12-2.2Z"],["d",C(25,6,1.6)]],
+NERI:[["f","M3 17h26v3H3Z"],["s","M5 27c2-7 20-7 22 0M10 17v-3.5M16 17v-5M22 17v-3.5M10 22v-3M22 22v-3"],["d",C(26,6,1.6)]],
+WRST:[["f","M3 24l6-8 4 3 5-10 4 6 3-2 4 11Z"],["s","M16 12l2-3 2 3M7 18l2-2 1.6 1.4"],["f","M15 24c1-2.4 2-4 3.6-4.6 1.4.8 2.4 2.4 3 4.6Z"],["d",C(6,6,1.4)]],
+GRSA:[["f","M14 17l6-9 7 9Z"],["s","M18.2 11.2l1.8-3.2 2 3"],["f","M3 26c4-6 9-7 14-3 3-3 8-3 12 3Z"],["s","M9 24c1-.8 2-1 3.4-.8"]]
+});
+/* standard set: the same two-tone style for every other park, by landscape */
+const STD={
+mountain:NP.GRTE,snowpeak:NP.MORA,canyon:NP.GRCA,arch:NP.ARCH,hoodoo:NP.BRCA,cave:NP.MACA,geyser:NP.YELL,volcano:NP.LAVO,dunes:NP.GRSA,lake:NP.CRLA,
+lighthouse:NP.ACAD,palm:NP.NPSA,cactus:NP.SAGU,tree:NP.OLYM,bigtree:NP.SEQU,waterfall:NP.CUVA,paw:NP.GRSM,fish:NP.BISC,star:NP.GRBA,sun:NP.DEVA,
+spring:NP.HOSP,fossil:NP.PEFO,ruins:NP.MEVE,ridge:NP.SHEN,badlands:NP.BADL,dome:NP.YOSE,cliff:NP.ZION,glacier:NP.GLBA,bridge:NP.NERI,
+wave:[["f","M3 26v-3c4 0 5-10 12-10 4 0 6 2.6 6 5 0 1.8-1.4 3-3 3-1.4 0-2.2-1-2-2.2"],["s",W(3,28.4,6)],["d",C(25,7,1.8)]],
+island:[["f","M4 24c3-4 7-6 12-6s9 2 12 6Z"],["s","M16 18c0-4 1-7 3-9"],["f","M19 9c-3-2.5-7-2-9 1 3-.8 6-.6 9-1Z"],["f","M19 9c-.5-3.5 2-6 5.5-6-2 1.5-3.6 3.3-5.5 6Z"],["f","M19 9c3-1.5 6.5-.5 8.5 2.5-3-1-5.8-1.5-8.5-2.5Z"],["s",W(3,27.6,6)]],
+river:[["f","M10 3c-3 4 3 7 0 11s-5 8-2 14h8c-3-6-1-10 2-14s-3-7 0-11Z"],["s","M3 14c2-2 4-2 5 0M23 9c2-2 4-2 5 0M22 22c2-2 4-2 5 0"]],
+swamp:[["s","M8 26V14M14 26V10M20 26V13M26 26v-9M11 26c0-4 1-7 3-9M23 26c0-3-1-6-3-8"],["f",E(8,12.5,1.6,3)],["f",E(14,8.5,1.6,3)],["f",E(20,11.5,1.6,3)],["s",W(3,28,6)]],
+fort:[["f","M5 26V13h3v-3h3v3h3v-3h4v3h3v-3h3v3h3v13Z"],["f","M13.5 26v-5a2.5 2.5 0 0 1 5 0v5Z"],["s","M16 10V4M16 4.5h4l-1 1.5 1 1.5h-4"]],
+canoe:[["f","M3 17c5 5 21 5 26 0Z"],["s","M22 5l-8 15"],["f","M12.6 19.4l1.4-2.8 2 1-1.4 2.8a1.1 1.1 0 0 1-2-1Z"],["s",W(3,25.5,6)]],
+history:[["f","M4 11 16 4l12 7Z"],["f","M5 23.5h22v3H5Z"],["s","M8 12v11M13 12v11M19 12v11M24 12v11"]],
+flag:[["s","M8 28V4M4 28h8"],["f","M8 5c4-2 7 2 11 0s6-1 8 0v10c-2-1-4-2-8 0s-7-2-11 0Z"],["d",C(8,4,1.3)]],
+trail:[["s","M16 4v24M10 28h12"],["f","M17 6h8l3 3-3 3h-8Z"],["f","M15 14H7l-3 3 3 3h8Z"]],
+monument:[["f","M13 26.5l1.2-18L16 5l1.8 3.5L19 26.5Z"],["f","M9 26.5h14V29H9Z"]],
+leaf:[["f","M6 26C6 13 14 6 27 6c0 13-8 20-21 20Z"],["s","M6 26 20 12M12 20h5M15 17v-4"]],
+tent:[["f","M4 26 16 6l12 20Z"],["f","M12.5 26 16 19l3.5 7Z"],["d",C(26,7,1.5)]]
+};
+const sym=(code,parts,pre="np")=>`<symbol id="i-${pre}-${code}" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${parts.map(([k,d])=>
   k==="f"?`<path d="${d}" style="fill:var(--ifill,rgba(255,255,255,.5))"/>`:k==="d"?`<path d="${d}" fill="currentColor" stroke="none"/>`:`<path d="${d}"/>`).join("")}</g></symbol>`;
-window.NP_ART={codes:Object.keys(NP),sprite:()=>`<svg xmlns="http://www.w3.org/2000/svg" style="display:none">${Object.entries(NP).map(([c,p])=>sym(c,p)).join("")}</svg>`};
+window.NP_ART={codes:Object.keys(NP),std:Object.keys(STD),sprite:()=>`<svg xmlns="http://www.w3.org/2000/svg" style="display:none">${Object.entries(NP).map(([c,p])=>sym(c,p)).join("")}${Object.entries(STD).map(([c,p])=>sym(c,p,"std")).join("")}</svg>`};
 })();

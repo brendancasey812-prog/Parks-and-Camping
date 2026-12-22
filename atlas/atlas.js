@@ -171,7 +171,7 @@ function initMap(){
   buildCampMarkers();
 }
 function pinIcon(p){const [a,b]=theme(p.icon);return L.divIcon({className:"pinwrap",iconSize:[0,0],
-  html:`<div class="pin ${p.np?"np":""} ${visited.has(p.id)?"vis":""}" style="--a:${a};--b:${b}">${ico(p.icon)}<span class="lbl">${esc(p.name)}</span></div>`})}
+  html:`<div class="pin ${p.np?"np":""} ${visited.has(p.id)?"vis":""}" style="--a:${a};--b:${b}"><span class="hex">${ico(p.icon)}</span><span class="lbl">${esc(p.short||p.name)}</span></div>`})}
 function buildParkMarkers(list){
   parkLayer.clearLayers();markers.clear();
   list.forEach(p=>{const m=L.marker([p.lat,p.lng],{icon:pinIcon(p),keyboard:false,riseOnHover:true,zIndexOffset:p.np?500:0,title:p.full});
@@ -216,9 +216,13 @@ function campList(){const f=(CAMP_CHIPS.find(c=>c[0]===F.camps)||CAMP_CHIPS[0])[
 /* view settings: Icons or List, and how many per line ("auto" fits the screen) */
 const VIEW={gal:{mode:"icons",cols:"auto",...store.get("atlas.gview",{})},side:{mode:"list",cols:"2",...store.get("atlas.sview",{})}};
 const COLS={gal:["1","2","3","4","auto"],side:["1","2","3"]};
-function viewCtl(k){const v=VIEW[k],opts=COLS[k];
-  return `<div class="seg" role="group" aria-label="Layout"><button type="button" data-vmode="icons" data-vk="${k}" aria-pressed="${v.mode==="icons"}">${ico("grid")}Icons</button><button type="button" data-vmode="list" data-vk="${k}" aria-pressed="${v.mode==="list"}">${ico("rows")}List</button></div>
-  <div class="seg" role="group" aria-label="Per line"><span class="seglbl">Per line</span>${opts.map(c=>`<button type="button" data-vcols="${c}" data-vk="${k}" aria-pressed="${v.cols===c}">${c==="auto"?"Auto":c}</button>`).join("")}</div>`}
+const VOPEN={gal:false,side:false};
+const COL_LABEL={"1":"One per line","2":"Two per line","3":"Three per line","4":"Four per line",auto:"Auto: fit the screen"};
+function viewCtl(k){const v=VIEW[k],b=(attr,val,on,icon,label)=>`<button type="button" class="ib" ${attr}="${val}" data-vk="${k}" aria-pressed="${on}" aria-label="${label}" title="${label}">${ico(icon)}</button>`;
+  return `<button type="button" class="setbtn" data-vset="${k}" aria-expanded="${VOPEN[k]}" aria-label="View settings" title="View settings">${ico("sliders")}${ico(v.mode==="list"?"vlist":"vicons")}${ico("cols"+v.cols)}</button>
+  <div class="setbar ${v.mode==="list"&&k==="side"?"listmode":""}" ${VOPEN[k]?"":"hidden"} role="group" aria-label="View settings">
+    <div class="ibg">${b("data-vmode","icons",v.mode==="icons","vicons","Icons")}${b("data-vmode","list",v.mode==="list","vlist","List")}</div>
+    <div class="ibg">${COLS[k].map(c=>b("data-vcols",c,v.cols===c,"cols"+c,COL_LABEL[c])).join("")}</div></div>`}
 function setView(k,patch){Object.assign(VIEW[k],patch);store.set(k==="gal"?"atlas.gview":"atlas.sview",VIEW[k]);k==="gal"?renderGallery():renderSide()}
 const CHUNK=150;let rowsData=[],rowsShown=0,rowObs;
 function renderSide(){
@@ -410,6 +414,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.parkGo){select(t.dataset.parkGo);return}
   if(t.classList.contains("row")){select(t.dataset.id);return}
   if(t.dataset.chip){if(mode==="camps"){F.camps=t.dataset.chip;store.set("atlas.cf",F.camps)}else{F.parks=t.dataset.chip;store.set("atlas.pf",F.parks)}renderSide();return}
+  if(t.dataset.vset){const k=t.dataset.vset;VOPEN[k]=!VOPEN[k];$(k==="gal"?"#galView":"#sideView").innerHTML=viewCtl(k);return}
   if(t.dataset.vmode){setView(t.dataset.vk,{mode:t.dataset.vmode});return}
   if(t.dataset.vcols){setView(t.dataset.vk,{cols:t.dataset.vcols});return}
   if(t.dataset.gchip){G.set=t.dataset.gchip;G.th="all";store.set("atlas.gf",G.set);renderGallery();return}

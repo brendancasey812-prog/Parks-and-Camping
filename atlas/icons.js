@@ -54,6 +54,14 @@ const I={
   home:"M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10",
   map:"M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14",
   rows:"M4 6h16M4 12h16M4 18h16",
+  vicons:"M4 4h16v16H4ZM4 16l5-5 4 4 3-3 4 4M15.5 8.5h.01",
+  vlist:"M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
+  cols1:"M4 5h16v6H4ZM4 13h16v6H4Z",
+  cols2:"M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z",
+  cols3:"M3.5 5h4.5v14H3.5ZM9.75 5h4.5v14h-4.5ZM16 5h4.5v14H16Z",
+  cols4:"M3 5h3v14H3ZM8 5h3v14H8ZM13 5h3v14h-3ZM18 5h3v14h-3Z",
+  colsauto:"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M9 9h6v6H9Z",
+  sliders:"M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4",
   grid:"M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z",
   pass:"M3 6h18v12H3ZM3 10h18M7 15h4",
   ext:"M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
@@ -84,13 +92,15 @@ const BY_NAME=[[/cave|cavern/i,"cave"],[/dune|sand/i,"dunes"],[/volcan|lava|crat
 const BY_DESIG=[[/battle|military/i,"flag"],[/memorial/i,"monument"],[/seashore|lakeshore|beach/i,"wave"],[/river|riverway/i,"river"],
   [/trail|parkway/i,"trail"],[/vehicular/i,"trail"],[/recreation/i,"canoe"],[/preserve|reserve/i,"leaf"],[/histor|heritage|affiliated|site/i,"history"],
   [/monument/i,"monument"],[/national park|state park/i,"mountain"]];
-const ART=window.NP_ART||{codes:[]};
+const ART=window.NP_ART||{codes:[],std:[]};
 ART.codes.forEach(c=>{OF["np-"+c]=OF[NP_ICON[c]]||{CONG:"forest",CHIR:"desert",WOTR:"history"}[c]||"forest"});
+(ART.std||[]).forEach(k=>{OF["std-"+k]=OF[k]||"forest"});
+const stdOf=k=>(ART.std||[]).includes(k)?"std-"+k:k;
 function iconFor(p){
-  if(p.code&&/National Park/.test(p.d)){if(ART.codes.includes(p.code))return "np-"+p.code;if(NP_ICON[p.code])return NP_ICON[p.code]}
-  for(const [re,k] of BY_NAME)if(re.test(p.name))return k;
-  for(const [re,k] of BY_DESIG)if(re.test(p.d))return k;
-  return "leaf";
+  if(p.code&&/National Park/.test(p.d)){if(ART.codes.includes(p.code))return "np-"+p.code;if(NP_ICON[p.code])return stdOf(NP_ICON[p.code])}
+  for(const [re,k] of BY_NAME)if(re.test(p.name))return stdOf(k);
+  for(const [re,k] of BY_DESIG)if(re.test(p.d))return stdOf(k);
+  return stdOf("leaf");
 }
 const sprite=()=>(ART.sprite?ART.sprite():"")+`<svg xmlns="http://www.w3.org/2000/svg" style="display:none">${Object.entries(I).map(([k,d])=>
   `<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>`).join("")}</svg>`;
