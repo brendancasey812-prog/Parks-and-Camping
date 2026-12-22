@@ -556,3 +556,35 @@ h1 em{font-weight:300}
   .sheet-in{padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom))}
 }
 @media (max-width:760px){.leaflet-control-zoom{display:none!important}.sidehide .ic{transform:rotate(-90deg)}}
+
+/* campground card: status line, a grid of key facts, a short list */
+.cstatus{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 14px;font-size:14px}
+.cstatus i{width:10px;height:10px;border-radius:50%;background:var(--s);box-shadow:0 0 0 4px color-mix(in srgb,var(--s) 22%,transparent)}
+.cstatus b{color:var(--s);font-weight:700}
+.cstatus span{color:var(--mut);flex-basis:100%;font-size:13px;line-height:1.45}
+.ctiles{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.02)}
+.ct{display:flex;flex-direction:column;gap:2px;padding:11px 13px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.ct:nth-child(2n+1):not(.wide){border-right:1px solid var(--line)}
+.ct.wide{grid-column:1/-1;border-right:0}
+.ct:not(.wide):nth-child(odd){border-right:0}
+.ct:nth-last-child(-n+2):not(.wide){border-bottom:0}
+.ct span{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.ct b{font-weight:600;font-size:14.5px;line-height:1.3}
+.ct small{color:var(--mut);font-size:12px;line-height:1.35}
+.ct.hi{background:linear-gradient(135deg,rgba(155,225,93,.14),rgba(0,227,174,.06))}
+.ct.hi span{color:var(--acc)}.ct.hi b{font:500 19px/1.25 var(--serif)}
+.ct .nv{font-style:normal;font-weight:500}
+.dt.camp .months{margin:12px 0 4px}
+.dt.camp .acts{margin:14px 0 6px}
+.facts.slim div{grid-template-columns:132px 1fr;padding:9px 0}
+.facts.slim dd{font-size:14px}
+.calert{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);font-size:13.5px;color:#f5d7a8}
+.calert b{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#fbbf24}
+.calert ul{margin:0;padding-left:18px;display:grid;gap:6px}.calert a{color:var(--acc)}
+.cnote{margin-top:12px}
+.cpark{margin-top:10px}
+.csrc{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+.csrc summary{cursor:pointer;list-style:none}.csrc summary::-webkit-details-marker{display:none}
+.csrc summary::after{content:" ▾"}.csrc[open] summary::after{content:" ▴"}
+.csrc .srcs{margin-top:8px}
+@media (max-width:760px){#v-map:has(.side[data-s=full]) .leaflet-top,#v-map:has(.side[data-s=full]) .legend{display:none}}

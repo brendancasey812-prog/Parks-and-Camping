@@ -161,8 +161,11 @@ const ruleLine=s=>s.system==="fcfs"&&s.rule.kind==="none"?"No reservations: firs
 function facts(s){
   const Y=seasonYear(),nr=nextRel(s,Y),th=thruOf(s),e=seasonEdges(s,Y),bk=bookOf(s,Y),sys=SYS[s.system]||{},src=s.sources||[];
   const range=(a,b)=>a===b?isoMdy(a):isoMdy(a)+" – "+isoMdy(b);
+  const B=s.rg&&BK()[s.rg],soon=E.addDays(todayPT(),7);
+  const calRanges=B&&B.o&&B.o.length?B.o.map(([a,b])=>(a<=soon?"Open now":"From "+isoMdy(a))+" through "+(b===B.t?"at least ":"")+isoMdy(b)):[];
+  const c=calc(s,Y),opens=c.at&&c.at>new Date()&&(!nr.at||c.at.getTime()!==nr.at.getTime())?fWd(c.at)+" "+fDate(c.at)+(s.rule.time?" at "+fTime(c.at):""):"";
   return {
-    year:Y,status:bk,
+    year:Y,status:bk,calRanges,seasonOpens:opens,first:e&&!e.raw?e.first:"",last:e&&!e.raw?e.last:"",
     next:nr.at?{when:fWd(nr.at)+" "+fDate(nr.at)+(s.rule.time?" at "+fTime(nr.at):""),countdown:countdown(nr.at),why:nr.n,nights:range(nr.from,nr.to),at:nr.at}:{none:nr.t,why:nr.n||""},
     thru:isShut(s,Y)?"Closed":th.k!=="date"?th.t.replace(/ \(first-come\)$/,""):th.off?"Closed for the season":th.t+(th.assumed?" (assumed rule)":""),
     rule:ruleLine(s),
