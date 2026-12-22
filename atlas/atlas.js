@@ -42,14 +42,15 @@ const PASSES=window.PASSES||[];
 const passesFor=p=>p.kind!=="ca"?[]:PASSES.map(ps=>({ps,st:ps.parks[p.key]})).filter(x=>x.st);
 
 const GEO=window.CAMP_GEO||{},BOOK=window.BOOKABLE||{},SYS=window.SYSTEMS||{};
-const camps=(window.SITES||[]).map(s=>{const g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
+const CF=window.CampFacts;
+const camps=CF.prep(window.SITES||[]).map(s=>{const g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
   if(!isFinite(lat)||!isFinite(lng))return null;
-  const b=BOOK[s.rg]||BOOK[s.id]||{};const st=s.rule&&s.rule.kind==="none"&&!b.st?"fcfs":(b.st||"none");
-  return {...s,lat,lng,st,kind:"camp"}}).filter(Boolean);
+  return Object.assign(s,{lat,lng,st:CF.statusKey(s),kind:"camp"})}).filter(Boolean);
+const factCache=new Map(),factsOf=c=>{if(!factCache.has(c.id))factCache.set(c.id,CF.facts(c));return factCache.get(c.id)};
 const campById=new Map(camps.map(c=>[c.id,c]));
-const STATUS={open:["Sites open","#34d399"],full:["Full","#f87171"],fcfs:["First come","#fbbf24"],nyr:["Not released yet","#60a5fa"],
-  closed:["Closed","#94a3b8"],none:["No live data","#7c8b85"],err:["No live data","#7c8b85"]};
-const stOf=c=>STATUS[c.st]||STATUS.none;
+const STATUS={open:["Sites open","#34d399"],likely:["Likely open","#a3e635"],full:["Booked up","#f87171"],fcfs:["First come","#fbbf24"],nyr:["Not released yet","#60a5fa"],
+  closed:["Closed","#94a3b8"],unknown:["Not checked","#7c8b85"]};
+const stOf=c=>STATUS[c.st]||STATUS.unknown;
 
 /* ---------- saved state (shared with the classic site) ---------- */
 const visited=new Set(store.get("checked",[]));
@@ -62,15 +63,6 @@ window.addEventListener("storage",e=>{if(e.key==="checked"){visited.clear();stor
 /* ---------- shared bits ---------- */
 const badge=(p,cls="")=>{const [a,b]=theme(p.icon);return `<span class="badge ${cls}" style="--a:${a};--b:${b}">${ico(p.icon)}</span>`};
 const stateLine=p=>p.states.length>3?p.states.slice(0,3).join(", ")+" +"+(p.states.length-3):p.states.join(", ");
-const ruleText=r=>{r=r||{};const t=r.time?` at ${tm(r.time)} PT`:"";
-  switch(r.kind){
-    case"rolling":return `Books ${plural(r.months,"month")} ahead, a day at a time${t}`;
-    case"monthly":return `Releases a month at a time on the ${ord(r.blockStart)}, ${r.monthsAhead} months ahead${t}`;
-    case"days":return `Books ${r.days} days ahead${t}`;
-    case"block":return `Reservations open through ${fmtISO(r.through)}`;
-    case"lottery":return r.text;
-    default:return "No reservations: first come, first served";}};
-const edge=r=>{if(!r||r.kind!=="rolling")return null;const d=new Date();d.setMonth(d.getMonth()+r.months);return d};
 const MONTHS="JFMAMJJASOND";
 const monthStrip=c=>Array.isArray(c.open)?`<div class="months" aria-label="Season">${[...MONTHS].map((m,i)=>{const o=c.open.includes(i+1),pk=(c.peak||[]).includes(i+1);
   return `<span class="${o?"o":""} ${pk?"pk":""}" title="${["January","February","March","April","May","June","July","August","September","October","November","December"][i]}${o?pk?": open, busiest":": open":": closed"}">${m}</span>`}).join("")}</div>`:"";
@@ -88,11 +80,21 @@ function toggleFav(id){const p=byId.get(id);if(favs.has(id)){favs.delete(id);toa
 function nearbyCamps(p,n=6){return camps.map(c=>({c,d:km(p.lat,p.lng,c.lat,c.lng)})).filter(x=>x.d<45).sort((a,b)=>a.d-b.d).slice(0,n)}
 function nearestPark(c){let best=null;for(const p of parks){const d=km(c.lat,c.lng,p.lat,p.lng);if(d<40&&(!best||d<best.d))best={p,d}}return best}
 
+/* standard panels: every park and every campground shows the same sections in the same order */
+const NP_TXT="Not published";
+const row=(k,v,cls="")=>`<div class="${cls}"><dt>${k}</dt><dd>${v==null||v===""||v===NP_TXT||v==="Not listed"?`<span class="nv">${esc(v||NP_TXT)}</span>`:v}</dd></div>`;
+const sec=(title,body,cls="")=>`<section class="dsec ${cls}"><h3>${title}</h3>${body}</section>`;
+const heroTop=(inMap)=>inMap?`<button class="iconbtn back" type="button" data-act="back" aria-label="Back to the list">${ico("back")}</button>`:`<button class="iconbtn back" type="button" data-act="close" aria-label="Close">${ico("close")}</button>`;
+const passCell=st=>{if(!st)return ["none","Not on this pass's list"];const k=st==="yes"?"yes":/^limited/.test(st)?"lim":"no";
+  return [k,k==="yes"?"Accepted":k==="lim"?"Limited: "+st.replace(/^limited:?\s*/,""):"Not accepted"+(st.replace(/^no:?\s*/,"")?": "+st.replace(/^no:?\s*/,""):"")]};
+function campMini(c,d){const f=factsOf(c);return `<li><button type="button" data-camp="${esc(c.id)}"><i style="--s:${stOf(c)[1]}"></i><span>${esc(c.name)}<small>${esc(stOf(c)[0])} · ${f.next.when?"Next release "+esc(f.next.when.replace(/ at .*/,"")):esc(f.next.none)} · ${Math.round(d*0.621)} mi</small></span></button></li>`}
+
 function parkDetail(p,{inMap}){
-  const on=visited.has(p.id),fav=favs.has(p.id),ps=passesFor(p),near=nearbyCamps(p),[a,b]=theme(p.icon);
+  const on=visited.has(p.id),fav=favs.has(p.id),near=nearbyCamps(p),[a,b]=theme(p.icon);
+  const passes=p.kind==="ca"?`<ul class="passlist">${PASSES.map(ps=>{const [k,t]=passCell(ps.parks[p.key]);return `<li class="${k}"><b>${esc(ps.name)}</b><span>${esc(t)}</span>${mine[ps.id]&&mine[ps.id].own?`<em>You hold this</em>`:""}</li>`}).join("")}</ul>`
+    :`<p class="dnote">California state park passes don't apply here: this is a federal park.</p>`;
   return `<article class="dt" style="--a:${a};--b:${b}">
-  <div class="dt-hero">
-    ${inMap?`<button class="iconbtn back" type="button" data-act="back" aria-label="Back to the list">${ico("back")}</button>`:`<button class="iconbtn back" type="button" data-act="close" aria-label="Close">${ico("close")}</button>`}
+  <div class="dt-hero">${heroTop(inMap)}
     ${p.np&&BADGES.has(p.code)?`<span class="dt-badge">${BADGES.svg(p.code)}</span>`:`<span class="dt-glyph">${ico(p.icon)}</span>`}
     <p class="eyebrow">${esc(p.d)} · ${esc(stateLine(p))}</p>
     <h2>${esc(p.full)}</h2>
@@ -105,44 +107,38 @@ function parkDetail(p,{inMap}){
       ${!inMap?`<button class="iconbtn" type="button" data-act="showmap" data-id="${esc(p.id)}" aria-label="Show on map">${ico("pin")}</button>`:""}
       <a class="iconbtn" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Official page (opens in a new tab)">${ico("ext")}</a>
     </div>
-    <dl class="facts">
-      ${p.hl?`<div><dt>Don't miss</dt><dd>${esc(p.hl)}</dd></div>`:""}
-      ${p.city?`<div><dt>Nearest town</dt><dd>${esc(p.city)}</dd></div>`:""}
-      <div><dt>${p.states.length>1?"States":"State"}</dt><dd>${esc(p.states.join(", "))}</dd></div>
-      ${p.approx?`<div><dt>Map point</dt><dd>Approximate: this unit spans many sites</dd></div>`:""}
-    </dl>
-    ${ps.length?`<h3>Passes</h3><ul class="passlist">${ps.map(({ps,st})=>{const k=st==="yes"?"yes":/^limited/.test(st)?"lim":"no";
-      return `<li class="${k}"><b>${esc(ps.name)}</b><span>${esc(k==="yes"?"Accepted":st.replace(/^(limited|no):?\s*/,m=>k==="lim"?"Limited: ":"Not accepted"+(m.trim().length>3?": ":"")))}</span>${mine[ps.id]&&mine[ps.id].own?`<em>You hold this</em>`:""}</li>`}).join("")}</ul>`:""}
-    ${near.length?`<h3>Camp nearby</h3><ul class="mini">${near.map(({c,d})=>`<li><button type="button" data-camp="${esc(c.id)}"><i style="--s:${stOf(c)[1]}"></i><span>${esc(c.name)}<small>${esc(stOf(c)[0])} · ${Math.round(d*0.621)} mi</small></span></button></li>`).join("")}</ul>`:""}
+    ${sec("About",`<dl class="facts">${row("Don't miss",esc(p.hl||"Not listed"))}${row("Designation",esc(p.d))}${row(p.states.length>1?"States":"State",esc(p.states.join(", ")))}${row("Nearest town",esc(p.city||"Not listed"))}${row("Map point",p.approx?"Approximate: this unit spans many sites":"Park location")}</dl>`)}
+    ${sec("Passes",passes)}
+    ${sec("Camping nearby",near.length?`<ul class="mini">${near.map(({c,d})=>campMini(c,d)).join("")}</ul>`:`<p class="dnote">No campgrounds within 28 miles in our data. Camping data covers California and southern Oregon.</p>`)}
+    ${sec("Your trip",`<dl class="facts">${row("Visited",on?"Yes":"Not yet")}${row("Saved",fav?"Yes":"No")}</dl>`)}
+    <p class="dfoot"><a href="${esc(p.url)}" target="_blank" rel="noopener">${p.kind==="nps"?"Official NPS page":"Search for the official page"} ${ico("ext")}</a></p>
   </div></article>`}
 
 function campDetail(c,{inMap}){
-  const [lab,col]=stOf(c),ed=edge(c.rule),src=(c.sources||[])[0],sys=SYS[c.system],np=nearestPark(c);
+  const f=factsOf(c),[lab,col]=stOf(c),np=nearestPark(c);
+  const nextBlock=f.next.when?`<div class="nextrel"><span class="nr-k">Next release</span><b>${esc(f.next.when)}</b><small>${esc(f.next.countdown)}${f.next.why?" · "+esc(f.next.why):""}</small>
+      <span class="nr-k">Nights that open then</span><b>${esc(f.next.nights)}</b></div>`
+    :`<div class="nextrel none"><span class="nr-k">Next release</span><b>${esc(f.next.none)}</b>${f.next.why?`<small>${esc(f.next.why)}</small>`:""}</div>`;
   return `<article class="dt" style="--a:${THEME.camp[0]};--b:${THEME.camp[1]}">
-  <div class="dt-hero">
-    ${inMap?`<button class="iconbtn back" type="button" data-act="back" aria-label="Back to the list">${ico("back")}</button>`:`<button class="iconbtn back" type="button" data-act="close" aria-label="Close">${ico("close")}</button>`}
+  <div class="dt-hero">${heroTop(inMap)}
     <span class="dt-glyph">${ico("tent")}</span>
-    <p class="eyebrow">${esc(c.agency||"")} · ${esc(c.region||"")}</p>
-    <h2>${esc(c.name)}</h2>
+    <p class="eyebrow">${esc(f.agency)} · ${esc(f.region)}</p>
+    <h2>${esc(c.name)}</h2><p class="dsub">${esc(f.park)}</p>
   </div>
   <div class="dt-body">
-    <p class="status" style="--s:${col}"><i></i>${esc(lab)}${c.updated?` <small>checked ${esc(fmtISO(c.updated))}</small>`:""}</p>
+    <p class="status" style="--s:${col}"><i></i>${esc(lab)}</p><p class="dnote">${esc(f.status.n)}</p>
     <div class="acts">
-      ${src||sys?`<a class="btn primary" href="${esc(src?src.u:sys.url)}" target="_blank" rel="noopener">${ico("ext")}Book on ${esc(sys?sys.name:"official site")}</a>`:""}
+      ${f.book?`<a class="btn primary" href="${esc(f.book)}" target="_blank" rel="noopener">${ico("ext")}${c.system==="fcfs"||c.rule.kind==="none"?"Official page":"Book on "+esc(f.system)}</a>`:`<span class="nv">No booking link</span>`}
       ${!inMap?`<button class="iconbtn" type="button" data-act="showcamp" data-id="${esc(c.id)}" aria-label="Show on map">${ico("pin")}</button>`:""}
     </div>
-    <dl class="facts">
-      <div><dt>Booking</dt><dd>${esc(ruleText(c.rule))}</dd></div>
-      ${ed?`<div><dt>Bookable through</dt><dd>${fmt(ed)} <small>(after the daily release)</small></dd></div>`:""}
-      <div><dt>Park</dt><dd>${esc(c.park||"")}</dd></div>
-      ${c.city?`<div><dt>Nearest town</dt><dd>${esc(c.city)}</dd></div>`:""}
-      ${c.openNote?`<div><dt>Season</dt><dd>${esc(c.openNote)}</dd></div>`:""}
-      ${c.peakNote?`<div><dt>Busiest</dt><dd>${esc(c.peakNote)}</dd></div>`:""}
-      ${c.walkupNote?`<div><dt>Walk-up</dt><dd>${esc(c.walkupNote)}</dd></div>`:""}
-      ${c.notes?`<div><dt>Notes</dt><dd>${esc(c.notes)}</dd></div>`:""}
-    </dl>
-    ${monthStrip(c)}
-    ${np?`<h3>Nearby park</h3><ul class="mini"><li><button type="button" data-park-go="${esc(np.p.id)}">${badge(np.p,"sm")}<span>${esc(np.p.full)}<small>${Math.round(np.d*0.621)} mi</small></span></button></li></ul>`:""}
+    ${sec("Booking",nextBlock+`<dl class="facts">${row("Bookable now through",esc(f.thru))}${row("How booking works",esc(f.rule))}${row("Booking site",esc(f.system))}</dl>`)}
+    ${sec(`Season (${f.year})`,`<dl class="facts">${row("Season",esc(f.season)+(f.seasonNote?` <small>${esc(f.seasonNote)}</small>`:""))}${row("Busiest",esc(f.peak))}${row("Walk-up",esc(f.walk))}</dl>${monthStrip(c)}`)}
+    ${sec("Campground",`<dl class="facts">${row("Campsites",esc(f.sites))}${row("Park",esc(f.park))}${row("Nearest town",esc(f.city))}${row("Region",esc(f.region))}${row("Managed by",esc(f.agency))}</dl>`)}
+    ${sec("Alerts",f.alerts.length?`<ul class="alerts">${f.alerts.map(x=>`<li>${esc(x.t)}${x.u?` <a href="${esc(x.u)}" target="_blank" rel="noopener">Source</a>`:""}</li>`).join("")}</ul>`:`<p class="dnote">None in our data.</p>`)}
+    ${sec("Notes",f.notes?`<p class="dtext">${esc(f.notes)}</p>`:`<p class="dnote">None.</p>`)}
+    ${np?sec("Nearby park",`<ul class="mini"><li><button type="button" data-park-go="${esc(np.p.id)}">${badge(np.p,"sm")}<span>${esc(np.p.full)}<small>${Math.round(np.d*0.621)} mi</small></span></button></li></ul>`):""}
+    ${sec("Sources",f.sources.length?`<ul class="srcs">${f.sources.slice(0,6).map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t||x.u)}</a></li>`).join("")}</ul>`:`<p class="dnote">None listed.</p>`)}
+    <p class="dfoot">Checked ${esc(f.checked)} · ${esc(f.conf)} · Same data as the Camping table</p>
   </div></article>`}
 
 /* ---------- map ---------- */
@@ -204,7 +200,7 @@ function flyTo(lat,lng){
 /* ---------- side list (map + camping) ---------- */
 const PARK_CHIPS=[["np","National Parks",p=>p.np],["nps","All NPS units",p=>p.kind==="nps"],["ca","CA State Parks",p=>p.kind==="ca"],
   ["fav","Saved",p=>favs.has(p.id)],["vis","Visited",p=>visited.has(p.id)],["todo","Not yet",p=>p.np&&!visited.has(p.id)]];
-const CAMP_CHIPS=[["all","All",()=>true],["open","Sites open",c=>c.st==="open"],["fcfs","First come",c=>c.st==="fcfs"],
+const CAMP_CHIPS=[["all","All",()=>true],["open","Sites open",c=>c.st==="open"],["likely","Likely open",c=>c.st==="likely"],["fcfs","First come",c=>c.st==="fcfs"],
   ["nyr","Not released",c=>c.st==="nyr"],["full","Full",c=>c.st==="full"]];
 const F={parks:store.get("atlas.pf","np"),camps:store.get("atlas.cf","all"),q:"",cq:""};
 const parkMatch=(p,q)=>!q||(p.full+" "+p.d+" "+p.states.join(" ")+" "+p.hl+" "+p.city+" "+p.icon).toLowerCase().includes(q);
@@ -444,6 +440,6 @@ document.addEventListener("mouseout",e=>{const r=e.target.closest&&e.target.clos
   const c=campMarkers.get(r.dataset.id);if(c&&selected!==r.dataset.id)c.setStyle({radius:5.5});hot.last=null}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&view!=="home"&&!sheet.open&&selected)closeSideDetail()});
 
-$("#legend").innerHTML=["open","fcfs","nyr","full","none"].map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("");
+$("#legend").innerHTML=["open","likely","fcfs","nyr","full","closed","unknown"].map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("");
 route();
 })();

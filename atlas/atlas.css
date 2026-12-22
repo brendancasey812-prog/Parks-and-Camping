@@ -469,3 +469,22 @@ h1 em{font-weight:300}
 .card:nth-child(n+25){animation:none}
 .card-art .ic{filter:none}
 .card .npbadge{filter:none}
+
+/* standard detail sections */
+.dsec{margin-top:22px;padding-top:4px}
+.dsec>h3{margin:0 0 8px!important}
+.nv{color:var(--dim);font-style:normal}
+.dnote{margin:0;color:var(--mut);font-size:14px}
+.dtext{margin:0;color:#d6e0da;font-size:14px;line-height:1.55}
+.dsub{margin:4px 0 0;color:rgba(255,255,255,.75);font-size:14px}
+.dfoot{margin:22px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--dim);font-size:12.5px}
+.dfoot a{color:var(--mut);text-decoration:none;display:inline-flex;gap:6px;align-items:center}.dfoot a:hover{color:var(--tx)}.dfoot .ic{width:14px;height:14px}
+.nextrel{display:grid;gap:2px;padding:14px 16px;margin-bottom:6px;border-radius:16px;background:linear-gradient(135deg,rgba(155,225,93,.14),rgba(0,227,174,.08));border:1px solid rgba(155,225,93,.3)}
+.nextrel b{font:500 20px/1.25 var(--serif);color:var(--tx)}
+.nextrel small{color:var(--mut);font-size:12.5px;margin-bottom:8px}
+.nextrel .nr-k{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.nextrel.none{background:rgba(255,255,255,.04);border-color:var(--line)}.nextrel.none .nr-k{color:var(--mut)}
+.alerts{margin:0;padding-left:18px;display:grid;gap:8px;font-size:13.5px;color:#f5d7a8}.alerts a{color:var(--acc)}
+.srcs{margin:0;padding-left:18px;display:grid;gap:5px;font-size:13px}.srcs a{color:var(--mut)}.srcs a:hover{color:var(--tx)}
+.passlist li.none{border-color:var(--line2);opacity:.7}
+.status{margin-bottom:6px}
