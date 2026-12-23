@@ -39,7 +39,7 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 ## Tests (run before any push to main)
 - `availability/`: `node tests/engine.test.cjs` and `NODE_PATH=/opt/node-tools/node_modules node tests/ui.cjs`
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/regression.cjs` (about a minute; `--only=<blocks>`).
-  The "List" check in the `cloud` block is flaky (about 1 run in 4 to 6, with or without changes); re-run it.
+  (The old "List" flake was a real bug, fixed 12/23/2026: a redraw while loading dropped text being typed.)
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/atlas.cjs` (a few seconds): the Atlas must match the
   Camping table on all campgrounds and load every camping data file. The daily job runs it too.
 
@@ -47,6 +47,11 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   wording), dates MM/DD/YYYY, Book and source links official (no homepages, no dead Recreation.gov pages).
 - GitHub runs all of these on every push and pull request (`.github/workflows/checks.yml`), then confirms the live
   site serves the pushed version. Don't merge a pull request with a red check.
+
+## Map tiles
+- `tiles/<level>/<x>/<y>.webp`, 512 px, level = map zoom - 1. Levels 0-7 cover the West; 8-10 cover California and
+  Oregon only (the DETAIL box in `atlas/topomap.js` and `app.js`). Tiles live in their own service-worker cache that
+  survives updates. Past zoom 11.25 on Terrain the Atlas lays USGS Topo over it (setting "Switch to Topo up close").
 
 ## Scheduled jobs
 - Daily campsite data (7:30 AM PT): follows `availability/docs/DAILY-SEARCH.md`, opens "Campsite data update YYYY-MM-DD".

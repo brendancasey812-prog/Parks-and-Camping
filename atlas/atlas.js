@@ -158,7 +158,7 @@ let topo=null,map=null,mode="parks",parkLayer,campLayer,markers=new Map(),campMa
 const LOWER48=[[24.5,-124.8],[49.4,-66.9]];
 function initMap(){
   if(map)return;
-  map=L.map("map",{minZoom:3,maxZoom:16,zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:110,wheelDebounceTime:16,worldCopyJump:true,
+  map=L.map("map",{minZoom:3,maxZoom:16,zoomSnap:.5,zoomDelta:.5,wheelPxPerZoomLevel:110,wheelDebounceTime:16,worldCopyJump:true,
     inertiaDeceleration:2400,zoomControl:false,attributionControl:true,preferCanvas:false});
   map.attributionControl.setPrefix(false);
   L.control.zoom({position:"bottomright"}).addTo(map);
@@ -216,6 +216,7 @@ function flyTo(lat,lng){
   const z=Math.max(map.getZoom(),mode==="camps"?9:7.2),pt=map.project([lat,lng],z),side=$("#side");
   const d=narrow.matches?L.point(0,sheetVisible()/2-30):L.point(sideHidden()?0:-(side.offsetWidth+24)/2,0);
   const c=map.unproject(pt.add(d),z);
+  if(topo&&topo.prefetch)topo.prefetch(c,z);
   if(reduce.matches)map.setView(c,z,{animate:false});else map.flyTo(c,z,{duration:1.1,easeLinearity:.2});
 }
 
@@ -282,7 +283,7 @@ function select(id,{fly=true}={}){
   if(selected&&selected!==id)mark(selected,false);selected=id;mark(id,true);const bb=topo?topo.highlight(p&&p.kind==="nps"?p.code:null):null;
   openSideDetail(p?parkDetail(p,{inMap:true}):campDetail(c,{inMap:true}));
   setHash((c?"camping/":"map/")+id);
-  if(fly){if(bb&&bb.isValid()&&!reduce.matches){const side=$("#side");map.flyToBounds(bb,{duration:1.1,maxZoom:11,paddingTopLeft:narrow.matches?[20,70]:[sideHidden()?40:side.offsetWidth+50,90],paddingBottomRight:narrow.matches?[20,sheetVisible()+20]:[70,50]})}else flyTo(x.lat,x.lng)}
+  if(fly){if(bb&&bb.isValid()&&!reduce.matches){const side=$("#side");if(topo&&topo.prefetch)topo.prefetch(bb.getCenter(),Math.min(11,map.getBoundsZoom(bb)));map.flyToBounds(bb,{duration:1.1,maxZoom:11,paddingTopLeft:narrow.matches?[20,70]:[sideHidden()?40:side.offsetWidth+50,90],paddingBottomRight:narrow.matches?[20,sheetVisible()+20]:[70,50]})}else flyTo(x.lat,x.lng)}
 }
 
 /* mobile bottom sheet */

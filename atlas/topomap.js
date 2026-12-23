@@ -8,16 +8,35 @@ const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s
 const USGS=s=>`https://basemap.nationalmap.gov/arcgis/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`;
 const USGS_ATTR='<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS The National Map</a>';
 
-/* our own terrain tiles (512 px, native to zoom 8, scaled beyond) */
-const Terrain=L.GridLayer.extend({createTile(co,done){const size=this.getTileSize(),t=document.createElement("canvas");t.width=size.x;t.height=size.y;
-  const z=co.z-1,go=lv=>{const zz=z-lv;if(zz<0){done(null,t);return}const im=new Image();
-    im.onload=()=>{const g=t.getContext("2d");if(!lv)g.drawImage(im,0,0,size.x,size.y);else{const n=2**lv,s=im.width/n;g.drawImage(im,(co.x%n)*s,(co.y%n)*s,s,s,0,0,size.x,size.y)}done(null,t)};
-    im.onerror=()=>go(lv+1);im.src=`../tiles/${zz}/${co.x>>lv}/${co.y>>lv}.webp`};go(0);return t}});
+/* our own terrain tiles (512 px). Pyramid level = map zoom - 1. Levels 0-7 cover the West; levels 8-10 cover
+   California and Oregon (DETAIL box), so outside it we go straight to level 7 instead of asking for tiles that
+   don't exist. On high-density screens (iPhone, iPad, Retina) a tile is drawn from the 4 tiles one level down,
+   so it is as sharp as the screen. Missing tiles fall back to a scaled parent. */
+const DETAIL={max:10,w:-124.8,e:-114.0,n:46.35,s:32.4};
+const tx=(lon,z)=>Math.floor((lon+180)/360*2**z),ty=(lat,z)=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)};
+const inDetail=(z,x,y)=>z<=7||(z<=DETAIL.max&&x>=tx(DETAIL.w,z)&&x<=tx(DETAIL.e,z)&&y>=ty(DETAIL.n,z)&&y<=ty(DETAIL.s,z));
+const tileUrl=(z,x,y)=>`../tiles/${z}/${x}/${y}.webp`;
+const DPR=Math.min(2,Math.round(window.devicePixelRatio||1));
+const Terrain=L.GridLayer.extend({createTile(co,done){const size=this.getTileSize(),t=document.createElement("canvas");t.width=size.x*DPR;t.height=size.y*DPR;
+  const g=t.getContext("2d"),W=t.width,z=co.z-1;
+  // the level to start from: never above what exists here
+  let top=z;while(top>7&&!inDetail(top,co.x>>(z-top),co.y>>(z-top)))top--;
+  const parent=lv=>{const zz=top-lv;if(zz<0){done(null,t);return}const im=new Image();im.decoding="async";
+    im.onload=()=>{const n=2**(z-zz),s=im.width/n;g.drawImage(im,(co.x%n)*s,(co.y%n)*s,s,s,0,0,W,W);done(null,t)};
+    im.onerror=()=>parent(lv+1);im.src=tileUrl(zz,co.x>>(z-zz),co.y>>(z-zz))};
+  // sharp path: 4 children one level down (high-density screens, where they exist)
+  if(DPR>1&&top===z&&inDetail(z+1,co.x*2,co.y*2)){let left=4,bad=false;const h=W/2;
+    for(let i=0;i<4;i++){const dx=i&1,dy=i>>1,im=new Image();im.decoding="async";
+      im.onload=()=>{if(bad)return;g.drawImage(im,dx*h,dy*h,h,h);if(--left===0)done(null,t)};
+      im.onerror=()=>{if(bad)return;bad=true;g.clearRect(0,0,W,W);parent(0)};
+      im.src=tileUrl(z+1,co.x*2+dx,co.y*2+dy)}}
+  else parent(0);
+  return t}});
 const BASES={
-  terrain:{label:"Terrain",note:"Fast, works offline",max:11,make:()=>new Terrain({tileSize:512,minZoom:3,maxZoom:12,maxNativeZoom:8,keepBuffer:4,className:"terrain",
+  terrain:{label:"Terrain",note:"Fast, works offline",max:16,make:()=>new Terrain({tileSize:512,minZoom:3,maxZoom:16,maxNativeZoom:11,keepBuffer:4,updateWhenZooming:false,className:"terrain",
     attribution:'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> · Natural Earth · USGS GNIS'})},
-  topo:{label:"Topo",note:"USGS contours, trails, names",max:16,make:()=>L.tileLayer(USGS("USGSTopo"),{maxZoom:16,maxNativeZoom:16,attribution:USGS_ATTR,className:"usgs",crossOrigin:true})},
-  imagery:{label:"Satellite",note:"USGS imagery, our names on top",max:16,make:()=>L.tileLayer(USGS("USGSImageryOnly"),{maxZoom:16,maxNativeZoom:16,attribution:USGS_ATTR,className:"usgs",crossOrigin:true})}
+  topo:{label:"Topo",note:"USGS contours, trails, names",max:16,make:()=>L.tileLayer(USGS("USGSTopo"),{maxZoom:16,maxNativeZoom:16,keepBuffer:3,updateWhenZooming:false,attribution:USGS_ATTR,className:"usgs",crossOrigin:true})},
+  imagery:{label:"Satellite",note:"USGS imagery, our names on top",max:16,make:()=>L.tileLayer(USGS("USGSImageryOnly"),{maxZoom:16,maxNativeZoom:16,keepBuffer:3,updateWhenZooming:false,attribution:USGS_ATTR,className:"usgs",crossOrigin:true})}
 };
 
 /* label styles: priority (lower first), font, colors */
@@ -31,7 +50,7 @@ const ST={S:{p:0,f:"italic 600 13px Fraunces,Georgia,serif",c:"#2b6a93",h:"rgba(
 
 function attach(map,{onReady}={}){
   const st={base:store.get("atlas.base","terrain"),names:store.get("atlas.names",true)};
-  let baseLayer=null,riversLayer=null,ready=false,detail=false,detailLoading=false;
+  let autoTopo=null,baseLayer=null,riversLayer=null,ready=false,detail=false,detailLoading=false;
   map.createPane("rivers").style.zIndex=240;map.createPane("names").style.zIndex=420;
   const names=map.getPane("names");names.style.pointerEvents="none";
   const cv=document.createElement("canvas");cv.className="namescv";map.getContainer().appendChild(cv);
@@ -39,8 +58,9 @@ function attach(map,{onReady}={}){
 
   function setBase(k){if(!BASES[k])k="terrain";st.base=k;store.set("atlas.base",k);
     if(baseLayer)map.removeLayer(baseLayer);baseLayer=BASES[k].make().addTo(map);baseLayer.bringToBack();
-    map.setMaxZoom(BASES[k].max);if(typeof hint!=="undefined"&&hint)hint.hidden=true;map.getContainer().dataset.base=k;syncRivers();draw();paintCtl()}
-  const syncRivers=()=>{if(!riversLayer)return;st.names&&st.base!=="topo"?riversLayer.addTo(map):map.removeLayer(riversLayer)};
+    map.setMaxZoom(BASES[k].max);map.getContainer().dataset.base=k;if(typeof syncAuto==="function")syncAuto();syncRivers();draw();paintCtl()}
+  const showsTopo=()=>st.base==="topo"||!!autoTopo;
+  const syncRivers=()=>{if(!riversLayer)return;st.names&&!showsTopo()?riversLayer.addTo(map):map.removeLayer(riversLayer)};
   function setNames(on){st.names=on;store.set("atlas.names",on);syncRivers();draw();paintCtl()}
 
   /* rivers: one canvas renderer, line weight by importance, hidden below each river's own zoom */
@@ -62,7 +82,7 @@ function attach(map,{onReady}={}){
     const s=map.getSize(),dpr=window.devicePixelRatio||1;
     if(cv.width!==s.x*dpr||cv.height!==s.y*dpr){cv.width=s.x*dpr;cv.height=s.y*dpr;cv.style.width=s.x+"px";cv.style.height=s.y+"px"}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,s.x,s.y);cv.style.transform="";paintedAt=map.containerPointToLayerPoint([0,0]);
-    if(!ready||!st.names||st.base==="topo")return;                      // the USGS Topo map carries its own names
+    if(!ready||!st.names||showsTopo())return;                      // the USGS Topo map carries its own names
     const z=map.getZoom(),b=map.getBounds().pad(.05),W=b.getWest(),E=b.getEast(),Sb=b.getSouth(),N=b.getNorth(),boxes=[];
     const free=(x,y,w,h)=>{if(x<2||y<2||x+w>s.x-2||y+h>s.y-2)return false;for(const q of boxes)if(x<q[2]&&x+w>q[0]&&y<q[3]&&y+h>q[1])return false;return true};
     // keep clear of the park pins and the side panel
@@ -117,16 +137,27 @@ function attach(map,{onReady}={}){
   const ctl=new Ctl({position:"topright"}).addTo(map),el=ctl.getContainer();let open=false;
   function paintCtl(){el.innerHTML=`<button type="button" class="lc-btn" aria-expanded="${open}" aria-label="Map layers" title="Map layers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5Zm-10 9L12 18l10-5.5M2 16.5 12 22l10-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
     <div class="lc-pop" ${open?"":"hidden"}><p class="lc-h">Base map</p>${Object.entries(BASES).map(([k,b])=>`<button type="button" class="lc-opt" data-base="${k}" aria-pressed="${st.base===k}"><b>${b.label}</b><small>${b.note}</small></button>`).join("")}
-      <label class="lc-sw"><input type="checkbox" data-names ${st.names?"checked":""}><span>Rivers and names</span></label><label class="lc-sw"><input type="checkbox" data-bounds ${st.bounds?"checked":""}><span>Park boundaries</span></label>${st.base==="topo"?`<p class="lc-note">USGS Topo shows its own names, so ours are hidden.</p>`:""}</div>`}
+      <label class="lc-sw"><input type="checkbox" data-names ${st.names?"checked":""}><span>Rivers and names</span></label><label class="lc-sw"><input type="checkbox" data-bounds ${st.bounds?"checked":""}><span>Park boundaries</span></label>${st.base==="terrain"?`<label class="lc-sw"><input type="checkbox" data-auto ${st.auto?"checked":""}><span>Switch to Topo up close</span></label>`:""}${st.base==="topo"?`<p class="lc-note">USGS Topo shows its own names, so ours are hidden.</p>`:""}</div>`}
   el.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.classList.contains("lc-btn")){open=!open;paintCtl();return}if(t.dataset.base)setBase(t.dataset.base)});
-  el.addEventListener("change",e=>{if(e.target.dataset.names!==undefined)setNames(e.target.checked);if(e.target.dataset.bounds!==undefined)setBounds(e.target.checked)});
+  el.addEventListener("change",e=>{if(e.target.dataset.names!==undefined)setNames(e.target.checked);if(e.target.dataset.bounds!==undefined)setBounds(e.target.checked);if(e.target.dataset.auto!==undefined)setAuto(e.target.checked)});
 
-  const hint=L.DomUtil.create("button","zoomhint",map.getContainer());hint.type="button";hint.hidden=true;hint.textContent="More detail: switch to Topo";
-  L.DomEvent.disableClickPropagation(hint);hint.onclick=()=>setBase("topo");
-  map.on("zoomend",()=>{hint.hidden=!(st.base==="terrain"&&map.getZoom()>=10.5)});
+  /* up close on Terrain (past zoom 11, where our tiles end), USGS Topo is laid over it automatically; zooming back
+     out removes it. "Switch to Topo up close" in the layers menu turns this off. */
+  const AUTO_Z=11.25;st.auto=store.get("atlas.autoTopo",true);
+  function syncAuto(){const want=st.auto&&st.base==="terrain"&&map.getZoom()>=AUTO_Z;
+    if(want&&!autoTopo){autoTopo=BASES.topo.make();autoTopo.addTo(map);autoTopo.bringToBack();if(baseLayer)baseLayer.bringToBack();map.getContainer().dataset.auto="topo";syncRivers();draw()}
+    else if(!want&&autoTopo){map.removeLayer(autoTopo);autoTopo=null;delete map.getContainer().dataset.auto;syncRivers();draw()}}
+  map.on("zoomend",syncAuto);
+  function setAuto(on){st.auto=on;store.set("atlas.autoTopo",on);syncAuto();paintCtl()}
+  /* load the tiles for where the map is about to fly, so they are there when it lands */
+  function prefetch(center,zoom){try{const z=Math.round(zoom),size=map.getSize(),p=map.project(center,z),
+      lv=z-1,ts=512,x0=Math.floor((p.x-size.x/2)/ts),x1=Math.floor((p.x+size.x/2)/ts),y0=Math.floor((p.y-size.y/2)/ts),y1=Math.floor((p.y+size.y/2)/ts);
+    if(st.base!=="terrain")return;
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){let top=Math.min(lv,DETAIL.max);while(top>7&&!inDetail(top,x>>(lv-top),y>>(lv-top)))top--;
+      const im=new Image();im.src=tileUrl(top,x>>(lv-top),y>>(lv-top))}}catch(e){}}
   setBase(st.base);
   setTimeout(()=>load("data/topo.js").then(()=>{ready=true;buildRivers();draw();onReady&&onReady()}).catch(()=>{}),250);
-  return {redraw:draw,setBase,setNames,highlight,boundsOf:code=>{const pg=bLayers.get(code);return pg?pg.getBounds():null}};
+  return {redraw:draw,setBase,setNames,highlight,prefetch,boundsOf:code=>{const pg=bLayers.get(code);return pg?pg.getBounds():null}};
 }
 window.TopoMap={attach};
 })();
