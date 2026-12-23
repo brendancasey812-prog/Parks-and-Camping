@@ -43,6 +43,11 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/atlas.cjs` (a few seconds): the Atlas must match the
   Camping table on all campgrounds and load every camping data file. The daily job runs it too.
 
+- Repo root: `node tests/integrity.cjs` (seconds, no network): every campground card complete, clean (no internal
+  wording), dates MM/DD/YYYY, Book and source links official (no homepages, no dead Recreation.gov pages).
+- GitHub runs all of these on every push and pull request (`.github/workflows/checks.yml`), then confirms the live
+  site serves the pushed version. Don't merge a pull request with a red check.
+
 ## Scheduled jobs
 - Daily campsite data (7:30 AM PT): follows `availability/docs/DAILY-SEARCH.md`, opens "Campsite data update YYYY-MM-DD".
 - Weekly Atlas map data (Sundays 3:41 AM PT): follows `atlas/tools/README.md`, opens "Atlas map data update YYYY-MM-DD".
