@@ -40,6 +40,7 @@ def clean_name(n, park=""):
     n = re.sub(r"\s+(?:Family\s+)?Cg\b", "", n)
     n = re.sub(r"\s+Campground(?=\s*[-(]|\s+(?:Group|Mid))", "", n)
     n = re.sub(r"\s*\((?:CA|Ca|California)\)$", "", n)
+    n = re.sub(r"\s*\(([A-Za-z]{2})\)$", lambda m: "" if m.group(1).upper() in STATES else m.group(0), n)   # "Sunset (UT)" -> "Sunset"
     n = re.sub(r"\s+(Campground|Campgrounds|Cg|Camp Ground)$", "", n, flags=re.I)
     n = re.sub(r"\b(Ca|Ca\.)\)", "CA)", n)
     return n.strip(" -,")
@@ -74,7 +75,8 @@ STATES = {"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "C
   "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma",
   "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah",
   "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
-  "PR": "Puerto Rico", "VI": "U.S. Virgin Islands", "GU": "Guam", "AS": "American Samoa"}
+  "PR": "Puerto Rico", "VI": "U.S. Virgin Islands", "GU": "Guam", "AS": "American Samoa",
+  "TE": "Texas"}   # RIDB lists Big Bend Backcountry Camping with state code "TE"
 def region(r):
     st = (r.get("state") or "").upper()
     if st == "OR":   # match the Oregon regions the site already uses

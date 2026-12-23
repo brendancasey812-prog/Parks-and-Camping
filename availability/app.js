@@ -391,7 +391,7 @@ function nextRelCell(s, part) {
   return esc(fmtDOnly(r.at));
 }
 const shortRule = s => { const r = s.rule, k = r.kind, pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
-  const t = k === "rolling" ? pl(r.months, "month") + " ahead, daily" : k === "days" ? pl(r.days, "day") + " ahead, daily" : k === "monthly" ? "Monthly on the " + r.blockStart + "th, " + pl(r.monthsAhead, "month") + " ahead"
+  const t = k === "rolling" ? pl(r.months, "month") + " ahead, daily" : k === "days" ? pl(r.days, "day") + " ahead, daily" : k === "monthly" ? "Monthly on the " + r.blockStart + ((n => n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th")(r.blockStart)) + ", " + pl(r.monthsAhead, "month") + " ahead"
     : k === "block" ? (r.season ? "Whole season at once" : "In blocks") : k === "lottery" ? "Lottery" : s.system === "fcfs" ? "First-come only" : "Not known";
   return t + (s.check.includes("rule") && !["none", "lottery"].includes(k) ? " (assumed)" : ""); };
 const bookYN = s => { const b = bookOf(s); if (b.k !== "Yes" && alwaysOpen(s) && (s.system === "fcfs" || b.k === "Not checked" || /first/i.test(b.k))) return "Yes"; return b.k === "Yes" ? "Yes" : b.k === "Likely (not checked)" ? "Likely" : b.k === "Not checked" ? "Unknown" : "No"; };

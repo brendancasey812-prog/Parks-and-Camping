@@ -57,6 +57,9 @@ def det(r):
   cg=get(f"https://www.recreation.gov/api/camps/campgrounds/{r['entity_id']}").get("campground",{}) or {}
   fr=cg.get("facility_rules") or {}; rw=fr.get("reservationWindow") or {}
   txt=re.sub(r"\s+"," "," ".join(re.sub(r"<[^>]+>"," ",v or "") for v in (cg.get("facility_description_map") or {}).values()))
+  if not r.get("campsites_count"):   # campsite count from Recreation.gov's campsite search, when the list didn't give one
+    t=get(f"https://www.recreation.gov/api/search/campsites?fq=asset_id%3A{r['entity_id']}&size=1").get("total")
+    if t: r["campsites_count"]=t
   r.update(got=bool(cg),window=[rw.get("value"),rw.get("units")],block_day=(fr.get("blockReleaseDay") or {}).get("value"),deactivated=cg.get("is_deactivated"),
     org=cg.get("org_code") or r.get("org_name"),text=txt[:4000],notices=[re.sub(r"<[^>]+>"," ",n.get("notice_text",""))[:300] for n in (cg.get("notices") or []) if n.get("active")][:6])
   return 1
