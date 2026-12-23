@@ -12,7 +12,8 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Push to `main` only after the tests pass. Commit as Brendan Casey with a Co-Authored-By trailer.
 - GitHub: `gh api` REST only (no `gh pr`, no GraphQL).
 - Merge data-update pull requests only when the owner says so.
-- Keep replies short; put any approval question in its own final paragraph.
+- Keep replies short: a few bold headers, 1-3 short bullets each, key facts only (no long explanations or lists of
+  every detail). Put any approval question in its own final paragraph.
 - Dates are MM/DD/YYYY. Text quoted from official pages keeps its original wording.
 - Never print the RIDB key (env `RIDB_API_KEY`, sent only as an `apikey` header). Never probe calirdr.usedirect.com.
 - Never put the owner's personal trips or reservation numbers into this public repo.
