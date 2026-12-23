@@ -17,7 +17,7 @@ const srv=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.ur
     r.setHeader('content-type',MIME[path.extname(f)]||'application/octet-stream');r.end(d)})});
 // data files the Atlas doesn't need (permits only)
 const NOT_NEEDED=new Set(['data/permits.js','data/yose-trailheads.js']);
-const scripts=html=>[...fs.readFileSync(html,'utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
+const scripts=html=>{const t=fs.readFileSync(html,'utf8'),j=/<script type="application\/json" id="campData">([^<]*)<\/script>/.exec(t);return [...t.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).concat(j?JSON.parse(j[1]):[])};
 const KEY={"Yes":"open","Booked up":"full","Not yet":"nyr","Closed":"closed","First-come only":"fcfs","Likely (not checked)":"likely","Not checked":"unknown"};
 (async()=>{
   const fails=[];
@@ -34,7 +34,7 @@ const KEY={"Yes":"open","Booked up":"full","Not yet":"nyr","Closed":"closed","Fi
   const app=await a.evaluate(()=>{const {BASE,eff,nextRel,thruOf,seasonEdges,bookOf,st}=window.__T,o={};
     BASE.forEach(s0=>{const s=eff(s0),n=nextRel(s),t=thruOf(s),e=seasonEdges(s,st.year);o[s.id]={n:n.at?[n.at.toISOString(),n.from,n.to]:n.t,t:[t.k,t.t,!!t.off],e:e?[e.first,e.last||'']:null,k:bookOf(s).k}});return {o,year:st.year}});
   // 3. the Atlas's answers
-  const p=await page('atlas/#camping');await p.waitForFunction(()=>window.CampFacts&&window.SITES,null,{timeout:30000});
+  const p=await page('atlas/#camping');await p.waitForFunction(()=>window.__campsReady&&window.CampFacts&&window.SITES,null,{timeout:30000});
   const atlas=await p.evaluate(()=>{const o={};CampFacts.prep(window.SITES).forEach(s=>{const r=CampFacts.raw(s);
     o[s.id]={n:r.nr.at?[r.nr.at.toISOString(),r.nr.from,r.nr.to]:r.nr.t,t:[r.th.k,r.th.t,!!r.th.off],e:r.e?[r.e.first,r.e.last||'']:null,k:r.bk.k}});
     const geo=window.CAMP_GEO||{},noGeo=window.SITES.filter(s=>!/^sys-/.test(s.id)&&!geo[s.id]&&!isFinite(parseFloat(s.lat))).map(s=>s.id);

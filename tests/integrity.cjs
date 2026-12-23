@@ -14,7 +14,8 @@ const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 global.window = globalThis;
 const fails = [], warn = [];
-const scripts = f => [...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+const scripts = f => { const t = fs.readFileSync(path.join(ROOT, f), "utf8"), j = /<script type="application\/json" id="campData">([^<]*)<\/script>/.exec(t);
+  return [...t.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).concat(j ? JSON.parse(j[1]) : []); };   // the Atlas lists its campground data in #campData
 
 // 1. data files: both pages load the same camping data, and every file exists
 const camp = scripts("availability/index.html").filter(s => /^data\//.test(s)).map(s => "availability/" + s);

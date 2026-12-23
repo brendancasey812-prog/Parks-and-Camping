@@ -5,7 +5,7 @@ const NP63=["ACAD","NPSA","ARCH","BADL","BIBE","BISC","BLCA","BRCA","CANY","CARE
 const SHORT={ACAD:"Acadia",NPSA:"American Samoa",ARCH:"Arches",BADL:"Badlands",BIBE:"Big Bend",BISC:"Biscayne",BLCA:"Black Canyon",BRCA:"Bryce Canyon",CANY:"Canyonlands",
   CARE:"Capitol Reef",CAVE:"Carlsbad Caverns",CHIS:"Channel Islands",CONG:"Congaree",CRLA:"Crater Lake",CUVA:"Cuyahoga Valley",DEVA:"Death Valley",DENA:"Denali",
   DRTO:"Dry Tortugas",EVER:"Everglades",GAAR:"Gates of the Arctic",JEFF:"Gateway Arch",GLBA:"Glacier Bay",GLAC:"Glacier",GRCA:"Grand Canyon",GRTE:"Grand Teton",
-  GRBA:"Great Basin",GRSA:"Great Sand Dunes",GRSM:"Great Smoky",GUMO:"Guadalupe",HALE:"Haleakala",HAVO:"Hawaii Volcanoes",HOSP:"Hot Springs",INDU:"Indiana Dunes",
+  GRBA:"Great Basin",GRSA:"Great Sand Dunes",GRSM:"Great Smoky",GUMO:"Guadalupe",HALE:"Haleakalā",HAVO:"Hawaiʻi Volcanoes",HOSP:"Hot Springs",INDU:"Indiana Dunes",
   ISRO:"Isle Royale",JOTR:"Joshua Tree",KATM:"Katmai",KEFJ:"Kenai Fjords",KICA:"Kings Canyon",KOVA:"Kobuk Valley",LACL:"Lake Clark",LAVO:"Lassen Volcanic",
   MACA:"Mammoth Cave",MEVE:"Mesa Verde",MORA:"Mount Rainier",NERI:"New River Gorge",NOCA:"North Cascades",OLYM:"Olympic",PEFO:"Petrified Forest",PINN:"Pinnacles",
   REDW:"Redwood",ROMO:"Rocky Mountain",SAGU:"Saguaro",SEQU:"Sequoia",SHEN:"Shenandoah",THRO:"Theodore Roosevelt",VIIS:"Virgin Islands",VOYA:"Voyageurs",

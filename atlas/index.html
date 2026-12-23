@@ -64,7 +64,7 @@
       </div>
       <div class="side-pane detail" id="sideDetail" hidden></div>
     </aside>
-    <div class="legend" id="legend" hidden></div>
+    <div class="legend" id="legend" role="region" aria-label="Map legend" tabindex="0" hidden></div>
     <button class="sidefab" id="sideFab" type="button" hidden aria-label="Show the list"><span data-ic="vlist"></span><b>Parks</b><small></small></button>
   </section>
 
@@ -100,23 +100,9 @@
 <script src="../data/parks.js"></script>
 <script src="../data/details.js"></script>
 <script src="../data/passes.js"></script>
-<script src="../availability/data/sites.js"></script>
-<script src="../availability/data/roster.js"></script>
-<script src="../availability/data/seasons.js"></script>
-<script src="../availability/data/campgrounds.js"></script>
-<script src="../availability/data/federal.js"></script>
-<script src="../availability/data/oregon.js"></script>
-<script src="../availability/data/windows.js"></script>
-<script src="../availability/data/verified.js"></script>
-<script src="../availability/data/camp-geo.js"></script>
-<script src="../availability/data/bookable.js"></script>
-<script src="../availability/data/observed.js"></script>
-<script src="../availability/data/yose-history.js"></script>
-<script src="../availability/data/alerts.js"></script>
-<script src="../availability/data/links.js"></script>
-<script src="../availability/data/towns.js"></script>
+<!-- campground data: loaded in this order right after the page draws (atlas.js loadCamps); tests read this list -->
+<script type="application/json" id="campData">["../availability/data/sites.js", "../availability/data/roster.js", "../availability/data/seasons.js", "../availability/data/campgrounds.js", "../availability/data/federal.js", "../availability/data/oregon.js", "../availability/data/windows.js", "../availability/data/verified.js", "../availability/data/camp-geo.js", "../availability/data/bookable.js", "../availability/data/observed.js", "../availability/data/yose-history.js", "../availability/data/alerts.js", "../availability/data/links.js", "../availability/data/towns.js", "campfacts.js"]</script>
 <script src="../availability/engine.js"></script>
-<script src="campfacts.js"></script>
 <script src="badges.js"></script>
 <script src="np-icons.js"></script>
 <script src="icons.js"></script>

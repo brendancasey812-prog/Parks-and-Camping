@@ -1,8 +1,10 @@
 @font-face{font-family:Inter;src:url(../fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:Fraunces;src:url(../fonts/fraunces-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Fraunces;src:url(../fonts/fraunces-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* extended Latin (Haleakal\101, etc.): downloaded only when a page uses one of these letters */
+@font-face{font-family:Fraunces;src:url(../fonts/fraunces-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   --bg:#0b1411;--bg2:#0f1b17;--panel:rgba(14,24,20,.82);--glass:rgba(18,30,25,.72);--line:rgba(220,240,228,.1);--line2:rgba(220,240,228,.18);
-  --tx:#eef4ef;--mut:#9fb2a8;--dim:#6f857a;--acc:#c6f36b;--acc2:#ff7a45;--r:18px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --tx:#eef4ef;--mut:#9fb2a8;--dim:#a3b5ab;--acc:#c6f36b;--acc2:#ff7a45;--r:18px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);
   --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--serif:Fraunces,Georgia,serif;
   color-scheme:dark;--ifill:rgba(255,255,255,.08);
 }
@@ -282,7 +284,7 @@ h1 em{font-weight:300}
 .pp-head h3{font:400 24px/1 var(--serif);margin:0}
 .checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
 .checks li{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--line)}
-.checks li.no{opacity:.55}
+.checks li.no{opacity:.82}.checks li.no small{color:var(--tx)}
 .chk{flex:none;width:28px;height:28px;margin:8px;border-radius:9px;border:1.5px solid var(--line2);display:grid;place-items:center;color:transparent;transition:all .25s var(--spring)}
 .chk .ic{width:17px;height:17px;stroke-width:2.6}
 .chk:hover{border-color:var(--acc)}
