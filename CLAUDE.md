@@ -23,9 +23,13 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   month strip). Keep it that way when adding or changing campground views.
 - Every campground card has the same two sections and the same rows, in the same order; a row that doesn't apply
   says "None" or "Not published" and never disappears. Both sections are matching label/value lists with grid lines.
-  1. About this campground (first): Park, Managed by, Nearest town, Campsites, Season, Walk-up, Notes and alerts.
-  2. Booking: Bookable now, Bookable through, Next release, Nights it opens, Booking opens for <season>, How it
-     books; then the Book button. No month strip and no "Open on the calendar" row.
+  1. About this campground (first): Park, Managed by, Nearest town, Campsites (number only), Season, Alerts.
+  2. Booking: Bookable now (Yes / No / Unknown pill in green / red / grey, nothing under it), Bookable through,
+     Next release (date only, MM/DD/YYYY, plain text), Nights it opens, Booking opens for <next year>, How it books;
+     then the Book button. No month strip, no Walk-up row, no "Open on the calendar" row.
+- Alerts are one line each: item (Closed, Road closed, Fire restrictions…) · dates · short expected resolution · Source.
+- Internal doubts (assumed rules, "not confirmed", disagreeing counts, data errors) never show on the site. They go to
+  `availability/docs/TRACKER.md`, built by `availability/tools/build_tracker.cjs`; the daily run works that list.
 
 ## Tests (run before any push to main)
 - `availability/`: `node tests/engine.test.cjs` and `NODE_PATH=/opt/node-tools/node_modules node tests/ui.cjs`

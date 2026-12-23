@@ -122,7 +122,6 @@ function campDetail(c,{inMap}){
   const NP="Not published",val=(v,none=NP)=>!v||v==="Not published"||v==="Not listed"?`<span class="nv">${none}</span>`:esc(v);
   const r=(k,v,sub="",cls="")=>`<div class="dr ${cls}"><dt>${k}</dt><dd>${v}${sub?`<small>${sub}</small>`:""}</dd></div>`;
   const season=f.first&&f.last&&f.first!==f.last?f.first+" – "+f.last:f.season;
-  const notes=[...f.alerts.map(x=>`<li class="al">${esc(x.t)}${x.u?` <a href="${esc(x.u)}" target="_blank" rel="noopener">Source</a>`:""}</li>`),...(f.notes?[`<li>${esc(f.notes)}</li>`]:[])];
   const town=[f.city!=="Not published"?f.city:"",f.region!=="Not published"?f.region:""].filter(Boolean).join(" · ");
   return `<article class="dt camp" style="--a:${THEME.camp[0]};--b:${THEME.camp[1]}">
   <div class="dt-hero slim">${heroTop(inMap)}
@@ -137,21 +136,20 @@ function campDetail(c,{inMap}){
       ${r("Nearest town",val(town))}
       ${r("Campsites",val(f.sites))}
       ${r("Season "+f.year,val(season),f.seasonNote?esc(f.seasonNote):"")}
-      ${r("Walk-up",val(f.walkLabel),f.walkNote?esc(f.walkNote):"")}
-      ${r("Notes and alerts",notes.length?`<ul class="dnotes">${notes.join("")}</ul>`:`<span class="nv">None</span>`)}
+      ${r("Alerts",f.alertsSlim.length?`<ul class="dnotes">${f.alertsSlim.map(x=>`<li><b>${esc(x.item)}</b>${x.dates?" · "+esc(x.dates):""} · ${esc(x.res)}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener">Source</a>`:""}</li>`).join("")}</ul>`:`<span class="nv">None</span>`)}
     </dl></section>
     <section class="dsec2"><h3>Booking</h3><dl class="dlist">
-      ${r("Bookable now",`<span class="pill" style="--s:${col}"><i></i>${esc(lab)}</span>`,f.status.n?esc(f.status.n):"")}
+      ${r("Bookable now",`<span class="yn yn-${f.yn.toLowerCase()}">${f.yn}</span>`)}
       ${r("Bookable through",fc?`<span class="nv">None: no reservations</span>`:val(f.thru))}
-      ${r("Next release",f.next.when?`<b>${esc(f.next.when)}</b>`:`<span class="nv">${esc(fc?"None: no reservations":f.next.none)}</span>`,f.next.when?esc(f.next.countdown+(f.next.why?" · "+f.next.why:"")):(f.next.why?esc(f.next.why):""),"hi")}
+      ${r("Next release",f.nextDate?esc(f.nextDate):`<span class="nv">${esc(fc?"None: no reservations":f.next.none)}</span>`)}
       ${r("Nights it opens",f.next.nights?esc(f.next.nights):`<span class="nv">None</span>`)}
-      ${r("Booking opens for "+f.year,f.seasonOpens?esc(f.seasonOpens):`<span class="nv">${fc?"None: no reservations":"Same as the next release, or already open"}</span>`)}
+      ${r("Booking opens for "+f.nextYr,f.opensNext?esc(f.opensNext):`<span class="nv">${fc?"None: no reservations":"Not published"}</span>`)}
       ${r("How it books",esc(fc?"No reservations: first come, first served":f.rule),fc?"":esc(f.system))}
     </dl>
     <div class="acts">${f.book?`<a class="btn primary" href="${esc(f.book)}" target="_blank" rel="noopener">${ico("ext")}${fc?"Official page":"Book on "+esc(f.system)}</a>`:`<span class="nv">No booking link</span>`}
       ${!inMap?`<button class="iconbtn" type="button" data-act="showcamp" data-id="${esc(c.id)}" aria-label="Show on map">${ico("pin")}</button>`:""}</div></section>
     ${np?`<ul class="mini cpark"><li><button type="button" data-park-go="${esc(np.p.id)}">${badge(np.p,"sm")}<span>${esc(np.p.full)}<small>Nearby park · ${Math.round(np.d*0.621)} mi</small></span></button></li></ul>`:""}
-    <details class="csrc"><summary>Checked ${esc(f.checked)} · ${esc(f.conf)}${f.sources.length?` · Sources (${f.sources.length})`:""}</summary>
+    <details class="csrc"><summary>Checked ${esc(f.checked)}${f.sources.length?` · Sources (${f.sources.length})`:""}</summary>
       ${f.sources.length?`<ul class="srcs">${f.sources.slice(0,8).map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t||x.u)}</a></li>`).join("")}</ul>`:""}</details>
   </div></article>`}
 

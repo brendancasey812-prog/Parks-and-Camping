@@ -14,6 +14,12 @@ information supports, and opens a pull request for the owner to review. Nothing 
    - permits and lotteries in `data/permits.js` (Half Dome preseason and daily lottery, Yosemite wilderness permits, North Pines early access);
      official dates are in Recreation.gov's data: `www.recreation.gov/api/permitcontent/<permit id>` (`important_dates`; Half Dome 234652, wilderness 445859)
      and, for campground lotteries such as North Pines, `www.recreation.gov/api/camps/campgrounds/232449` (`queue_lotteries`: application, early-access and stay dates, UTC);
+   - **the internal tracker first:** run `node tools/build_tracker.cjs` (in `availability/`; seconds, no network). It rewrites
+     `docs/TRACKER.md`: assumed or unverified booking rules, wrong map locations, unread calendars, ended alerts, missing seasons,
+     disagreeing campsite counts, missing towns, and notes like "not confirmed" or "unknown". Work its "Work these first" list from
+     official sources, fix the data, then run it again so the file shows what is left. Put "Tracker: N fixed, M left" and the fixed
+     items in the pull request. Never copy tracker wording ("assumed", "not confirmed") into a row's public Notes: internal doubts
+     live only in the tracker, and the site shows clean values;
    - **every other campground, every run** (all rows in data/campgrounds.js, sites.js and seasons.js, plus the Recreation.gov federal list): check each against its official page. Work through them in batches (for example by park or by source site) and note in the pull request any that could not be checked that day and why.
 3. **Look it up**, in this order of trust, and keep the page that settled each value:
    | Source | For |

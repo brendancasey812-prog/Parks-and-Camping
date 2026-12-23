@@ -1,0 +1,42 @@
+/* Internal data tracker: every campground whose information is assumed, unverified, missing or stale.
+   It is a worklist for the daily data run (availability/docs/DAILY-SEARCH.md), kept separate from what the site shows.
+   Usage (repo root): node availability/tools/build_tracker.cjs [YYYY-MM-DD]
+   Writes availability/docs/TRACKER.md. Uses the same merged rows and calculations as the Camping table and the Atlas. */
+const fs=require("fs"),path=require("path");
+const ROOT=path.join(__dirname,"..","..");
+global.window=globalThis;
+const R=p=>require(path.join(ROOT,p));
+["data/details.js","availability/data/sites.js","availability/data/roster.js","availability/data/seasons.js","availability/data/campgrounds.js",
+ "availability/data/federal.js","availability/data/oregon.js","availability/data/windows.js","availability/data/camp-geo.js","availability/data/bookable.js",
+ "availability/data/observed.js","availability/data/yose-history.js","availability/data/alerts.js"].forEach(R);
+window.Engine=R("availability/engine.js");R("atlas/campfacts.js");
+const CF=window.CampFacts,today=process.argv[2]||CF.todayPT(),GEO=window.CAMP_GEO||{},BK=window.BOOKABLE||{};
+const rows=CF.prep(window.SITES).filter(s=>!/^sys-/.test(s.id));
+const NP="Not published",soon=new Date(Date.now()+60*864e5);
+const S={};const add=(sec,s,detail,extra={})=>{(S[sec]=S[sec]||[]).push({id:s.id,name:s.name,park:s.park,detail,...extra})};
+for(const s of rows){const f=CF.facts(s),note=String(s.notes||""),nextSoon=f.next.at&&f.next.at<soon;
+  if((s.check||[]).includes("rule")||/assum/i.test(note))add("rule",s,(f.rule||"")+(note&&/assum/i.test(note)?" · note: "+note:""),{soon:nextSoon,when:f.nextDate});
+  if((s.rule.kind==="none"&&s.system!=="fcfs")||/not verified|unverified/i.test(note))add("unverified",s,s.rule.kind==="none"?"Booking rule not known":note);
+  const B=s.rg&&BK[s.rg];if(s.rg&&(!B||B.st==="err"))add("calendar",s,B?"Calendar read failed":"No reading for Recreation.gov "+s.rg);
+  if(f.season===NP)add("season",s,"No season for "+f.year);
+  if(f.sites===NP)add("sites",s,"No campsite count");else if(/lists \d|\d+ vs|disagree/i.test(f.sitesNote))add("sites",s,"Counts disagree: "+f.sitesNote);
+  if(f.city===NP||/national park|national forest|state park/i.test(f.city))add("town",s,f.city===NP?"No nearest town":"Nearest town is a park name: "+f.city);
+  const g=GEO[s.id],rl=parseFloat(s.lat),rn=parseFloat(s.lng);
+  if(g&&isFinite(rl)&&(Math.abs(g[0]-rl)>0.5||Math.abs(g[1]-rn)>0.5))add("location",s,`Row says ${rl.toFixed(3)}, ${rn.toFixed(3)}; map location ${g[0]}, ${g[1]}`);
+  f.alertsExpired.forEach(a=>add("alerts",s,`${a.item} ${a.dates} has ended: "${a.raw.slice(0,90)}${a.raw.length>90?"…":""}"`));
+  if(/not confirm|unknown|not identif|error|to be checked|needs? check|^confirm|one source|sources (describe|say|differ)|third-party|reported as|not verified/i.test(note)&&!/assum/i.test(note))add("notes",s,note)}
+const TITLES={location:"Map location doesn't match the row",alerts:"Alerts that have ended",calendar:"Live booking calendar not read",
+  unverified:"Booking rule not verified or not known",rule:"Booking rule or release time assumed",notes:"Notes that still need confirming",
+  season:"Season not published",sites:"Campsite count missing or sources disagree",town:"Nearest town missing or generic"};
+const ORDER=["location","alerts","calendar","unverified","rule","notes","season","sites","town"];
+const esc=t=>String(t||"").replace(/\|/g,"\\|").replace(/\n/g," ");
+let md=`# Internal data tracker\n\nBuilt ${today.replace(/(\d{4})-(\d\d)-(\d\d)/,"$2/$3/$1")} by \`availability/tools/build_tracker.cjs\` from the same data as the site. `+
+`This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.\n\n`;
+md+=`| Section | Campgrounds |\n|---|---|\n`+ORDER.map(k=>`| ${TITLES[k]} | ${(S[k]||[]).length} |`).join("\n")+"\n\n";
+const first=[...(S.location||[]),...(S.alerts||[]),...(S.calendar||[]),...(S.unverified||[]),...(S.rule||[]).filter(x=>x.soon).sort((a,b)=>String(a.when).localeCompare(String(b.when)))].slice(0,25);
+md+=`## Work these first (${first.length})\nWrong locations, ended alerts and unread calendars, then assumed rules at campgrounds with a release in the next 60 days.\n\n| Campground | Park | Issue |\n|---|---|---|\n`+
+  first.map(x=>`| ${esc(x.name)} (\`${x.id}\`) | ${esc(x.park)} | ${esc(x.detail)}${x.when?" · next release "+x.when:""} |`).join("\n")+"\n\n";
+for(const k of ORDER){const L=(S[k]||[]).sort((a,b)=>a.park.localeCompare(b.park)||a.name.localeCompare(b.name));
+  md+=`## ${TITLES[k]} (${L.length})\n\n`+(L.length?`| Campground | Park | Detail |\n|---|---|---|\n`+L.map(x=>`| ${esc(x.name)} (\`${x.id}\`) | ${esc(x.park)} | ${esc(x.detail)} |`).join("\n")+"\n\n":"None.\n\n")}
+fs.writeFileSync(path.join(ROOT,"availability","docs","TRACKER.md"),md);
+console.log("tracker: "+ORDER.map(k=>k+"="+(S[k]||[]).length).join(" ")+" · first "+first.length);

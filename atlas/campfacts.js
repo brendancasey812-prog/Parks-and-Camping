@@ -153,6 +153,21 @@ function statusKey(s){
   if(B&&["open","full","nyr","closed"].includes(B.st))return B.st;
   if(s.system==="rc"||s.system==="osp"){const t=thruOf(s);return t.k==="date"&&!t.off&&!off?"likely":"nyr"}
   return "unknown"}
+/* alerts in one short line: item, dates, expected resolution, source */
+const pad2=n=>String(n).padStart(2,"0"),mdyFix=t=>t.replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g,(q,m,d,y)=>pad2(m)+"/"+pad2(d)+"/"+(y.length===2?"20"+y:y));
+function slimAlert(a){const t=String(a.t||""),lo=t.toLowerCase();
+  const item=/fire (ban|restriction)|campfire|fires? (are )?(prohibited|not allowed)/.test(lo)?"Fire restrictions":/dump station/.test(lo)?"Dump station closed":/restroom|shower|water (system|is off)/.test(lo)?"Facilities closed":
+    /road[^.]{0,40}clos|clos[^.]{0,40}road/.test(lo)?"Road closed":/boating/.test(lo)?"Boating closed":/construction|repair|renovat|improvement/.test(lo)?"Construction":/clos/.test(lo)?"Closed":"Notice";
+  const D="(\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})",rg=t.match(new RegExp(D+"\\s*[–-]\\s*"+D)),one=t.match(new RegExp(D));
+  const M="(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s+(\\d{1,2})",mr=t.match(new RegExp(M+"[^.]{0,20}?(?:through|to|–|-)\\s*"+M,"i"));
+  const yearly=/each year|every year|annually/.test(lo);
+  let dates="",res="Not announced";
+  let end="";if(rg){dates=mdyFix(rg[1])+" – "+mdyFix(rg[2]);end=mdyFix(rg[2]);res=(/^(Closed|Road closed)$/.test(item)?"Reopens about ":"Ends about ")+end}
+  else if(mr){dates=mr[1].slice(0,3)+" "+mr[2]+" – "+mr[3].slice(0,3)+" "+mr[4]+(yearly?" each year":"");res=yearly?"Every year":"Ends "+mr[3].slice(0,3)+" "+mr[4]}
+  else if(one){dates="Since "+mdyFix(one[1])}
+  if(/until further notice|no estimated|indefinite|no (re-?)?opening date/.test(lo))res="No reopening date";
+  const endIso=end?end.slice(6)+"-"+end.slice(0,2)+"-"+end.slice(3,5):"";
+  return {item,dates,res,u:a.u||"",expired:!!endIso&&endIso<todayPT(),raw:t}}
 const WALK={none:"Reservation only",some:"Some walk-up sites",only:"Walk-up only"};
 const CONF={good:"Verified",check:"Needs checking",assumed:"Not yet researched (default rule)"};
 const ruleLine=s=>s.system==="fcfs"&&s.rule.kind==="none"?"No reservations: first come, first served":E.ruleText(s.rule)+((s.check||[]).includes("rule")&&!["none","lottery"].includes(s.rule.kind)?" (assumed)":"");
@@ -164,8 +179,12 @@ function facts(s){
   const B=s.rg&&BK()[s.rg],soon=E.addDays(todayPT(),7);
   const calRanges=B&&B.o&&B.o.length?B.o.map(([a,b])=>(a<=soon?"Open now":"From "+isoMdy(a))+" through "+(b===B.t?"at least ":"")+isoMdy(b)):[];
   const c=calc(s,Y),opens=c.at&&c.at>new Date()&&(!nr.at||c.at.getTime()!==nr.at.getTime())?fWd(c.at)+" "+fDate(c.at)+(s.rule.time?" at "+fTime(c.at):""):"";
+  const nextYr=Y+1,okRule=["rolling","days","monthly"].includes(s.rule.kind)&&s.system!=="fcfs"&&!isShut(s,Y);
+  let opensNext="";if(okRule){const r=E.releaseFor(s.rule,seasonStart(s,nextYr));if(r&&r.at)opensNext=fDate(r.at)}
+  const yn=bk.k==="open"||bk.k==="likely"?"Yes":bk.k==="unknown"?"Unknown":"No";
+  const seen=new Set(),alertsAll=((window.ALERTS||{})[s.id]||[]).map(slimAlert),alertsSlim=alertsAll.filter(x=>!x.expired).filter(x=>{const k=x.item+x.dates;if(seen.has(k))return false;seen.add(k);return true});
   return {
-    year:Y,status:bk,calRanges,seasonOpens:opens,first:e&&!e.raw?e.first:"",last:e&&!e.raw?e.last:"",
+    year:Y,status:bk,yn,nextYr,opensNext,alertsSlim,alertsExpired:alertsAll.filter(x=>x.expired),nextDate:nr.at?fDate(nr.at):"",calRanges,seasonOpens:opens,first:e&&!e.raw?e.first:"",last:e&&!e.raw?e.last:"",
     next:nr.at?{when:fWd(nr.at)+" "+fDate(nr.at)+(s.rule.time?" at "+fTime(nr.at):""),countdown:countdown(nr.at),why:nr.n,nights:range(nr.from,nr.to),at:nr.at}:{none:nr.t,why:nr.n||""},
     thru:isShut(s,Y)?"Closed":th.k!=="date"?th.t.replace(/ \(first-come\)$/,""):th.off?"Closed for the season":th.t+(th.assumed?" (assumed rule)":""),
     rule:ruleLine(s),
@@ -173,7 +192,7 @@ function facts(s){
     seasonNote:e&&(e.k==="est"||e.k==="typ")?"Estimated from past years":e&&e.k==="obs"?"From the booking calendar":e&&e.k==="cal"?"From the live booking calendar":"",
     peak:peakTxt(s)||"Not published",
     walk:(s.walkup?WALK[s.walkup]||s.walkup:"Not published")+(s.walkupNote?": "+s.walkupNote:""),walkLabel:s.walkup?WALK[s.walkup]||s.walkup:"",walkNote:s.walkupNote||"",
-    sites:s.sites!=null?String(s.sites)+(s.sitesNote?" ("+s.sitesNote+")":""):"Not published",
+    sites:s.sites!=null?String(s.sites):"Not published",sitesNote:s.sitesNote||"",
     city:s.city||"Not published",park:s.park||"Not published",region:s.region||"Not published",agency:s.agency||"Not published",
     system:sys.name||"Not published",book:src[0]?src[0].u:sys.url||"",
     alerts:(window.ALERTS||{})[s.id]||[],notes:s.notes||"",
