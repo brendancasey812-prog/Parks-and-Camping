@@ -10,8 +10,8 @@ Built 12/23/2026 by `availability/tools/build_tracker.cjs` from the same data as
 | Booking rule not verified or not known | 9 |
 | Booking rule or release time assumed | 289 |
 | Notes that still need confirming | 25 |
-| Season not published | 312 |
-| Campsite count missing or sources disagree | 292 |
+| Season not published | 311 |
+| Campsite count missing or sources disagree | 288 |
 | Nearest town missing or generic | 28 |
 
 ## Work these first (25)
@@ -128,295 +128,295 @@ None.
 
 | Campground | Park | Detail |
 |---|---|---|
-| 277 North Group (`rg-10182621`) | Amistad National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rock Quarry Group (`rg-10182619`) | Amistad National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| San Pedro Group (`rg-10182617`) | Amistad National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rohrbach Group (`rg-251263`) | Antietam National Battlefield | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Devils Garden (`rg-234059`) | Arches National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Assateague Island National Seashore (`rg-232507`) | Assateague Island National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| San Joaquin River Gorge Camping (`rg-10393446`) | Bakersfield Field Office (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Juniper (`rg-233395`) | Bandelier National Monument | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Ponderosa Group (`rg-233394`) | Bandelier National Monument | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Big Bend Backcountry Camping (`rg-10028875`) | Big Bend National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Chisos Basin (Big Bend, Tx) (`rg-234038`) | Big Bend National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Chisos Basin Group (Big Bend, Tx) (`rg-234013`) | Big Bend National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Bear Island (`rg-10214632`) | Big Cypress National Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Burns Lake (`rg-246890`) | Big Cypress National Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Gator Head (`rg-10215924`) | Big Cypress National Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Midway (`rg-246892`) | Big Cypress National Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Mitchell Landing (`rg-10214609`) | Big Cypress National Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Pinecrest Group (`rg-246895`) | Big Cypress National Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Pink Jeep (`rg-10214622`) | Big Cypress National Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Alum Ford (`rg-10304520`) | Big South Fork National River & Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Bandy Creek (`rg-232506`) | Big South Fork National River & Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Bear Creek - Ky (`rg-251468`) | Big South Fork National River & Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Blue Heron (`rg-232505`) | Big South Fork National River & Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Station Camp (`rg-10004358`) | Big South Fork National River & Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Black Canyon of the Gunnison South Rim (`rg-234052`) | Black Canyon of the Gunnison National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Basin Cove Backcountry Camping (`rg-10323814`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Crabtree Falls (`rg-258667`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Doughton Park (`rg-233369`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Johns River Road Backcountry Camping (`rg-10323780`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Julian Price (`rg-234037`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Linville Falls (`rg-234036`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Mount Pisgah (`rg-234182`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Otter Creek (`rg-251534`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Peaks of Otter (`rg-233403`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rock Castle Gorge Backcountry Camping (`rg-10323805`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rocky Knob (`rg-233324`) | Blue Ridge Parkway | 6 months ahead, new day opens daily at 7:00 AM PT |
-| North (`rg-234058`) | Bryce Canyon National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Buffalo Point (`rg-234043`) | Buffalo National River | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Carver (`rg-10378448`) | Buffalo National River | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Erbie (`rg-10341416`) | Buffalo National River | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Kyles Landing (`rg-10391706`) | Buffalo National River | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Ozark (`rg-233120`) | Buffalo National River | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rush (Yellville) (`rg-10378435`) | Buffalo National River | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Steel Creek (`rg-10001451`) | Buffalo National River | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Tyler Bend (`rg-233119`) | Buffalo National River | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Canaveral National Seashore Permits (`rg-251854`) | Canaveral National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Canyonlands National Park Needles District (`rg-251535`) | Canyonlands National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Canyonlands National Park Needles District Group Campsites (`rg-10060971`) | Canyonlands National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Frisco (`rg-251430`) | Cape Hatteras National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Ocracoke (`rg-232504`) | Cape Hatteras National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Oregon Inlet (`rg-251431`) | Cape Hatteras National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Capitol Reef Group (`rg-251709`) | Capitol Reef National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Fruita (`rg-272245`) | Capitol Reef National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
+| 277 North Group (`rg-10182621`) | Amistad National Recreation Area | Recreation.gov: booking window not published |
+| Rock Quarry Group (`rg-10182619`) | Amistad National Recreation Area | Recreation.gov: booking window not published |
+| San Pedro Group (`rg-10182617`) | Amistad National Recreation Area | Recreation.gov: booking window not published |
+| Rohrbach Group (`rg-251263`) | Antietam National Battlefield | Recreation.gov: booking window not published |
+| Devils Garden (`rg-234059`) | Arches National Park | Recreation.gov: booking window not published |
+| Assateague Island National Seashore (`rg-232507`) | Assateague Island National Seashore | Recreation.gov: booking window not published |
+| San Joaquin River Gorge Camping (`rg-10393446`) | Bakersfield Field Office (BLM) | Recreation.gov: booking window not published |
+| Juniper (`rg-233395`) | Bandelier National Monument | Recreation.gov: booking window not published |
+| Ponderosa Group (`rg-233394`) | Bandelier National Monument | Recreation.gov: booking window not published |
+| Big Bend Backcountry Camping (`rg-10028875`) | Big Bend National Park | Recreation.gov: booking window not published |
+| Chisos Basin (Big Bend, Tx) (`rg-234038`) | Big Bend National Park | Recreation.gov: booking window not published |
+| Chisos Basin Group (Big Bend, Tx) (`rg-234013`) | Big Bend National Park | Recreation.gov: booking window not published |
+| Bear Island (`rg-10214632`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
+| Burns Lake (`rg-246890`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
+| Gator Head (`rg-10215924`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
+| Midway (`rg-246892`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
+| Mitchell Landing (`rg-10214609`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
+| Pinecrest Group (`rg-246895`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
+| Pink Jeep (`rg-10214622`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
+| Alum Ford (`rg-10304520`) | Big South Fork National River & Recreation Area | Recreation.gov: booking window not published |
+| Bandy Creek (`rg-232506`) | Big South Fork National River & Recreation Area | Recreation.gov: booking window not published |
+| Bear Creek - Ky (`rg-251468`) | Big South Fork National River & Recreation Area | Recreation.gov: booking window not published |
+| Blue Heron (`rg-232505`) | Big South Fork National River & Recreation Area | Recreation.gov: booking window not published |
+| Station Camp (`rg-10004358`) | Big South Fork National River & Recreation Area | Recreation.gov: booking window not published |
+| Black Canyon of the Gunnison South Rim (`rg-234052`) | Black Canyon of the Gunnison National Park | Recreation.gov: booking window not published |
+| Basin Cove Backcountry Camping (`rg-10323814`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Crabtree Falls (`rg-258667`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Doughton Park (`rg-233369`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Johns River Road Backcountry Camping (`rg-10323780`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Julian Price (`rg-234037`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Linville Falls (`rg-234036`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Mount Pisgah (`rg-234182`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Otter Creek (`rg-251534`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Peaks of Otter (`rg-233403`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Rock Castle Gorge Backcountry Camping (`rg-10323805`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Rocky Knob (`rg-233324`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| North (`rg-234058`) | Bryce Canyon National Park | Recreation.gov: booking window not published |
+| Buffalo Point (`rg-234043`) | Buffalo National River | Recreation.gov: booking window not published |
+| Carver (`rg-10378448`) | Buffalo National River | Recreation.gov: booking window not published |
+| Erbie (`rg-10341416`) | Buffalo National River | Recreation.gov: booking window not published |
+| Kyles Landing (`rg-10391706`) | Buffalo National River | Recreation.gov: booking window not published |
+| Ozark (`rg-233120`) | Buffalo National River | Recreation.gov: booking window not published |
+| Rush (Yellville) (`rg-10378435`) | Buffalo National River | Recreation.gov: booking window not published |
+| Steel Creek (`rg-10001451`) | Buffalo National River | Recreation.gov: booking window not published |
+| Tyler Bend (`rg-233119`) | Buffalo National River | Recreation.gov: booking window not published |
+| Canaveral National Seashore Permits (`rg-251854`) | Canaveral National Seashore | Recreation.gov: booking window not published |
+| Canyonlands National Park Needles District (`rg-251535`) | Canyonlands National Park | Recreation.gov: booking window not published |
+| Canyonlands National Park Needles District Group Campsites (`rg-10060971`) | Canyonlands National Park | Recreation.gov: booking window not published |
+| Frisco (`rg-251430`) | Cape Hatteras National Seashore | Recreation.gov: booking window not published |
+| Ocracoke (`rg-232504`) | Cape Hatteras National Seashore | Recreation.gov: booking window not published |
+| Oregon Inlet (`rg-251431`) | Cape Hatteras National Seashore | Recreation.gov: booking window not published |
+| Capitol Reef Group (`rg-251709`) | Capitol Reef National Park | Recreation.gov: booking window not published |
+| Fruita (`rg-272245`) | Capitol Reef National Park | Recreation.gov: booking window not published |
 | Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | No advance booking / rule not known |
-| Adirondack Shelters (`rg-233321`) | Catoctin Mountain Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Camp Greentop (`rg-10386525`) | Catoctin Mountain Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Camp Greentop Dining Hall and Rec Hall (`rg-10394667`) | Catoctin Mountain Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Camp Misty Mount (`rg-233241`) | Catoctin Mountain Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Owens Creek (`rg-247762`) | Catoctin Mountain Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Poplar Grove Youth Group (`rg-232503`) | Catoctin Mountain Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Point Supreme (`rg-233392`) | Cedar Breaks National Monument | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Antietam Creek Campsite (`rg-252970`) | Chesapeake & Ohio Canal National Historical Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Carderock Recreation Area Pavilion (`rg-251545`) | Chesapeake & Ohio Canal National Historical Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Fifteen Mile Creek Campsite (`rg-252968`) | Chesapeake & Ohio Canal National Historical Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Marsden Tract Group Campsite (`rg-251544`) | Chesapeake & Ohio Canal National Historical Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| McCoy's Ferry (`rg-252969`) | Chesapeake & Ohio Canal National Historical Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Paw Paw Tunnel Campsite (`rg-252971`) | Chesapeake & Ohio Canal National Historical Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Spring Gap (`rg-252967`) | Chesapeake & Ohio Canal National Historical Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Chickamauga Battlefield Group (`rg-10299353`) | Chickamauga & Chattanooga National Military Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Central Group Camp (`rg-234050`) | Chickasaw National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cold Springs (`rg-234049`) | Chickasaw National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rock Creek Group Camp (`rg-234051`) | Chickasaw National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Bonita Canyon (`rg-250901`) | Chiricahua National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Saddlehorn (`rg-234778`) | Colorado National Monument | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Bluff Hike in Camping (`rg-10191039`) | Congaree National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Longleaf (`rg-10190876`) | Congaree National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Wilderness Road (`rg-258617`) | Cumberland Gap National Historical Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cumberland Island National Seashore Camping Permits (`rg-253730`) | Cumberland Island National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| East Elk Creek Group Campsite (`rg-234057`) | Curecanti National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Red Creek Group Site (`rg-234056`) | Curecanti National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Middle Delaware National Scenic & Recreational River Primitive Campsites (`rg-10174884`) | Delaware Water Gap National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rivers Bend Group (`rg-258706`) | Delaware Water Gap National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Valley View Group (`rg-274471`) | Delaware Water Gap National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Split Mountain Group (`rg-234751`) | Dinosaur National Monument | 6 months ahead, new day opens daily at 7:00 AM PT |
-| The Bayberry Dunes House (`rg-10149034`) | Fire Island National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| The Cottage at Sailors Haven (`rg-10168556`) | Fire Island National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Watch Hill Bayview House (`rg-10355922`) | Fire Island National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Camp Gateway - Sandy Hook (`rg-234714`) | Gateway National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Camp Gateway - Staten Island (`rg-234715`) | Gateway National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Camp Gateway- Brooklyn Ny (`rg-233309`) | Gateway National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Apgar (`rg-10171274`) | Glacier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Apgar Group Sites (`rg-234669`) | Glacier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Avalanche (`rg-258796`) | Glacier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Fish Creek (`rg-232493`) | Glacier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Many Glacier (`rg-251869`) | Glacier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rising Sun (`rg-10363618`) | Glacier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Sprague Creek (`rg-258795`) | Glacier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| St. Mary (`rg-232492`) | Glacier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Two Medicine (`rg-258799`) | Glacier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Desert View (`rg-258825`) | Grand Canyon National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Mather (`rg-232490`) | Grand Canyon National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| North Rim (`rg-232489`) | Grand Canyon National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Colter Bay (`rg-258830`) | Grand Teton National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Colter Bay Marina End Ties (`rg-10246274`) | Grand Teton National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Colter Bay RV Park (`rg-258831`) | Grand Teton National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Colter Bay Tent Village (`rg-10099575`) | Grand Teton National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Gros Ventre (`rg-247661`) | Grand Teton National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Headwaters Campground at Flagg Ranch (`rg-258832`) | Grand Teton National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Jenny Lake (`rg-247664`) | Grand Teton National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Lizard Creek (`rg-247785`) | Grand Teton National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Signal Mountain (`rg-247663`) | Grand Teton National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Grey Cliffs (`rg-251958`) | Great Basin National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Upper Lehman Creek (`rg-10101374`) | Great Basin National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Abram's Creek (`rg-273847`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Anthony Creek Horse Camp (`rg-232485`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Balsam Mountain (`rg-273848`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Big Creek (`rg-273821`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Big Creek Group Camp (`rg-232437`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Big Creek Horse Camp (`rg-232484`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cades Cove (`rg-232488`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cades Cove Group (Gatlinburg) (`rg-232440`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cataloochee (`rg-233284`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cataloochee Group Camp (`rg-232434`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cataloochee Horse Camp (`rg-232482`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cosby (`rg-232479`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cosby Group Camp (`rg-232438`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Deep Creek (Bryson City) #10041304 (`rg-10041304`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Deep Creek Group Camp (`rg-232478`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Elkmont (`rg-232487`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Elkmont Group Camp (`rg-232436`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Look Rock (`rg-10207636`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Round Bottom Horse Camp (`rg-232483`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Smokemont (`rg-232486`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Smokemont Group Camp (`rg-232441`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Tow String Horse Camp (`rg-232481`) | Great Smoky Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Greenbelt (`rg-232474`) | Greenbelt Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Dog Canyon (`rg-258852`) | Guadalupe Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Pine Springs (`rg-258851`) | Guadalupe Mountains National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Davis Bayou (`rg-250796`) | Gulf Islands National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Fort Pickens (`rg-234704`) | Gulf Islands National Seashore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Haleakalā National Park (Cabin Permits) (`rg-234783`) | Haleakalā National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Haleakalā National Park (Wilderness Tent Permit) (`rg-10119505`) | Haleakalā National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Gulpha Gorge (`rg-247559`) | Hot Springs National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Hovenweep (`rg-258883`) | Hovenweep National Monument | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Indian Creek (`rg-272246`) | Indian Creek Recreation Area (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Central Avenue Walk-In Sites (`rg-10177495`) | Indiana Dunes National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Dunbar Group Site (`rg-10177496`) | Indiana Dunes National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Dunewood (`rg-258887`) | Indiana Dunes National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Fure's Cabin (`rg-232469`) | Katmai National Park & Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Chilkoot Trail Camping Permits (`rg-10382456`) | Klondike Gold Rush National Historical Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Joe Thompson Cabin (`rg-10006208`) | Lake Clark National Park & Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Priest Rock Cabin (`rg-259345`) | Lake Clark National Park & Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Adirondack Shelters (`rg-233321`) | Catoctin Mountain Park | Recreation.gov: booking window not published |
+| Camp Greentop (`rg-10386525`) | Catoctin Mountain Park | Recreation.gov: booking window not published |
+| Camp Greentop Dining Hall and Rec Hall (`rg-10394667`) | Catoctin Mountain Park | Recreation.gov: booking window not published |
+| Camp Misty Mount (`rg-233241`) | Catoctin Mountain Park | Recreation.gov: booking window not published |
+| Owens Creek (`rg-247762`) | Catoctin Mountain Park | Recreation.gov: booking window not published |
+| Poplar Grove Youth Group (`rg-232503`) | Catoctin Mountain Park | Recreation.gov: booking window not published |
+| Point Supreme (`rg-233392`) | Cedar Breaks National Monument | Recreation.gov: booking window not published |
+| Antietam Creek Campsite (`rg-252970`) | Chesapeake & Ohio Canal National Historical Park | Recreation.gov: booking window not published |
+| Carderock Recreation Area Pavilion (`rg-251545`) | Chesapeake & Ohio Canal National Historical Park | Recreation.gov: booking window not published |
+| Fifteen Mile Creek Campsite (`rg-252968`) | Chesapeake & Ohio Canal National Historical Park | Recreation.gov: booking window not published |
+| Marsden Tract Group Campsite (`rg-251544`) | Chesapeake & Ohio Canal National Historical Park | Recreation.gov: booking window not published |
+| McCoy's Ferry (`rg-252969`) | Chesapeake & Ohio Canal National Historical Park | Recreation.gov: booking window not published |
+| Paw Paw Tunnel Campsite (`rg-252971`) | Chesapeake & Ohio Canal National Historical Park | Recreation.gov: booking window not published |
+| Spring Gap (`rg-252967`) | Chesapeake & Ohio Canal National Historical Park | Recreation.gov: booking window not published |
+| Chickamauga Battlefield Group (`rg-10299353`) | Chickamauga & Chattanooga National Military Park | Recreation.gov: booking window not published |
+| Central Group Camp (`rg-234050`) | Chickasaw National Recreation Area | Recreation.gov: booking window not published |
+| Cold Springs (`rg-234049`) | Chickasaw National Recreation Area | Recreation.gov: booking window not published |
+| Rock Creek Group Camp (`rg-234051`) | Chickasaw National Recreation Area | Recreation.gov: booking window not published |
+| Bonita Canyon (`rg-250901`) | Chiricahua National Park | Recreation.gov: booking window not published |
+| Saddlehorn (`rg-234778`) | Colorado National Monument | Recreation.gov: booking window not published |
+| Bluff Hike in Camping (`rg-10191039`) | Congaree National Park | Recreation.gov: booking window not published |
+| Longleaf (`rg-10190876`) | Congaree National Park | Recreation.gov: booking window not published |
+| Wilderness Road (`rg-258617`) | Cumberland Gap National Historical Park | Recreation.gov: booking window not published |
+| Cumberland Island National Seashore Camping Permits (`rg-253730`) | Cumberland Island National Seashore | Recreation.gov: booking window not published |
+| East Elk Creek Group Campsite (`rg-234057`) | Curecanti National Recreation Area | Recreation.gov: booking window not published |
+| Red Creek Group Site (`rg-234056`) | Curecanti National Recreation Area | Recreation.gov: booking window not published |
+| Middle Delaware National Scenic & Recreational River Primitive Campsites (`rg-10174884`) | Delaware Water Gap National Recreation Area | Recreation.gov: booking window not published |
+| Rivers Bend Group (`rg-258706`) | Delaware Water Gap National Recreation Area | Recreation.gov: booking window not published |
+| Valley View Group (`rg-274471`) | Delaware Water Gap National Recreation Area | Recreation.gov: booking window not published |
+| Split Mountain Group (`rg-234751`) | Dinosaur National Monument | Recreation.gov: booking window not published |
+| The Bayberry Dunes House (`rg-10149034`) | Fire Island National Seashore | Recreation.gov: booking window not published |
+| The Cottage at Sailors Haven (`rg-10168556`) | Fire Island National Seashore | Recreation.gov: booking window not published |
+| Watch Hill Bayview House (`rg-10355922`) | Fire Island National Seashore | Recreation.gov: booking window not published |
+| Camp Gateway - Sandy Hook (`rg-234714`) | Gateway National Recreation Area | Recreation.gov: booking window not published |
+| Camp Gateway - Staten Island (`rg-234715`) | Gateway National Recreation Area | Recreation.gov: booking window not published |
+| Camp Gateway- Brooklyn Ny (`rg-233309`) | Gateway National Recreation Area | Recreation.gov: booking window not published |
+| Apgar (`rg-10171274`) | Glacier National Park | Recreation.gov: booking window not published |
+| Apgar Group Sites (`rg-234669`) | Glacier National Park | Recreation.gov: booking window not published |
+| Avalanche (`rg-258796`) | Glacier National Park | Recreation.gov: booking window not published |
+| Fish Creek (`rg-232493`) | Glacier National Park | Recreation.gov: booking window not published |
+| Many Glacier (`rg-251869`) | Glacier National Park | Recreation.gov: booking window not published |
+| Rising Sun (`rg-10363618`) | Glacier National Park | Recreation.gov: booking window not published |
+| Sprague Creek (`rg-258795`) | Glacier National Park | Recreation.gov: booking window not published |
+| St. Mary (`rg-232492`) | Glacier National Park | Recreation.gov: booking window not published |
+| Two Medicine (`rg-258799`) | Glacier National Park | Recreation.gov: booking window not published |
+| Desert View (`rg-258825`) | Grand Canyon National Park | Recreation.gov: booking window not published |
+| Mather (`rg-232490`) | Grand Canyon National Park | Recreation.gov: booking window not published |
+| North Rim (`rg-232489`) | Grand Canyon National Park | Recreation.gov: booking window not published |
+| Colter Bay (`rg-258830`) | Grand Teton National Park | Recreation.gov: booking window not published |
+| Colter Bay Marina End Ties (`rg-10246274`) | Grand Teton National Park | Recreation.gov: booking window not published |
+| Colter Bay RV Park (`rg-258831`) | Grand Teton National Park | Recreation.gov: booking window not published |
+| Colter Bay Tent Village (`rg-10099575`) | Grand Teton National Park | Recreation.gov: booking window not published |
+| Gros Ventre (`rg-247661`) | Grand Teton National Park | Recreation.gov: booking window not published |
+| Headwaters Campground at Flagg Ranch (`rg-258832`) | Grand Teton National Park | Recreation.gov: booking window not published |
+| Jenny Lake (`rg-247664`) | Grand Teton National Park | Recreation.gov: booking window not published |
+| Lizard Creek (`rg-247785`) | Grand Teton National Park | Recreation.gov: booking window not published |
+| Signal Mountain (`rg-247663`) | Grand Teton National Park | Recreation.gov: booking window not published |
+| Grey Cliffs (`rg-251958`) | Great Basin National Park | Recreation.gov: booking window not published |
+| Upper Lehman Creek (`rg-10101374`) | Great Basin National Park | Recreation.gov: booking window not published |
+| Abram's Creek (`rg-273847`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Anthony Creek Horse Camp (`rg-232485`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Balsam Mountain (`rg-273848`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Big Creek (`rg-273821`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Big Creek Group Camp (`rg-232437`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Big Creek Horse Camp (`rg-232484`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Cades Cove (`rg-232488`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Cades Cove Group (Gatlinburg) (`rg-232440`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Cataloochee (`rg-233284`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Cataloochee Group Camp (`rg-232434`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Cataloochee Horse Camp (`rg-232482`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Cosby (`rg-232479`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Cosby Group Camp (`rg-232438`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Deep Creek (Bryson City) #10041304 (`rg-10041304`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Deep Creek Group Camp (`rg-232478`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Elkmont (`rg-232487`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Elkmont Group Camp (`rg-232436`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Look Rock (`rg-10207636`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Round Bottom Horse Camp (`rg-232483`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Smokemont (`rg-232486`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Smokemont Group Camp (`rg-232441`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Tow String Horse Camp (`rg-232481`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
+| Greenbelt (`rg-232474`) | Greenbelt Park | Recreation.gov: booking window not published |
+| Dog Canyon (`rg-258852`) | Guadalupe Mountains National Park | Recreation.gov: booking window not published |
+| Pine Springs (`rg-258851`) | Guadalupe Mountains National Park | Recreation.gov: booking window not published |
+| Davis Bayou (`rg-250796`) | Gulf Islands National Seashore | Recreation.gov: booking window not published |
+| Fort Pickens (`rg-234704`) | Gulf Islands National Seashore | Recreation.gov: booking window not published |
+| Haleakalā National Park (Cabin Permits) (`rg-234783`) | Haleakalā National Park | Recreation.gov: booking window not published |
+| Haleakalā National Park (Wilderness Tent Permit) (`rg-10119505`) | Haleakalā National Park | Recreation.gov: booking window not published |
+| Gulpha Gorge (`rg-247559`) | Hot Springs National Park | Recreation.gov: booking window not published |
+| Hovenweep (`rg-258883`) | Hovenweep National Monument | Recreation.gov: booking window not published |
+| Indian Creek (`rg-272246`) | Indian Creek Recreation Area (BLM) | Recreation.gov: booking window not published |
+| Central Avenue Walk-In Sites (`rg-10177495`) | Indiana Dunes National Park | Recreation.gov: booking window not published |
+| Dunbar Group Site (`rg-10177496`) | Indiana Dunes National Park | Recreation.gov: booking window not published |
+| Dunewood (`rg-258887`) | Indiana Dunes National Park | Recreation.gov: booking window not published |
+| Fure's Cabin (`rg-232469`) | Katmai National Park & Preserve | Recreation.gov: booking window not published |
+| Chilkoot Trail Camping Permits (`rg-10382456`) | Klondike Gold Rush National Historical Park | Recreation.gov: booking window not published |
+| Joe Thompson Cabin (`rg-10006208`) | Lake Clark National Park & Preserve | Recreation.gov: booking window not published |
+| Priest Rock Cabin (`rg-259345`) | Lake Clark National Park & Preserve | Recreation.gov: booking window not published |
 | Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | No advance booking / rule not known |
-| Boulder Beach (`rg-10075120`) | Lake Mead National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Boulder Beach Group Campsites (`rg-10048964`) | Lake Mead National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Callville Bay (`rg-10068459`) | Lake Mead National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Echo Bay (`rg-10108391`) | Lake Mead National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Las Vegas Bay (`rg-10082283`) | Lake Mead National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Temple Bar (Boulder City) #10085626 (`rg-10085626`) | Lake Mead National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cloverleaf (`rg-275085`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Evans (`rg-10064643`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Evans Group Camp (`rg-234065`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Fort Spokane (`rg-234062`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Gifford (`rg-10064687`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Gifford Group Site (`rg-234067`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Haag Cove (`rg-275082`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Hawk Creek (`rg-275091`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Hunters (`rg-10064730`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Hunters Group Site (`rg-234068`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Jones Bay (`rg-275092`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Kamloops Island (`rg-275029`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Kettle Falls (`rg-234061`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Kettle Falls Locust Grove Group Site (`rg-234066`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Kettle River (`rg-275028`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Marcus Island (`rg-274993`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| North Gorge (`rg-274908`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Porcupine Bay (`rg-10064768`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Snag Cove (`rg-275027`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Spring Canyon (`rg-234064`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Spring Canyon Group Site (`rg-234071`) | Lake Roosevelt National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Liberty Glen (`rg-233537`) | Lake Sonoma (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Juniper Lake Stock Corral (`rg-233357`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Summit Lake North (`lavo-summit--summit-lake-north`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Summit Lake South (`lavo-summit--summit-lake-south`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Boulder Beach (`rg-10075120`) | Lake Mead National Recreation Area | Recreation.gov: booking window not published |
+| Boulder Beach Group Campsites (`rg-10048964`) | Lake Mead National Recreation Area | Recreation.gov: booking window not published |
+| Callville Bay (`rg-10068459`) | Lake Mead National Recreation Area | Recreation.gov: booking window not published |
+| Echo Bay (`rg-10108391`) | Lake Mead National Recreation Area | Recreation.gov: booking window not published |
+| Las Vegas Bay (`rg-10082283`) | Lake Mead National Recreation Area | Recreation.gov: booking window not published |
+| Temple Bar (Boulder City) #10085626 (`rg-10085626`) | Lake Mead National Recreation Area | Recreation.gov: booking window not published |
+| Cloverleaf (`rg-275085`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Evans (`rg-10064643`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Evans Group Camp (`rg-234065`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Fort Spokane (`rg-234062`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Gifford (`rg-10064687`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Gifford Group Site (`rg-234067`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Haag Cove (`rg-275082`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Hawk Creek (`rg-275091`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Hunters (`rg-10064730`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Hunters Group Site (`rg-234068`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Jones Bay (`rg-275092`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Kamloops Island (`rg-275029`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Kettle Falls (`rg-234061`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Kettle Falls Locust Grove Group Site (`rg-234066`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Kettle River (`rg-275028`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Marcus Island (`rg-274993`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| North Gorge (`rg-274908`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Porcupine Bay (`rg-10064768`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Snag Cove (`rg-275027`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Spring Canyon (`rg-234064`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Spring Canyon Group Site (`rg-234071`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
+| Liberty Glen (`rg-233537`) | Lake Sonoma (Army Corps) | Recreation.gov: booking window not published |
+| Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Recreation.gov: booking window not published |
+| Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | Recreation.gov: booking window not published |
+| Juniper Lake Stock Corral (`rg-233357`) | Lassen Volcanic National Park | Recreation.gov: booking window not published |
+| Summit Lake North (`lavo-summit--summit-lake-north`) | Lassen Volcanic National Park | Recreation.gov: booking window not published |
+| Summit Lake South (`lavo-summit--summit-lake-south`) | Lassen Volcanic National Park | Recreation.gov: booking window not published |
 | Indian Well (`labe-indian-well`) | Lava Beds National Monument | No reservations: first come, first served |
-| Houchin Ferry (`rg-258992`) | Mammoth Cave National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Mammoth Cave (`rg-232467`) | Mammoth Cave National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Mammoth Cave Backcountry Camping (`rg-10048983`) | Mammoth Cave National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Maple Springs (`rg-232468`) | Mammoth Cave National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Bushay Recreation Area (`rg-233437`) | Mendocino Lake (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Chekaka Recreation Area Lake Mendocino (`rg-233708`) | Mendocino Lake (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Houchin Ferry (`rg-258992`) | Mammoth Cave National Park | Recreation.gov: booking window not published |
+| Mammoth Cave (`rg-232467`) | Mammoth Cave National Park | Recreation.gov: booking window not published |
+| Mammoth Cave Backcountry Camping (`rg-10048983`) | Mammoth Cave National Park | Recreation.gov: booking window not published |
+| Maple Springs (`rg-232468`) | Mammoth Cave National Park | Recreation.gov: booking window not published |
+| Bushay Recreation Area (`rg-233437`) | Mendocino Lake (Army Corps) | Recreation.gov: booking window not published |
+| Chekaka Recreation Area Lake Mendocino (`rg-233708`) | Mendocino Lake (Army Corps) | Recreation.gov: booking window not published |
 | Mendocino Woodlands group camps (`sp-mendocino-woodlands-state-park-mendocino-woodlands-group-camps`) | Mendocino Woodlands State Park | No advance booking / rule not known |
-| Cougar Rock (`rg-232466`) | Mount Rainier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cougar Rock Group (`rg-232510`) | Mount Rainier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Ohanapecosh (`rg-232465`) | Mount Rainier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Ohanapecosh Group (`rg-232509`) | Mount Rainier National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Natural Bridges (`rg-272257`) | Natural Bridges National Monument | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Deer Flat Boat in (`rg-270421`) | New Hogan Lake (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Tuttletown Recreation Area (`rg-234072`) | New Melones Lake (Reclamation) | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Grandview Playground Shelter (`rg-251783`) | New River Gorge National Park & Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Grandview Shelter 1 (`rg-251784`) | New River Gorge National Park & Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Grandview Shelter 2 (`rg-251787`) | New River Gorge National Park & Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Grandview Shelter 3 (`rg-251786`) | New River Gorge National Park & Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Grandview Shelter 4 (`rg-251785`) | New River Gorge National Park & Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Colonial Creek North (`rg-246855`) | North Cascades National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Colonial Creek South (`rg-255201`) | North Cascades National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Goodell Creek (`rg-246852`) | North Cascades National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Gorge Lake (`rg-10004932`) | North Cascades National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Harlequin (`rg-10101324`) | North Cascades National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Lower Goodell Group (`rg-234088`) | North Cascades National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Newhalem Creek (`rg-234060`) | North Cascades National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Upper Goodell Group (`rg-234089`) | North Cascades National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rock Creek (`rg-253502`) | Obed Wild & Scenic River | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Fairholme (`rg-259084`) | Olympic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Hoh Rainforest (`rg-247592`) | Olympic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Kalaloch (`rg-232464`) | Olympic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Mora (`rg-247591`) | Olympic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Sol Duc Hot Springs Resort (`rg-251906`) | Olympic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Staircase (`rg-247586`) | Olympic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Alamo Canyon Primitive (`rg-247566`) | Organ Pipe Cactus National Monument | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Twin Peaks (`rg-270816`) | Organ Pipe Cactus National Monument | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Akers (`rg-234442`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Alley Spring (`rg-234046`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Bay Creek (`rg-10409850`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Big Spring (`rg-234044`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Big Tree (`rg-10409862`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Blue Spring - Baptizing Hole - Bachers (`rg-10409870`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Broadfoot (`rg-10409881`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cedar Grove - Dee Murray (`rg-10344948`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Clubhouse (`rg-10409942`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Gooseneck (`rg-10344920`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Grubb Hollow - Cedar Spring (`rg-10409949`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Jerktail (`rg-10409957`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Log Yard (`rg-10344874`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Powder Mill (`rg-10409962`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Pulltite (`rg-234357`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Round Spring (`rg-234045`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rymers (`rg-10409971`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Shawnee Creek (`rg-10409975`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Sinking Creek (`rg-10409982`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Two Rivers (`rg-234441`) | Ozark National Scenic Riverways | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Crossroads (`rg-274288`) | Parker Strip Recreation Area (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Hurricane River (`rg-247603`) | Pictured Rocks National Lakeshore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Little Beaver (`rg-246856`) | Pictured Rocks National Lakeshore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Pictured Rocks National Lakeshore Backcountry Camping Permit (`rg-256367`) | Pictured Rocks National Lakeshore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Twelvemile Beach Campground and Cabin (`rg-247602`) | Pictured Rocks National Lakeshore | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Cougar Rock (`rg-232466`) | Mount Rainier National Park | Recreation.gov: booking window not published |
+| Cougar Rock Group (`rg-232510`) | Mount Rainier National Park | Recreation.gov: booking window not published |
+| Ohanapecosh (`rg-232465`) | Mount Rainier National Park | Recreation.gov: booking window not published |
+| Ohanapecosh Group (`rg-232509`) | Mount Rainier National Park | Recreation.gov: booking window not published |
+| Natural Bridges (`rg-272257`) | Natural Bridges National Monument | Recreation.gov: booking window not published |
+| Deer Flat Boat in (`rg-270421`) | New Hogan Lake (Army Corps) | Recreation.gov: booking window not published |
+| Tuttletown Recreation Area (`rg-234072`) | New Melones Lake (Reclamation) | Recreation.gov: booking window not published |
+| Grandview Playground Shelter (`rg-251783`) | New River Gorge National Park & Preserve | Recreation.gov: booking window not published |
+| Grandview Shelter 1 (`rg-251784`) | New River Gorge National Park & Preserve | Recreation.gov: booking window not published |
+| Grandview Shelter 2 (`rg-251787`) | New River Gorge National Park & Preserve | Recreation.gov: booking window not published |
+| Grandview Shelter 3 (`rg-251786`) | New River Gorge National Park & Preserve | Recreation.gov: booking window not published |
+| Grandview Shelter 4 (`rg-251785`) | New River Gorge National Park & Preserve | Recreation.gov: booking window not published |
+| Colonial Creek North (`rg-246855`) | North Cascades National Park | Recreation.gov: booking window not published |
+| Colonial Creek South (`rg-255201`) | North Cascades National Park | Recreation.gov: booking window not published |
+| Goodell Creek (`rg-246852`) | North Cascades National Park | Recreation.gov: booking window not published |
+| Gorge Lake (`rg-10004932`) | North Cascades National Park | Recreation.gov: booking window not published |
+| Harlequin (`rg-10101324`) | North Cascades National Park | Recreation.gov: booking window not published |
+| Lower Goodell Group (`rg-234088`) | North Cascades National Park | Recreation.gov: booking window not published |
+| Newhalem Creek (`rg-234060`) | North Cascades National Park | Recreation.gov: booking window not published |
+| Upper Goodell Group (`rg-234089`) | North Cascades National Park | Recreation.gov: booking window not published |
+| Rock Creek (`rg-253502`) | Obed Wild & Scenic River | Recreation.gov: booking window not published |
+| Fairholme (`rg-259084`) | Olympic National Park | Recreation.gov: booking window not published |
+| Hoh Rainforest (`rg-247592`) | Olympic National Park | Recreation.gov: booking window not published |
+| Kalaloch (`rg-232464`) | Olympic National Park | Recreation.gov: booking window not published |
+| Mora (`rg-247591`) | Olympic National Park | Recreation.gov: booking window not published |
+| Sol Duc Hot Springs Resort (`rg-251906`) | Olympic National Park | Recreation.gov: booking window not published |
+| Staircase (`rg-247586`) | Olympic National Park | Recreation.gov: booking window not published |
+| Alamo Canyon Primitive (`rg-247566`) | Organ Pipe Cactus National Monument | Recreation.gov: booking window not published |
+| Twin Peaks (`rg-270816`) | Organ Pipe Cactus National Monument | Recreation.gov: booking window not published |
+| Akers (`rg-234442`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Alley Spring (`rg-234046`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Bay Creek (`rg-10409850`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Big Spring (`rg-234044`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Big Tree (`rg-10409862`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Blue Spring - Baptizing Hole - Bachers (`rg-10409870`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Broadfoot (`rg-10409881`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Cedar Grove - Dee Murray (`rg-10344948`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Clubhouse (`rg-10409942`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Gooseneck (`rg-10344920`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Grubb Hollow - Cedar Spring (`rg-10409949`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Jerktail (`rg-10409957`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Log Yard (`rg-10344874`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Powder Mill (`rg-10409962`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Pulltite (`rg-234357`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Round Spring (`rg-234045`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Rymers (`rg-10409971`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Shawnee Creek (`rg-10409975`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Sinking Creek (`rg-10409982`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Two Rivers (`rg-234441`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
+| Crossroads (`rg-274288`) | Parker Strip Recreation Area (BLM) | Recreation.gov: booking window not published |
+| Hurricane River (`rg-247603`) | Pictured Rocks National Lakeshore | Recreation.gov: booking window not published |
+| Little Beaver (`rg-246856`) | Pictured Rocks National Lakeshore | Recreation.gov: booking window not published |
+| Pictured Rocks National Lakeshore Backcountry Camping Permit (`rg-256367`) | Pictured Rocks National Lakeshore | Recreation.gov: booking window not published |
+| Twelvemile Beach Campground and Cabin (`rg-247602`) | Pictured Rocks National Lakeshore | Recreation.gov: booking window not published |
 | Placerita Canyon Group Camp (`sp-placerita-canyon-state-park-placerita-canyon-group-camp`) | Placerita Canyon State Park | No advance booking / rule not known |
-| Cabin Camp 3 (`rg-10007130`) | Prince William Forest Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Camp Happyland (`rg-10374920`) | Prince William Forest Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Camp Mawavi (`rg-10374922`) | Prince William Forest Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Camp Orenda (`rg-10374924`) | Prince William Forest Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Camp Pleasant (`rg-10374926`) | Prince William Forest Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Oak Ridge (`rg-233379`) | Prince William Forest Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Turkey Run Ridge Group (`rg-234717`) | Prince William Forest Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rocky Mountain National Park Aspenglen (`rg-233187`) | Rocky Mountain National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rocky Mountain National Park Glacier Basin (`rg-232462`) | Rocky Mountain National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rocky Mountain National Park Longs Peak (`rg-10317461`) | Rocky Mountain National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Rocky Mountain National Park Timber Creek (`rg-260552`) | Rocky Mountain National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Circle X Ranch group camp (`nps-santa-monica-mountains-national-recreation-area-circle-x-ranch-group-camp`) | Santa Monica Mountains National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Big Meadows - Shenandoah (`rg-232459`) | Shenandoah National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Loft Mountain (`rg-232433`) | Shenandoah National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Mathews Arm (`rg-232432`) | Shenandoah National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| D.H. Day (`rg-259242`) | Sleeping Bear Dunes National Lakeshore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| D.H. Day Group (`rg-232457`) | Sleeping Bear Dunes National Lakeshore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Platte River (`rg-232458`) | Sleeping Bear Dunes National Lakeshore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| South Manitou Group (`rg-232456`) | Sleeping Bear Dunes National Lakeshore | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Pines Group Site - Stony Gorge Reservoir (`rg-233183`) | Stony Gorge Reservoir (Reclamation) | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cottonwood (`rg-251160`) | Theodore Roosevelt National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Cottonwood Group Site (`rg-10294670`) | Theodore Roosevelt National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Juniper (`rg-10386756`) | Theodore Roosevelt National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Juniper Group Site (`rg-72481`) | Theodore Roosevelt National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Roundup Group Horse Camp (`rg-251161`) | Theodore Roosevelt National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Junction City (`rg-10382266`) | Trinity (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Steel Bridge (`rg-10382318`) | Trinity (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Virgin Island National Park Overnight Mooring (`rg-10214380`) | Virgin Islands National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Cabin Camp 3 (`rg-10007130`) | Prince William Forest Park | Recreation.gov: booking window not published |
+| Camp Happyland (`rg-10374920`) | Prince William Forest Park | Recreation.gov: booking window not published |
+| Camp Mawavi (`rg-10374922`) | Prince William Forest Park | Recreation.gov: booking window not published |
+| Camp Orenda (`rg-10374924`) | Prince William Forest Park | Recreation.gov: booking window not published |
+| Camp Pleasant (`rg-10374926`) | Prince William Forest Park | Recreation.gov: booking window not published |
+| Oak Ridge (`rg-233379`) | Prince William Forest Park | Recreation.gov: booking window not published |
+| Turkey Run Ridge Group (`rg-234717`) | Prince William Forest Park | Recreation.gov: booking window not published |
+| Rocky Mountain National Park Aspenglen (`rg-233187`) | Rocky Mountain National Park | Recreation.gov: booking window not published |
+| Rocky Mountain National Park Glacier Basin (`rg-232462`) | Rocky Mountain National Park | Recreation.gov: booking window not published |
+| Rocky Mountain National Park Longs Peak (`rg-10317461`) | Rocky Mountain National Park | Recreation.gov: booking window not published |
+| Rocky Mountain National Park Timber Creek (`rg-260552`) | Rocky Mountain National Park | Recreation.gov: booking window not published |
+| Circle X Ranch group camp (`nps-santa-monica-mountains-national-recreation-area-circle-x-ranch-group-camp`) | Santa Monica Mountains National Recreation Area | Recreation.gov: booking window not published |
+| Big Meadows - Shenandoah (`rg-232459`) | Shenandoah National Park | Recreation.gov: booking window not published |
+| Loft Mountain (`rg-232433`) | Shenandoah National Park | Recreation.gov: booking window not published |
+| Mathews Arm (`rg-232432`) | Shenandoah National Park | Recreation.gov: booking window not published |
+| D.H. Day (`rg-259242`) | Sleeping Bear Dunes National Lakeshore | Recreation.gov: booking window not published |
+| D.H. Day Group (`rg-232457`) | Sleeping Bear Dunes National Lakeshore | Recreation.gov: booking window not published |
+| Platte River (`rg-232458`) | Sleeping Bear Dunes National Lakeshore | Recreation.gov: booking window not published |
+| South Manitou Group (`rg-232456`) | Sleeping Bear Dunes National Lakeshore | Recreation.gov: booking window not published |
+| Pines Group Site - Stony Gorge Reservoir (`rg-233183`) | Stony Gorge Reservoir (Reclamation) | Recreation.gov: booking window not published |
+| Cottonwood (`rg-251160`) | Theodore Roosevelt National Park | Recreation.gov: booking window not published |
+| Cottonwood Group Site (`rg-10294670`) | Theodore Roosevelt National Park | Recreation.gov: booking window not published |
+| Juniper (`rg-10386756`) | Theodore Roosevelt National Park | Recreation.gov: booking window not published |
+| Juniper Group Site (`rg-72481`) | Theodore Roosevelt National Park | Recreation.gov: booking window not published |
+| Roundup Group Horse Camp (`rg-251161`) | Theodore Roosevelt National Park | Recreation.gov: booking window not published |
+| Junction City (`rg-10382266`) | Trinity (BLM) | Recreation.gov: booking window not published |
+| Steel Bridge (`rg-10382318`) | Trinity (BLM) | Recreation.gov: booking window not published |
+| Virgin Island National Park Overnight Mooring (`rg-10214380`) | Virgin Islands National Park | Recreation.gov: booking window not published |
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | No advance booking / rule not known |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | No advance booking / rule not known |
-| Esker Stream Cabin (`rg-10075403`) | Wrangell - St Elias National Park & Preserve | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Bridge Bay (`rg-10399775`) | Yellowstone National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Canyon (`rg-10400226`) | Yellowstone National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Fishing Bridge Recreational Vehicle Park (`rg-10400505`) | Yellowstone National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Grant Village (`rg-10400828`) | Yellowstone National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Lewis Lake (`rg-259309`) | Yellowstone National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Madison (`rg-10399482`) | Yellowstone National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Mammoth (`rg-247571`) | Yellowstone National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Tower Fall (`rg-259308`) | Yellowstone National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
-| Watchman (`rg-232445`) | Zion National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Esker Stream Cabin (`rg-10075403`) | Wrangell - St Elias National Park & Preserve | Recreation.gov: booking window not published |
+| Bridge Bay (`rg-10399775`) | Yellowstone National Park | Recreation.gov: booking window not published |
+| Canyon (`rg-10400226`) | Yellowstone National Park | Recreation.gov: booking window not published |
+| Fishing Bridge Recreational Vehicle Park (`rg-10400505`) | Yellowstone National Park | Recreation.gov: booking window not published |
+| Grant Village (`rg-10400828`) | Yellowstone National Park | Recreation.gov: booking window not published |
+| Lewis Lake (`rg-259309`) | Yellowstone National Park | Recreation.gov: booking window not published |
+| Madison (`rg-10399482`) | Yellowstone National Park | Recreation.gov: booking window not published |
+| Mammoth (`rg-247571`) | Yellowstone National Park | Recreation.gov: booking window not published |
+| Tower Fall (`rg-259308`) | Yellowstone National Park | Recreation.gov: booking window not published |
+| Watchman (`rg-232445`) | Zion National Park | Recreation.gov: booking window not published |
 
 ## Notes that still need confirming (25)
 
@@ -448,7 +448,7 @@ None.
 | Upper Pines (`yose-upper-pines`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 | Wawona (`yose-wawona`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 
-## Season not published (312)
+## Season not published (311)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -481,7 +481,6 @@ None.
 | Selby (`rg-14805`) | Bureau of Land Management | No season for 2027 |
 | T.K. Jones Campground and Boat Launch (`rg-201883`) | Bureau of Land Management | No season for 2027 |
 | Walker Pass (`rg-14790`) | Bureau of Land Management | No season for 2027 |
-| Wiley's Well (`rg-15181`) | Bureau of Land Management | No season for 2027 |
 | Ya-Gub-Weh-Tuh (`rg-14806`) | Bureau of Land Management | No season for 2027 |
 | Middle Dredge Campsite (`rg-10149662`) | Canaveral National Seashore | No season for 2027 |
 | Sunrise Point Campground (`sp-candlestick-point-state-recreation-area-sunrise-point-campground`) | Candlestick Point State Recreation Area | No season for 2027 |
@@ -765,7 +764,7 @@ None.
 | Esker Stream Cabin (`rg-10075403`) | Wrangell - St Elias National Park & Preserve | No season for 2027 |
 | Indian Creek (`rg-259304`) | Yellowstone National Park | No season for 2027 |
 
-## Campsite count missing or sources disagree (292)
+## Campsite count missing or sources disagree (288)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -789,17 +788,13 @@ None.
 | Rush (St. Joe) (`rg-258696`) | Buffalo National River | No campsite count |
 | Spring Creek (`rg-258697`) | Buffalo National River | No campsite count |
 | Aholul Group (`rg-14807`) | Bureau of Land Management | No campsite count |
-| Chimney Creek (`rg-14791`) | Bureau of Land Management | No campsite count |
 | Coon Hollow (`rg-15180`) | Bureau of Land Management | No campsite count |
 | Corn Springs (`rg-15179`) | Bureau of Land Management | No campsite count |
 | Dodge Reservoir (`rg-14887`) | Bureau of Land Management | No campsite count |
 | Equestrian (`rg-14808`) | Bureau of Land Management | No campsite count |
 | Honeydew Creek (`rg-262781`) | Bureau of Land Management | No campsite count |
-| Mattole (`rg-262790`) | Bureau of Land Management | No campsite count |
 | Ramhorn Springs (`rg-14888`) | Bureau of Land Management | No campsite count |
-| Sawtooth Canyon (`rg-274437`) | Bureau of Land Management | No campsite count |
 | Selby (`rg-14805`) | Bureau of Land Management | No campsite count |
-| Steiner Flat Primitive (`rg-15072`) | Bureau of Land Management | No campsite count |
 | T.K. Jones Campground and Boat Launch (`rg-201883`) | Bureau of Land Management | No campsite count |
 | Walker Pass (`rg-14790`) | Bureau of Land Management | No campsite count |
 | Wiley's Well (`rg-15181`) | Bureau of Land Management | No campsite count |

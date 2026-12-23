@@ -100,7 +100,7 @@ function campMini(c,d){const f=factsOf(c);return `<li><button type="button" data
 function parkDetail(p,{inMap}){
   const on=visited.has(p.id),fav=favs.has(p.id),near=nearbyCamps(p),[a,b]=theme(p.icon);
   const passes=p.kind==="ca"?`<ul class="passlist">${PASSES.map(ps=>{const [k,t]=passCell(ps.parks[p.key]);return `<li class="${k}"><b>${esc(ps.name)}</b><span>${esc(t)}</span>${mine[ps.id]&&mine[ps.id].own?`<em>You hold this</em>`:""}</li>`}).join("")}</ul>`
-    :`<p class="dnote">California state park passes don't apply here: this is a federal park.</p>`;
+    :"";
   return `<article class="dt" style="--a:${a};--b:${b}">
   <div class="dt-hero">${heroTop(inMap)}
     ${p.np&&BADGES.has(p.code)?`<span class="dt-badge">${BADGES.svg(p.code)}</span>`:`<span class="dt-glyph">${ico(p.icon)}</span>`}
@@ -116,7 +116,7 @@ function parkDetail(p,{inMap}){
       <a class="iconbtn" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Official page (opens in a new tab)">${ico("ext")}</a>
     </div>
     ${sec("About",`<dl class="facts">${row("Don't miss",esc(p.hl||"Not listed"))}${row("Designation",esc(p.d))}${row(p.states.length>1?"States":"State",esc(p.states.join(", ")))}${row("Nearest town",esc(p.city||"Not listed"))}${row("Map point",p.approx?"Approximate: this unit spans many sites":"Park location")}</dl>`)}
-    ${sec("Passes",passes)}
+    ${p.kind==="ca"?sec("Passes",passes):""}
     ${sec("Camping nearby",near.length?`<ul class="mini">${near.map(({c,d})=>campMini(c,d)).join("")}</ul>`:`<p class="dnote">No campgrounds within 28 miles in our data. Camping data covers California and southern Oregon.</p>`)}
     ${sec("Your trip",`<dl class="facts">${row("Visited",on?"Yes":"Not yet")}${row("Saved",fav?"Yes":"No")}</dl>`)}
     <p class="dfoot"><a href="${esc(p.url)}" target="_blank" rel="noopener">${p.kind==="nps"?"Official NPS page":/parks\.ca\.gov/.test(p.url)?"Official park page":"Search for the official page"} ${ico("ext")}</a></p>
