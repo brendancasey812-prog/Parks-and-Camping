@@ -196,6 +196,7 @@ function bookLink(s,sys,src){
 }
 /* M/D/YY or M/D/YYYY inside text from an official page -> MM/DD/YYYY (the site's date format) */
 const mdyAll=t=>String(t).replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/g,(m,a,b,c)=>a.padStart(2,"0")+"/"+b.padStart(2,"0")+"/"+(c.length===2?"20"+c:c)).replace(/(\d{4})-(\d{2}\/)/g,"$1 – $2");
+const AGENCY={NPS:"National Park Service",USFS:"Forest Service",BLM:"Bureau of Land Management",USACE:"U.S. Army Corps of Engineers",BOR:"Bureau of Reclamation","NPS / USFS / BLM":"National Park Service, Forest Service and BLM"};
 const CONF={good:"Verified",check:"Needs checking",assumed:"Not yet researched (default rule)"};
 const ruleLine=s=>s.system==="fcfs"&&s.rule.kind==="none"?"No reservations: first come, first served":unconf(s)?((SYS[s.system]||{}).name||"Booking site")+": booking window not published":E.ruleText(s.rule);
 
@@ -220,7 +221,7 @@ function facts(s){
     peak:peakTxt(s)||"Not published",
     walk:(s.walkup?WALK[s.walkup]||s.walkup:"Not published")+(s.walkupNote?": "+s.walkupNote:""),walkLabel:s.walkup?WALK[s.walkup]||s.walkup:"",walkNote:s.walkupNote||"",
     sites:s.sites!=null?String(s.sites):"Not published",sitesNote:s.sitesNote||"",
-    city:s.city||"Not published",park:s.park||"Not published",region:s.region||"Not published",agency:s.agency||"Not published",
+    city:s.city||"Not published",park:s.park||"Not published",region:s.region||"Not published",agency:AGENCY[s.agency]||s.agency||"Not published",
     system:sys.name||"Not published",book:bookLink(s,sys,src),bookSite:bookSite(s,sys,src),
     alerts:(window.ALERTS||{})[s.id]||[],notes:s.notes||"",
     checked:isoMdy(String(s.updated||window.DATA_CHECKED||todayPT()).slice(0,10)),conf:CONF[s.conf]||"Not yet researched",

@@ -21,6 +21,7 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 
 ## Display decisions
 - Campground status on the map and lists: Sites open, Not released yet, First come, Booked up, Closed, No info (never "Likely" or "Not checked").
+- Camping map has a second filter row, "Managed by": Everyone, National parks, State parks, Forest Service, BLM, Army Corps & Reclamation. Campgrounds cover every state (national parks nationwide; all agencies in California and Oregon).
 - National park (NPS) details have no Passes section: the passes are California state park passes.
 - Campground items in the Atlas do not show "Busiest" / peak season (no Busiest tile, no busiest tint on the
   month strip). Keep it that way when adding or changing campground views.
