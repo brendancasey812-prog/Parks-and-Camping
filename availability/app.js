@@ -396,7 +396,7 @@ function nextRelCell(s, part) {
   return esc(fmtDOnly(r.at));
 }
 const shortRule = s => { const r = s.rule, k = r.kind, pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
-  const t = k === "rolling" ? pl(r.months, "month") + " ahead, daily" : k === "days" ? pl(r.days, "day") + " ahead, daily" : k === "monthly" ? "Monthly on the " + r.blockStart + "th, " + pl(r.monthsAhead, "month") + " ahead"
+  const t = k === "rolling" ? pl(r.months, "month") + " ahead, daily" : k === "days" ? pl(r.days, "day") + " ahead, daily" : k === "monthly" ? "Monthly on the " + r.blockStart + ((n => n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th")(r.blockStart)) + ", " + pl(r.monthsAhead, "month") + " ahead"
     : k === "block" ? (r.season ? "Whole season at once" : "In blocks") : k === "lottery" ? "Lottery" : s.system === "fcfs" ? "First-come only" : "Not known";
   return unconf(s) ? "Not published" : t; };
 const bookYN = s => { const b = bookOf(s); if (b.k !== "Yes" && alwaysOpen(s) && (s.system === "fcfs" || b.k === "Not checked" || /first/i.test(b.k))) return "Yes"; return b.k === "Yes" ? "Yes" : b.k === "Likely (not checked)" || b.k === "Not checked" ? "No info" : "No"; };   // three answers: Yes, No, No info
@@ -429,7 +429,7 @@ function show() {
   $("#q").value = R.v === "permits" ? (CC.permitQuery ? CC.permitQuery() : "") : st.q;
   closeNav(); render();
   const titles = { parks: "Parks", permits: "Permits and lotteries", data: "Data and edits", park: "" };
-  document.title = (R.v === "park" ? (ALLPARKS.find(p => p.key === R.key) || { name: "Park" }).name : titles[R.v]) + " | Campsite release dates, California & Oregon";
+  document.title = (R.v === "park" ? (ALLPARKS.find(p => p.key === R.key) || { name: "Park" }).name : titles[R.v]) + " | Campsite release dates: California, Oregon and U.S. national parks";
 }
 function nav(hash) { if (location.hash === hash) show(); else location.hash = hash; }
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); $("#content").focus({ preventScroll: true }); });

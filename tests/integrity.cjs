@@ -7,7 +7,8 @@
 //   - a Book button that goes to a homepage on Recreation.gov, to a Recreation.gov page that does not open
 //     (RECGOV_DEAD in availability/data/links.js), or to a news/guide site;
 //   - a source or alert link that is a bare agency homepage or a Recreation.gov page that does not open;
-//   - duplicate campground ids, a campground with no map location, or a map location outside California/Oregon;
+//   - duplicate campground ids, a campground with no map location, or a map location outside California/Oregon
+//     (outside the United States for national park campgrounds in other states);
 //   - a data file that the Atlas or the Camping table loads but that is missing, or one loaded by only one of them.
 // Run daily (availability/docs/DAILY-SEARCH.md), before every push to main, and in CI (.github/workflows/checks.yml).
 const fs = require("fs"), path = require("path");
@@ -29,6 +30,11 @@ atl.forEach(f => { try { require(path.join(ROOT, f)); } catch (e) { fails.push("
 window.Engine = require(path.join(ROOT, "availability/engine.js"));
 require(path.join(ROOT, "atlas/campfacts.js"));
 const CF = window.CampFacts, rows = CF.prep(window.SITES), dead = window.RECGOV_DEAD || {}, GEO = window.CAMP_GEO || {};
+// national park campgrounds in other states have their state as the region (tools/build_federal.py STATES)
+const CA_OR_REGIONS = new Set(["Sierra Nevada", "Southern California", "North Coast", "Cascades", "Central Coast", "Desert", "Central Valley",
+  "Bay Area", "Channel Islands", "Statewide", "Oregon Coast", "Columbia River Gorge", "Willamette Valley & Portland", "Central Oregon & Cascades",
+  "Southern Oregon", "Eastern Oregon"]);
+const OUTSIDE_CA_OR = s => s.agency === "NPS" && s.region && !CA_OR_REGIONS.has(s.region);
 
 const DATE = /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, GOOD = /^\d{2}\/\d{2}\/\d{4}$/;
 const INTERNAL = /\bassum|not confirm|unverif|\bTODO\b|\bundefined\b|\bNaN\b|\[object |needs? check/i;
@@ -73,6 +79,7 @@ for (const s of rows.filter(s => !/^sys-/.test(s.id))) {   // sys-* are the book
   // map location
   const g = GEO[s.id];
   if (!g) bad(s, "no map location");
+  else if (OUTSIDE_CA_OR(s)) { if (!(g[0] > 17 && g[0] < 72 && g[1] > -180 && g[1] < -64)) bad(s, "map location outside the United States: " + g.slice(0, 2).join(", ")); }
   else if (!(g[0] > 32 && g[0] < 46.5 && g[1] > -125 && g[1] < -113.5)) bad(s, "map location outside California/Oregon: " + g.slice(0, 2).join(", "));
   else { const r = RG[s.id] || RG["rg-" + (window.RECGOV_MATCH || {})[s.id]];
     if (r && r.lat) { const la = +r.lat, ln = +r.lng, km = Math.hypot(la - g[0], (ln - g[1]) * Math.cos(la * Math.PI / 180)) * 111;

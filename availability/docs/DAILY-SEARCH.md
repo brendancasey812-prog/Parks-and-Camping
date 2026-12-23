@@ -126,8 +126,8 @@ Tahoe Basin use other slugs; find them from www.fs.usda.gov/r05); Oregon (r06) d
 siuslaw, umatilla, umpqua, wallowa-whitman, willamette.
 
 ## Federal campgrounds (Recreation.gov), refreshed each run
-`data/federal.js` lists every California campground on Recreation.gov that is not already a hand-checked row. It is generated, never edited by hand:
-1. `python3 -I tools/fetch_recgov.py <tmp>` (public API, no key; about 2 minutes)
+`data/federal.js` lists every California campground on Recreation.gov, plus every National Park Service campground in the other states (from the RIDB API, organization 128; its region is the state), that is not already a hand-checked row. It is generated, never edited by hand:
+1. `python3 -I tools/fetch_recgov.py <tmp>` (public API, plus RIDB_API_KEY for the nationwide Park Service list; about 15 minutes)
 2. `node tools/current_rows.cjs <tmp>/cur.json`
 3. `python3 -I tools/build_federal.py <tmp>/fed.json <tmp>/cur.json data/federal.js YYYY-MM-DD`
 In the pull request, list campgrounds that were added or dropped and any that changed site count, booking window or closure notice (`git diff data/federal.js`).
