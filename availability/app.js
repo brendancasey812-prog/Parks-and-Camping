@@ -424,7 +424,7 @@ function show() {
   $("#q").value = R.v === "permits" ? (CC.permitQuery ? CC.permitQuery() : "") : st.q;
   closeNav(); render();
   const titles = { parks: "Parks", permits: "Permits and lotteries", data: "Data and edits", park: "" };
-  document.title = (R.v === "park" ? (ALLPARKS.find(p => p.key === R.key) || { name: "Park" }).name : titles[R.v]) + " | Campsite release dates, California & Oregon";
+  document.title = (R.v === "park" ? (ALLPARKS.find(p => p.key === R.key) || { name: "Park" }).name : titles[R.v]) + " | Campsite release dates: California, Oregon and U.S. national parks";
 }
 function nav(hash) { if (location.hash === hash) show(); else location.hash = hash; }
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); $("#content").focus({ preventScroll: true }); });

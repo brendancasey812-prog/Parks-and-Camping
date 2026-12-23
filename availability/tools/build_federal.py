@@ -1,4 +1,5 @@
-# Build availability/data/federal.js: every California campground on Recreation.gov, minus the ones already on the site.
+# Build availability/data/federal.js: every California campground on Recreation.gov, plus every National Park Service
+# campground in the other states (region = the state), minus the ones already on the site.
 # Run from availability/ (Python 3, no packages; Recreation.gov's public API needs no key):
 #   python3 -I tools/fetch_recgov.py /tmp/rg          -> /tmp/rg/fed.json   (about 2 minutes)
 #   node tools/current_rows.cjs /tmp/rg/cur.json
@@ -66,7 +67,21 @@ def inside(x, y, poly):
         if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi: c = not c
         j = i
     return c
+STATES = {"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware",
+  "DC": "Washington, D.C.", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa",
+  "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana", "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan",
+  "MN": "Minnesota", "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire",
+  "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma",
+  "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah",
+  "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
+  "PR": "Puerto Rico", "VI": "U.S. Virgin Islands", "GU": "Guam", "AS": "American Samoa"}
 def region(r):
+    st = (r.get("state") or "").upper()
+    if st == "OR":   # match the Oregon regions the site already uses
+        try: y = float(r.get("latitude"))
+        except Exception: y = 0
+        return "Southern Oregon" if y and y < 43.6 else "Central Oregon & Cascades"
+    if st and st != "CA": return STATES.get(st, st)
     p = (r.get("parent_name") or "")
     if "Channel Islands" in p: return "Channel Islands"
     y, x = r.get("latitude"), r.get("longitude")
@@ -220,7 +235,7 @@ dup = _c.Counter((x["park"], x["name"]) for x in rows)
 for x in rows:
     if dup[(x["park"], x["name"])] > 1: x["name"] += " #" + x["rg"]
 rows.sort(key=lambda x: (x["park"], x["name"]))
-js = ["/* Every California campground listed on Recreation.gov (public search and campground data, read " + DAY + ").",
+js = ["/* Every California campground listed on Recreation.gov, plus every National Park Service campground in the other states (public search, RIDB and campground data, read " + DAY + ").",
       "   Generated; do not edit by hand. Rows already on the site (matched by name and park) are not repeated; they get a",
       "   Recreation.gov link instead (window.RECGOV_MATCH). Season dates come only from the campground's own Recreation.gov",
       "   description, where it states them; otherwise they are left blank (shown as not verified). Peak seasons are not",
