@@ -114,35 +114,42 @@ function parkDetail(p,{inMap}){
     <p class="dfoot"><a href="${esc(p.url)}" target="_blank" rel="noopener">${p.kind==="nps"?"Official NPS page":"Search for the official page"} ${ico("ext")}</a></p>
   </div></article>`}
 
+/* campground card: the same two sections and the same rows, in the same order, for every campground.
+   1 "About this campground": facts that stay true.  2 "Booking": what changes day to day.
+   A row that doesn't apply says "None" or "Not published"; it never disappears. */
 function campDetail(c,{inMap}){
-  const f=factsOf(c),[lab,col]=stOf(c),np=nearestPark(c),nv=v=>!v||v==="Not published"||v==="Not listed";
-  const tile=(k,v,sub="",cls="")=>`<div class="ct ${cls}"><span>${k}</span><b>${nv(v)?`<i class="nv">Not published</i>`:esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`;
-  const nextV=f.next.when||f.next.none,nextSub=f.next.when?f.next.countdown+(f.next.why?" · "+f.next.why:""):(f.next.why||"");
+  const f=factsOf(c),[lab,col]=stOf(c),np=nearestPark(c),fc=c.system==="fcfs"||c.rule.kind==="none";
+  const NP="Not published",val=(v,none=NP)=>!v||v==="Not published"||v==="Not listed"?`<span class="nv">${none}</span>`:esc(v);
+  const r=(k,v,sub="",cls="")=>`<div class="dr ${cls}"><dt>${k}</dt><dd>${v}${sub?`<small>${sub}</small>`:""}</dd></div>`;
   const season=f.first&&f.last&&f.first!==f.last?f.first+" – "+f.last:f.season;
-  const fc=c.system==="fcfs"||c.rule.kind==="none";
-  const rows=[["How booking works",fc?"":f.rule],["Booking opens for "+f.year,f.seasonOpens],["Open on the calendar",f.calRanges.join("; ")],["Walk-up",fc?f.walk.replace(/^Walk-up only: /,"").replace(/^Not published$/,""):f.walk.replace(/^Not published$/,"")],["Nearest town",f.city]]
-    .filter(([,v])=>!nv(v)).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+  const notes=[...f.alerts.map(x=>`<li class="al">${esc(x.t)}${x.u?` <a href="${esc(x.u)}" target="_blank" rel="noopener">Source</a>`:""}</li>`),...(f.notes?[`<li>${esc(f.notes)}</li>`]:[])];
+  const town=[f.city!=="Not published"?f.city:"",f.region!=="Not published"?f.region:""].filter(Boolean).join(" · ");
   return `<article class="dt camp" style="--a:${THEME.camp[0]};--b:${THEME.camp[1]}">
-  <div class="dt-hero">${heroTop(inMap)}
+  <div class="dt-hero slim">${heroTop(inMap)}
     <span class="dt-glyph">${ico("tent")}</span>
-    <p class="eyebrow">${esc(f.agency)} · ${esc(f.region)}</p>
-    <h2>${esc(c.name)}</h2><p class="dsub">${esc(f.park)}</p>
+    <p class="eyebrow">Campground</p>
+    <h2>${esc(c.name)}</h2>
   </div>
   <div class="dt-body">
-    <p class="cstatus" style="--s:${col}"><i></i><b>${esc(lab)}</b>${(f.next.when&&/opens /i.test(f.status.n))||(fc&&/^no reservations$/i.test(f.status.n))?"":`<span>${esc(f.status.n)}</span>`}</p>
-    <div class="ctiles">
-      ${fc?tile("Reservations","None: first come, first served","","wide hi"):tile("Next release",nextV,nextSub,"wide hi")+tile("Nights it opens",f.next.nights||"",f.next.nights?"arrival dates that go on sale":"")+tile("Bookable now through",f.thru)}
-      ${tile("Season "+f.year,season,f.seasonNote)}
-      ${tile("Campsites",f.sites)}
-    </div>
-    ${monthStrip(c)}
-    <div class="acts">
-      ${f.book?`<a class="btn primary" href="${esc(f.book)}" target="_blank" rel="noopener">${ico("ext")}${c.system==="fcfs"||c.rule.kind==="none"?"Official page":"Book on "+esc(f.system)}</a>`:""}
-      ${!inMap?`<button class="iconbtn" type="button" data-act="showcamp" data-id="${esc(c.id)}" aria-label="Show on map">${ico("pin")}</button>`:""}
-    </div>
-    ${rows?`<dl class="facts slim">${rows}</dl>`:""}
-    ${f.alerts.length?`<div class="calert"><b>Alerts</b><ul>${f.alerts.map(x=>`<li>${esc(x.t)}${x.u?` <a href="${esc(x.u)}" target="_blank" rel="noopener">Source</a>`:""}</li>`).join("")}</ul></div>`:""}
-    ${f.notes?`<p class="dtext cnote">${esc(f.notes)}</p>`:""}
+    <section class="dsec2"><h3>About this campground</h3><dl class="dlist">
+      ${r("Park",val(f.park))}
+      ${r("Managed by",val(f.agency))}
+      ${r("Nearest town",val(town))}
+      ${r("Campsites",val(f.sites))}
+      ${r("Season "+f.year,val(season),f.seasonNote?esc(f.seasonNote):"")}
+      ${r("Walk-up",val(f.walkLabel),f.walkNote?esc(f.walkNote):"")}
+      ${r("Notes and alerts",notes.length?`<ul class="dnotes">${notes.join("")}</ul>`:`<span class="nv">None</span>`)}
+    </dl></section>
+    <section class="dsec2"><h3>Booking</h3><dl class="dlist">
+      ${r("Bookable now",`<span class="pill" style="--s:${col}"><i></i>${esc(lab)}</span>`,f.status.n?esc(f.status.n):"")}
+      ${r("Bookable through",fc?`<span class="nv">None: no reservations</span>`:val(f.thru))}
+      ${r("Next release",f.next.when?`<b>${esc(f.next.when)}</b>`:`<span class="nv">${esc(fc?"None: no reservations":f.next.none)}</span>`,f.next.when?esc(f.next.countdown+(f.next.why?" · "+f.next.why:"")):(f.next.why?esc(f.next.why):""),"hi")}
+      ${r("Nights it opens",f.next.nights?esc(f.next.nights):`<span class="nv">None</span>`)}
+      ${r("Booking opens for "+f.year,f.seasonOpens?esc(f.seasonOpens):`<span class="nv">${fc?"None: no reservations":"Same as the next release, or already open"}</span>`)}
+      ${r("How it books",esc(fc?"No reservations: first come, first served":f.rule),fc?"":esc(f.system))}
+    </dl>
+    <div class="acts">${f.book?`<a class="btn primary" href="${esc(f.book)}" target="_blank" rel="noopener">${ico("ext")}${fc?"Official page":"Book on "+esc(f.system)}</a>`:`<span class="nv">No booking link</span>`}
+      ${!inMap?`<button class="iconbtn" type="button" data-act="showcamp" data-id="${esc(c.id)}" aria-label="Show on map">${ico("pin")}</button>`:""}</div></section>
     ${np?`<ul class="mini cpark"><li><button type="button" data-park-go="${esc(np.p.id)}">${badge(np.p,"sm")}<span>${esc(np.p.full)}<small>Nearby park · ${Math.round(np.d*0.621)} mi</small></span></button></li></ul>`:""}
     <details class="csrc"><summary>Checked ${esc(f.checked)} · ${esc(f.conf)}${f.sources.length?` · Sources (${f.sources.length})`:""}</summary>
       ${f.sources.length?`<ul class="srcs">${f.sources.slice(0,8).map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t||x.u)}</a></li>`).join("")}</ul>`:""}</details>

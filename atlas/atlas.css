@@ -588,3 +588,27 @@ h1 em{font-weight:300}
 .csrc summary::after{content:" ▾"}.csrc[open] summary::after{content:" ▴"}
 .csrc .srcs{margin-top:8px}
 @media (max-width:760px){#v-map:has(.side[data-s=full]) .leaflet-top,#v-map:has(.side[data-s=full]) .legend{display:none}}
+
+/* fixed two-section campground card */
+.dt-hero.slim{padding:56px 22px 16px;min-height:0}
+.dt-hero.slim h2{font-size:28px}
+.dt-hero.slim .dt-glyph .ic{width:110px;height:110px}
+.dsec2{margin-top:14px}
+.dsec2>h3{margin:0 0 8px!important;display:flex;align-items:center;gap:8px}
+.dsec2>h3::after{content:"";flex:1;height:1px;background:var(--line2)}
+.dlist{margin:0;border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.dr{display:grid;grid-template-columns:128px 1fr;border-top:1px solid var(--line)}
+.dr:first-child{border-top:0}
+.dr dt{padding:10px 12px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:rgba(255,255,255,.025);border-right:1px solid var(--line)}
+.dr dd{margin:0;padding:10px 12px;font-size:14px;line-height:1.4;min-width:0}
+.dr dd small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.dr.hi dd{background:linear-gradient(135deg,rgba(155,225,93,.12),rgba(0,227,174,.05))}
+.dr.hi dt{color:var(--acc)}
+.dr.hi dd b{font:500 17px/1.3 var(--serif)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--s)}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--s)}
+.dnotes{margin:0;padding-left:16px;display:grid;gap:6px;font-size:13.5px}
+.dnotes .al{color:#f5d7a8}.dnotes a{color:var(--acc)}
+.dt.camp .months{margin:10px 0 0}
+.dt.camp .acts{margin:12px 0 4px}
+@media (max-width:760px){.dr{grid-template-columns:112px 1fr}.dt-hero.slim{padding-top:52px}}

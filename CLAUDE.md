@@ -21,9 +21,11 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 ## Display decisions
 - Campground items in the Atlas do not show "Busiest" / peak season (no Busiest tile, no busiest tint on the
   month strip). Keep it that way when adding or changing campground views.
-- Campground cards stay slim: one status line, a grid of key facts (next release, nights it opens, bookable now
-  through, season, campsites), then only the facts that are known. Don't repeat what the header or the Book
-  button already says.
+- Every campground card has the same two sections and the same rows, in the same order; a row that doesn't apply
+  says "None" or "Not published" and never disappears. Both sections are matching label/value lists with grid lines.
+  1. About this campground (first): Park, Managed by, Nearest town, Campsites, Season, Walk-up, Notes and alerts.
+  2. Booking: Bookable now, Bookable through, Next release, Nights it opens, Booking opens for <season>, How it
+     books; then the Book button. No month strip and no "Open on the calendar" row.
 
 ## Tests (run before any push to main)
 - `availability/`: `node tests/engine.test.cjs` and `NODE_PATH=/opt/node-tools/node_modules node tests/ui.cjs`

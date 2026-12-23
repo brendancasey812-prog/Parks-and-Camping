@@ -172,7 +172,7 @@ function facts(s){
     season:e?(e.raw?e.first:e.first===e.last?e.first:e.first+" – "+(e.last||"Not published")):"Not published",
     seasonNote:e&&(e.k==="est"||e.k==="typ")?"Estimated from past years":e&&e.k==="obs"?"From the booking calendar":e&&e.k==="cal"?"From the live booking calendar":"",
     peak:peakTxt(s)||"Not published",
-    walk:(s.walkup?WALK[s.walkup]||s.walkup:"Not published")+(s.walkupNote?": "+s.walkupNote:""),
+    walk:(s.walkup?WALK[s.walkup]||s.walkup:"Not published")+(s.walkupNote?": "+s.walkupNote:""),walkLabel:s.walkup?WALK[s.walkup]||s.walkup:"",walkNote:s.walkupNote||"",
     sites:s.sites!=null?String(s.sites)+(s.sitesNote?" ("+s.sitesNote+")":""):"Not published",
     city:s.city||"Not published",park:s.park||"Not published",region:s.region||"Not published",agency:s.agency||"Not published",
     system:sys.name||"Not published",book:src[0]?src[0].u:sys.url||"",
