@@ -61,4 +61,7 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 ## Scheduled jobs
 - Daily campsite data (7:30 AM PT): follows `availability/docs/DAILY-SEARCH.md`, opens "Campsite data update YYYY-MM-DD".
 - Weekly Atlas map data (Sundays 3:41 AM PT): follows `atlas/tools/README.md`, opens "Atlas map data update YYYY-MM-DD".
-- Both only change data files and never merge their pull requests.
+- Daily site integrity check (10:17 AM PT): runs every test on main and on the day's data pull request, re-checks booking
+  rules and links against official sources, confirms the live site is current, comments a verdict on the data PR
+  ("Safe to merge" / "Do not merge yet") and sends the owner a short report. It never changes or pushes anything.
+- The data jobs only change data files and never merge their pull requests.
