@@ -7,21 +7,22 @@ const ROOT=path.join(__dirname,"..","..");
 global.window=globalThis;
 const R=p=>require(path.join(ROOT,p));
 ["data/details.js","availability/data/sites.js","availability/data/roster.js","availability/data/seasons.js","availability/data/campgrounds.js",
- "availability/data/federal.js","availability/data/oregon.js","availability/data/windows.js","availability/data/camp-geo.js","availability/data/bookable.js",
- "availability/data/observed.js","availability/data/yose-history.js","availability/data/alerts.js","availability/data/links.js"].forEach(R);
+ "availability/data/federal.js","availability/data/oregon.js","availability/data/windows.js","availability/data/verified.js","availability/data/camp-geo.js","availability/data/bookable.js",
+ "availability/data/observed.js","availability/data/yose-history.js","availability/data/alerts.js","availability/data/links.js","availability/data/towns.js"].forEach(R);
 window.Engine=R("availability/engine.js");R("atlas/campfacts.js");
 const CF=window.CampFacts,today=process.argv[2]||CF.todayPT(),GEO=window.CAMP_GEO||{},BK=window.BOOKABLE||{};
 const rows=CF.prep(window.SITES).filter(s=>!/^sys-/.test(s.id));
 const NP="Not published",soon=new Date(Date.now()+60*864e5);
 const S={};const add=(sec,s,detail,extra={})=>{(S[sec]=S[sec]||[]).push({id:s.id,name:s.name,park:s.park,detail,...extra})};
-for(const s of rows){const f=CF.facts(s),note=String(s.notes||""),nextSoon=f.next.at&&f.next.at<soon;
+for(const s of rows.filter(s=>s.status!=="closed"&&!/^sys-/.test(s.id))){const f=CF.facts(s),note=String(s.notes||""),nextSoon=f.next.at&&f.next.at<soon;
   if((s.check||[]).includes("rule")||/assum/i.test(note))add("rule",s,(f.rule||"")+(note&&/assum/i.test(note)?" · note: "+note:""),{soon:nextSoon,when:f.nextDate});
+  if((window.GUIDE_SOURCED||[]).includes(s.id))add("notes",s,"Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page");
   if(s.system==="rec"&&!f.bookSite)add("unverified",s,"Marked as booked on Recreation.gov, but no Recreation.gov listing matched");
   if((s.rule.kind==="none"&&s.system!=="fcfs")||/not verified|unverified/i.test(note))add("unverified",s,s.rule.kind==="none"?"Booking rule not known":note);
   const B=s.rg&&BK[s.rg];if(s.rg&&(!B||B.st==="err"))add("calendar",s,B?"Calendar read failed":"No reading for Recreation.gov "+s.rg);
   if(f.season===NP)add("season",s,"No season for "+f.year);
   else{const ys=(String(f.season).match(/\b20\d\d\b/g)||[]).map(Number);if(ys.length&&Math.max(...ys)<f.year)add("season",s,"Season shown is from "+Math.max(...ys)+": "+f.season)}
-  if(f.sites===NP)add("sites",s,"No campsite count");else if(/lists \d|\d+ vs|disagree/i.test(f.sitesNote))add("sites",s,"Counts disagree: "+f.sitesNote);
+  if(f.sites===NP)add("sites",s,"No campsite count");else if(/(dyrt|hipcamp|aaa|campendium|campflare)\b[^;]*lists \d/i.test(f.sitesNote))add("sites",s,"Counts disagree: "+f.sitesNote);
   if(f.city===NP||/national park|national forest|state park/i.test(f.city))add("town",s,f.city===NP?"No nearest town":"Nearest town is a park name: "+f.city);
   const g=GEO[s.id],rl=parseFloat(s.lat),rn=parseFloat(s.lng);
   if(g&&isFinite(rl)&&(Math.abs(g[0]-rl)>0.5||Math.abs(g[1]-rn)>0.5))add("location",s,`Row says ${rl.toFixed(3)}, ${rn.toFixed(3)}; map location ${g[0]}, ${g[1]}`);

@@ -36,6 +36,11 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   `availability/data/links.js` (built by `availability/tools/build_links.cjs`) fixes Recreation.gov pages that don't
   open and replaces bare agency homepages with each park's own page.
 
+- Data overlays (generated; edit the tool, not the file): `availability/data/verified.js` (`tools/verify_rules.cjs`:
+  booking rules, closures and campsite counts confirmed from official pages, each with its quoted sentence),
+  `availability/data/towns.js` (`tools/build_towns.cjs`: nearest town from USGS GNIS), `availability/data/links.js`.
+  Guide, blog and news sites are never a source; `links.js` drops them and the tracker lists the rows to re-confirm.
+
 ## Tests (run before any push to main)
 - `availability/`: `node tests/engine.test.cjs` and `NODE_PATH=/opt/node-tools/node_modules node tests/ui.cjs`
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/regression.cjs` (about a minute; `--only=<blocks>`).

@@ -16,12 +16,18 @@ window.RC_PARKS = {"Angel Island State Park":"https://www.reservecalifornia.com/
     if (/^https:\/\/www\.(parks\.ca\.gov|nps\.gov)\/?$/.test(x.u || "") && P[s.park]) return Object.assign({}, x, { t: x.t + ": " + s.park, u: P[s.park] });
     return x;
   };
-  Object.values(window.SEASONS || {}).forEach(r => { if (r && r.src) r.src = r.src.map(x => fix({ park: "" }, x)); });
+  // sources must be official: a guide, blog or news page is dropped when an official source remains (the tracker
+  // lists those rows so the daily run re-confirms their facts from the official page)
+  const OFF = /^https:\/\/([a-z0-9-]+\.)*(gov|reservecalifornia\.com|reserveamerica\.com|travelyosemite\.com|hearstcastle\.org|ebparks\.org|islandpackers\.com|mendocinowoodlands\.org)(\/|$)/;
+  const clean = l => { if (!l.some(x => x.u && OFF.test(x.u))) return l; return l.filter(x => !x.u || OFF.test(x.u)); };
+  window.GUIDE_SOURCED = [];
+  Object.entries(window.SEASONS || {}).forEach(([id, r]) => { if (r && r.src) { const a = r.src.map(x => fix({ park: "" }, x)), b = clean(a); if (b.length < a.length) window.GUIDE_SOURCED.push(id); r.src = b; } });
   S.forEach(s => {
     if (!s.sources) return;
     let src = s.sources.map(x => fix(s, x));
     src = src.filter((x, i) => src.findIndex(y => y.u === x.u) === i);
     if (src.some(x => !HOME.test(x.u))) src = src.filter(x => !HOME.test(x.u));
-    s.sources = src;
+    const c = clean(src); if (c.length < src.length) window.GUIDE_SOURCED.push(s.id);
+    s.sources = c;
   });
 })();
