@@ -1,0 +1,61 @@
+# Site checks: run on every push to main and on every pull request (including the daily and weekly data updates),
+# so a red X shows on the pull request before it is merged. The live check then confirms GitHub Pages published it.
+name: Site checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_PATH: /tmp/pw/node_modules
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Card integrity (every campground card complete, clean, official links)
+        run: node tests/integrity.cjs
+      - name: Release engine
+        working-directory: availability
+        run: node tests/engine.test.cjs
+      - name: Install a browser for the page tests
+        run: |
+          npm install --prefix /tmp/pw playwright@1.63.0 --no-save --silent
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
+      - name: Atlas matches the Camping table on every campground
+        run: node tests/atlas.cjs
+      - name: Camping app page tests
+        working-directory: availability
+        run: node tests/ui.cjs
+      - name: Whole-site regression (the flaky "List" check is retried once)
+        run: node tests/regression.cjs || node tests/regression.cjs
+
+  live:
+    # After a push to main, wait for GitHub Pages and confirm the live site serves this exact version.
+    if: github.event_name == 'push'
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Live site serves this commit
+        run: |
+          BASE=https://brendancasey812-prog.github.io/Parks-and-Camping
+          WANT=$(grep -o 'const V="[^"]*"' sw.js)
+          for i in $(seq 1 20); do
+            GOT=$(curl -s "$BASE/sw.js?$(date +%s)" | grep -o 'const V="[^"]*"' || true)
+            [ "$GOT" = "$WANT" ] && break; sleep 30
+          done
+          echo "repo: $WANT  live: $GOT"; [ "$GOT" = "$WANT" ] || { echo "Live site did not update"; exit 1; }
+          fail=0
+          for f in index.html atlas/index.html atlas/atlas.js atlas/campfacts.js availability/index.html availability/app.js availability/data/links.js availability/data/sites.js; do
+            a=$(sha1sum < "$f"); b=$(curl -s "$BASE/$f?$(date +%s)" | sha1sum)
+            if [ "$a" = "$b" ]; then echo "ok   $f"; else echo "DIFF $f"; fail=1; fi
+          done
+          exit $fail

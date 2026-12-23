@@ -31,7 +31,7 @@ const BADGES=window.BADGES||{NP63:[],SHORT:{},has:()=>false,svg:()=>""};
 const nps=(window.PARKS_RAW||[]).map(r=>{const det=NDET[r[5]]||[];const np=BADGES.NP63.length?BADGES.NP63.includes(r[5]):r[1]==="National Park";
   return {id:r[5],kind:"nps",name:r[0],d:r[1],np,states:r[2],lat:r[3],lng:r[4],code:r[5],url:r[6],approx:!!r[7],city:det[0]||"",hl:det[1]||"",blurb:np?BLURB[NB(r[0])]||BLURB[NB(r[0].replace(/^National Park of /,""))]||"":""}});
 const ca=(window.CA_PARKS||[]).map(r=>({id:"CA:"+r[0]+"|"+r[1],key:r[0]+"|"+r[1],kind:"ca",name:r[0],d:r[1],np:false,states:["CA"],city:r[2],lat:r[3],lng:r[4],hl:r[5],approx:!!r[6],
-  url:"https://www.google.com/search?q="+encodeURIComponent(r[0]+" "+r[1]+" California State Parks")}));
+  url:(window.PARK_PAGES||{})[r[0]+" "+r[1]]||"https://www.google.com/search?q="+encodeURIComponent(r[0]+" "+r[1]+" California State Parks")}));
 const parks=[...nps,...ca].filter(p=>p.lat!=null&&p.lng!=null);
 parks.forEach(p=>{p.icon=iconFor(p);p.th=OF[p.icon]||"forest";p.full=p.np?p.name+" National Park":p.name;});
 const byId=new Map(parks.map(p=>[p.id,p]));
@@ -111,7 +111,7 @@ function parkDetail(p,{inMap}){
     ${sec("Passes",passes)}
     ${sec("Camping nearby",near.length?`<ul class="mini">${near.map(({c,d})=>campMini(c,d)).join("")}</ul>`:`<p class="dnote">No campgrounds within 28 miles in our data. Camping data covers California and southern Oregon.</p>`)}
     ${sec("Your trip",`<dl class="facts">${row("Visited",on?"Yes":"Not yet")}${row("Saved",fav?"Yes":"No")}</dl>`)}
-    <p class="dfoot"><a href="${esc(p.url)}" target="_blank" rel="noopener">${p.kind==="nps"?"Official NPS page":"Search for the official page"} ${ico("ext")}</a></p>
+    <p class="dfoot"><a href="${esc(p.url)}" target="_blank" rel="noopener">${p.kind==="nps"?"Official NPS page":/parks\.ca\.gov/.test(p.url)?"Official park page":"Search for the official page"} ${ico("ext")}</a></p>
   </div></article>`}
 
 /* campground card: the same two sections and the same rows, in the same order, for every campground.
@@ -146,7 +146,7 @@ function campDetail(c,{inMap}){
       ${r("Booking opens for "+f.nextYr,f.opensNext?esc(f.opensNext):`<span class="nv">${fc?"None: no reservations":"Not published"}</span>`)}
       ${r("How it books",esc(fc?"No reservations: first come, first served":f.rule),fc?"":esc(f.system))}
     </dl>
-    <div class="acts">${f.book?`<a class="btn primary" href="${esc(f.book)}" target="_blank" rel="noopener">${ico("ext")}${fc?"Official page":"Book on "+esc(f.system)}</a>`:`<span class="nv">No booking link</span>`}
+    <div class="acts">${f.book?`<a class="btn primary" href="${esc(f.book)}" target="_blank" rel="noopener">${ico("ext")}${f.bookSite?"Book on "+esc(f.bookSite):"Official page"}</a>`:`<span class="nv">No booking link</span>`}
       ${!inMap?`<button class="iconbtn" type="button" data-act="showcamp" data-id="${esc(c.id)}" aria-label="Show on map">${ico("pin")}</button>`:""}</div></section>
     ${np?`<ul class="mini cpark"><li><button type="button" data-park-go="${esc(np.p.id)}">${badge(np.p,"sm")}<span>${esc(np.p.full)}<small>Nearby park · ${Math.round(np.d*0.621)} mi</small></span></button></li></ul>`:""}
     <details class="csrc"><summary>Checked ${esc(f.checked)}${f.sources.length?` · Sources (${f.sources.length})`:""}</summary>

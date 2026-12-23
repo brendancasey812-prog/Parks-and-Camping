@@ -7,10 +7,10 @@ Built 12/22/2026 by `availability/tools/build_tracker.cjs` from the same data as
 | Map location doesn't match the row | 2 |
 | Alerts that have ended | 0 |
 | Live booking calendar not read | 1 |
-| Booking rule not verified or not known | 13 |
+| Booking rule not verified or not known | 17 |
 | Booking rule or release time assumed | 104 |
 | Notes that still need confirming | 5 |
-| Season not published | 111 |
+| Season not published | 121 |
 | Campsite count missing or sources disagree | 146 |
 | Nearest town missing or generic | 82 |
 
@@ -28,6 +28,10 @@ Wrong locations, ended alerts and unread calendars, then assumed rules at campgr
 | Glacier Point Ski Hut (winter) (`yose-glacier-point-ski-hut`) | Yosemite National Park | Booking rule not known |
 | Merced Lake High Sierra Camp (`yose-hsc-merced-lake`) | Yosemite National Park | Booking rule not known |
 | Vogelsang High Sierra Camp (`yose-hsc-vogelsang`) | Yosemite National Park | Booking rule not known |
+| South Fork (`nps-sequoia-kings-canyon-national-parks-south-fork`) | Sequoia & Kings Canyon National Parks | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
+| Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
+| Devils Postpile Campground (`nps-devils-postpile-national-monument-devils-postpile-campground`) | Devils Postpile National Monument | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
+| Juniper Lake (`nps-lassen-volcanic-national-park-butte-juniper-lake`) | Lassen Volcanic National Park | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | Booking rule not known |
 | Group Campsites (`sp-colusa-sacramento-river-state-recreation-area-group-campsites`) | Colusa-Sacramento River State Recreation Area | Booking rule not known |
@@ -35,15 +39,11 @@ Wrong locations, ended alerts and unread calendars, then assumed rules at campgr
 | Placerita Canyon Group Camp (`sp-placerita-canyon-state-park-placerita-canyon-group-camp`) | Placerita Canyon State Park | Booking rule not known |
 | Mendocino Woodlands group camps (`sp-mendocino-woodlands-state-park-mendocino-woodlands-group-camps`) | Mendocino Woodlands State Park | Booking rule not known |
 | Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | Booking rule not known |
-| Medicine Lake Recreation Area (`rg-255303`) | Modoc National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) · next release 01/01/2027 |
-| Patterson Guard Station (`rg-10229798`) | Modoc National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) · next release 01/01/2027 |
-| Bear Basin Lookout and Cabin (`rg-234262`) | Six Rivers National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) · next release 01/01/2027 |
-| Wrights Lake Equestrian (`rg-251578`) | Eldorado National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) · next release 01/05/2027 |
-| Santa Rosa Island Backcountry Beach Camping (`rg-261700`) | Channel Islands National Park | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) · next release 02/01/2027 |
-| American Canyon (`rg-10323767`) | Los Padres National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) · next release 02/01/2027 |
-| East Meadow (`rg-232767`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) · next release 02/01/2027 |
-| Findley (`rg-232757`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) · next release 02/01/2027 |
-| Fir Top (`rg-232756`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) · next release 02/01/2027 |
+| Medicine Lake Recreation Area (`rg-255303`) | Modoc National Forest | 6 months ahead, new day opens daily at 7:00 AM PT · next release 01/01/2027 |
+| Patterson Guard Station (`rg-10229798`) | Modoc National Forest | 6 months ahead, new day opens daily at 7:00 AM PT · next release 01/01/2027 |
+| Bear Basin Lookout and Cabin (`rg-234262`) | Six Rivers National Forest | 6 months ahead, new day opens daily at 7:00 AM PT · next release 01/01/2027 |
+| Wrights Lake Equestrian (`rg-251578`) | Eldorado National Forest | 6 months ahead, new day opens daily at 7:00 AM PT · next release 01/05/2027 |
+| Santa Rosa Island Backcountry Beach Camping (`rg-261700`) | Channel Islands National Park | 6 months ahead, new day opens daily at 7:00 AM PT · next release 02/01/2027 |
 
 ## Map location doesn't match the row (2)
 
@@ -62,16 +62,20 @@ None.
 |---|---|---|
 | Lake (`rg-233734`) | Angeles National Forest | Calendar read failed |
 
-## Booking rule not verified or not known (13)
+## Booking rule not verified or not known (17)
 
 | Campground | Park | Detail |
 |---|---|---|
 | Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | Booking rule not known |
 | Group Campsites (`sp-colusa-sacramento-river-state-recreation-area-group-campsites`) | Colusa-Sacramento River State Recreation Area | Booking rule not known |
+| Devils Postpile Campground (`nps-devils-postpile-national-monument-devils-postpile-campground`) | Devils Postpile National Monument | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
 | Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | Booking rule not known |
+| Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
+| Juniper Lake (`nps-lassen-volcanic-national-park-butte-juniper-lake`) | Lassen Volcanic National Park | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
 | Mendocino Woodlands group camps (`sp-mendocino-woodlands-state-park-mendocino-woodlands-group-camps`) | Mendocino Woodlands State Park | Booking rule not known |
 | Placerita Canyon Group Camp (`sp-placerita-canyon-state-park-placerita-canyon-group-camp`) | Placerita Canyon State Park | Booking rule not known |
 | Azalea (`seki-azalea`) | Sequoia & Kings Canyon National Parks | Summer is reservation-only; release rule not verified. |
+| South Fork (`nps-sequoia-kings-canyon-national-parks-south-fork`) | Sequoia & Kings Canyon National Parks | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | Booking rule not known |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
 | Glacier Point Ski Hut (winter) (`yose-glacier-point-ski-hut`) | Yosemite National Park | Booking rule not known |
@@ -84,110 +88,110 @@ None.
 
 | Campground | Park | Detail |
 |---|---|---|
-| Horton Creek (`rg-10007458`) | Alabama Hills (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Lightning Point Group (`rg-234553`) | Angeles National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Meadow Group (`rg-233366`) | Angeles National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Vern Whitaker Horse Camp (`sp-borrego-vern-whitaker-horse-camp`) | Anza-Borrego Desert State Park | 6 months ahead, new day opens daily at 8:00 AM PT (assumed) |
-| San Joaquin River Gorge Camping (`rg-10393446`) | Bakersfield Field Office (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Butano Trail Camp (`sp-butano-state-park-butano-trail-camp`) | Butano State Park | 6 months ahead, new day opens daily at 8:00 AM PT (assumed) |
+| Horton Creek (`rg-10007458`) | Alabama Hills (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Lightning Point Group (`rg-234553`) | Angeles National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Meadow Group (`rg-233366`) | Angeles National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Vern Whitaker Horse Camp (`sp-borrego-vern-whitaker-horse-camp`) | Anza-Borrego Desert State Park | 6 months ahead, new day opens daily at 8:00 AM PT |
+| San Joaquin River Gorge Camping (`rg-10393446`) | Bakersfield Field Office (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Butano Trail Camp (`sp-butano-state-park-butano-trail-camp`) | Butano State Park | 6 months ahead, new day opens daily at 8:00 AM PT |
 | Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | No advance booking / rule not known |
-| Santa Rosa Island Backcountry Beach Camping (`rg-261700`) | Channel Islands National Park | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Landing Cove (`nps-channel-islands-national-park-santa-barbara-island-landing-cove`) | Channel Islands National Park (Santa Barbara Island) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Falcon Group (`rg-231947`) | Cleveland National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Devils Postpile Campground (`nps-devils-postpile-national-monument-devils-postpile-campground`) | Devils Postpile National Monument | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Loon Lake Chalet (`rg-232348`) | Eldorado National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Lovers Leap (`rg-10373442`) | Eldorado National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Van Vleck Bunkhouse (`rg-233104`) | Eldorado National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Wrights Lake Equestrian (`rg-251578`) | Eldorado National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Boat-in Campground (`sp-emerald-bay-state-park-eagle-boat-in-campground`) | Emerald Bay State Park | 6 months ahead, new day opens daily at 8:00 AM PT (assumed) |
-| Indian Creek (`rg-272246`) | Indian Creek Recreation Area (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Agnew Horse Camp (`rg-232398`) | Inyo National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Agnew Meadows Group Camp (`rg-231956`) | Inyo National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| McGee Creek (`rg-232238`) | Inyo National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Dark Canyon (`rg-10192037`) | John Wayne National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Pinyon Flat (San Bernardino, CA) (`rg-10192122`) | John Wayne National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Curly Jack (`rg-234401`) | Klamath National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Sarah Totten (`rg-234400`) | Klamath National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Tree of Heaven (`rg-234455`) | Klamath National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
+| Santa Rosa Island Backcountry Beach Camping (`rg-261700`) | Channel Islands National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Landing Cove (`nps-channel-islands-national-park-santa-barbara-island-landing-cove`) | Channel Islands National Park (Santa Barbara Island) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Falcon Group (`rg-231947`) | Cleveland National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Devils Postpile Campground (`nps-devils-postpile-national-monument-devils-postpile-campground`) | Devils Postpile National Monument | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Loon Lake Chalet (`rg-232348`) | Eldorado National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Lovers Leap (`rg-10373442`) | Eldorado National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Van Vleck Bunkhouse (`rg-233104`) | Eldorado National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Wrights Lake Equestrian (`rg-251578`) | Eldorado National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Boat-in Campground (`sp-emerald-bay-state-park-eagle-boat-in-campground`) | Emerald Bay State Park | 6 months ahead, new day opens daily at 8:00 AM PT |
+| Indian Creek (`rg-272246`) | Indian Creek Recreation Area (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Agnew Horse Camp (`rg-232398`) | Inyo National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Agnew Meadows Group Camp (`rg-231956`) | Inyo National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| McGee Creek (`rg-232238`) | Inyo National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Dark Canyon (`rg-10192037`) | John Wayne National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Pinyon Flat (San Bernardino, CA) (`rg-10192122`) | John Wayne National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Curly Jack (`rg-234401`) | Klamath National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Sarah Totten (`rg-234400`) | Klamath National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Tree of Heaven (`rg-234455`) | Klamath National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
 | Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | No advance booking / rule not known |
-| Liberty Glen (`rg-233537`) | Lake Sonoma (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Juniper Lake (`nps-lassen-volcanic-national-park-butte-juniper-lake`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Juniper Lake Stock Corral (`rg-233357`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
+| Liberty Glen (`rg-233537`) | Lake Sonoma (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Juniper Lake (`nps-lassen-volcanic-national-park-butte-juniper-lake`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Juniper Lake Stock Corral (`rg-233357`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
 | Manzanita Lake (`lavo-manzanita`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT · note: Window not confirmed; 6 months assumed. |
-| Summit Lake North (`lavo-summit--summit-lake-north`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Summit Lake South (`lavo-summit--summit-lake-south`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
+| Summit Lake North (`lavo-summit--summit-lake-north`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Summit Lake South (`lavo-summit--summit-lake-south`) | Lassen Volcanic National Park | 6 months ahead, new day opens daily at 7:00 AM PT |
 | Indian Well (`labe-indian-well`) | Lava Beds National Monument | No reservations: first come, first served |
-| American Canyon (`rg-10323767`) | Los Padres National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Bushay Recreation Area (`rg-233437`) | Mendocino Lake (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Chekaka Recreation Area Lake Mendocino (`rg-233708`) | Mendocino Lake (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
+| American Canyon (`rg-10323767`) | Los Padres National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Bushay Recreation Area (`rg-233437`) | Mendocino Lake (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Chekaka Recreation Area Lake Mendocino (`rg-233708`) | Mendocino Lake (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT |
 | Mendocino Woodlands group camps (`sp-mendocino-woodlands-state-park-mendocino-woodlands-group-camps`) | Mendocino Woodlands State Park | No advance booking / rule not known |
-| Medicine Lake Recreation Area (`rg-255303`) | Modoc National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Patterson Guard Station (`rg-10229798`) | Modoc National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Hazard Canyon Horse Camp (`sp-monta-a-de-oro-state-park-monta-a-de-hazard-canyon-horse-camp`) | Montaña de Oro State Park | 6 months ahead, new day opens daily at 8:00 AM PT (assumed) |
-| Deer Flat Boat in (`rg-270421`) | New Hogan Lake (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Tuttletown Recreation Area (`rg-234072`) | New Melones Lake (Reclamation) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Crossroads (`rg-274288`) | Parker Strip Recreation Area (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
+| Medicine Lake Recreation Area (`rg-255303`) | Modoc National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Patterson Guard Station (`rg-10229798`) | Modoc National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Hazard Canyon Horse Camp (`sp-monta-a-de-oro-state-park-monta-a-de-hazard-canyon-horse-camp`) | Montaña de Oro State Park | 6 months ahead, new day opens daily at 8:00 AM PT |
+| Deer Flat Boat in (`rg-270421`) | New Hogan Lake (Army Corps) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Tuttletown Recreation Area (`rg-234072`) | New Melones Lake (Reclamation) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Crossroads (`rg-274288`) | Parker Strip Recreation Area (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
 | Placerita Canyon Group Camp (`sp-placerita-canyon-state-park-placerita-canyon-group-camp`) | Placerita Canyon State Park | No advance booking / rule not known |
-| Deanes Valley (`rg-10192042`) | Plumas National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Mill Creek (`rg-10114392`) | Plumas National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Red Feather California (`rg-232267`) | Plumas National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Ross (`rg-10192142`) | Plumas National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Sundew (`rg-10110742`) | Plumas National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Camp Lisa Group Camp (`sp-plumas-eureka-state-park-plumas-camp-lisa-group-camp`) | Plumas-Eureka State Park | 6 months ahead, new day opens daily at 8:00 AM PT (assumed) |
+| Deanes Valley (`rg-10192042`) | Plumas National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Mill Creek (`rg-10114392`) | Plumas National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Red Feather California (`rg-232267`) | Plumas National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Ross (`rg-10192142`) | Plumas National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Sundew (`rg-10110742`) | Plumas National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Camp Lisa Group Camp (`sp-plumas-eureka-state-park-plumas-camp-lisa-group-camp`) | Plumas-Eureka State Park | 6 months ahead, new day opens daily at 8:00 AM PT |
 | Coast Camp (`pore-backcountry--coast-camp`) | Point Reyes National Seashore | 3 months ahead, new day opens daily at 7:00 AM PT · note: Three months to the day. Release time assumed 7:00 AM Pacific. |
 | Glen Camp (`pore-backcountry--glen-camp`) | Point Reyes National Seashore | 3 months ahead, new day opens daily at 7:00 AM PT · note: Three months to the day. Release time assumed 7:00 AM Pacific. |
 | Sky Camp (`pore-backcountry--sky-camp`) | Point Reyes National Seashore | 3 months ahead, new day opens daily at 7:00 AM PT · note: Three months to the day. Release time assumed 7:00 AM Pacific. |
 | Wildcat Camp (`pore-backcountry--wildcat-camp`) | Point Reyes National Seashore | 3 months ahead, new day opens daily at 7:00 AM PT · note: Three months to the day. Release time assumed 7:00 AM Pacific. |
-| Slate Creek Trail Camp (`sp-portola-redwoods-state-park-portola-slate-creek-trail-camp`) | Portola Redwoods State Park | 6 months ahead, new day opens daily at 8:00 AM PT (assumed) |
-| Joshua Group Camp (`sp-saddleback-butte-state-park-saddleback-joshua-group-camp`) | Saddleback Butte State Park | 6 months ahead, new day opens daily at 8:00 AM PT (assumed) |
-| Madrone Group Camp (`sp-samuel-p-taylor-state-park-samuel-p-madrone-group-camp`) | Samuel P. Taylor State Park | 6 months ahead, new day opens daily at 8:00 AM PT (assumed) |
-| Circle X Ranch group camp (`nps-santa-monica-mountains-national-recreation-area-circle-x-ranch-group-camp`) | Santa Monica Mountains National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| South Fork (`nps-sequoia-kings-canyon-national-parks-south-fork`) | Sequoia & Kings Canyon National Parks | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Hungry Gulch (`rg-232794`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Live Oak (`rg-232790`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Live Oak South (`rg-234323`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Oak Flat Lookout (`rg-234601`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Pioneer Point (`rg-232793`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Poso Guard Station Cabin (`rg-234224`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Eagle Creek (`rg-10157211`) | Shasta-Trinity National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Little Mt. Hoffman Lookout (`rg-234436`) | Shasta-Trinity National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Mariners Point Group (`rg-273755`) | Shasta-Trinity National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Crane Valley (`rg-232909`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Dirt Flat (`rg-233839`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Dry Gulch (`rg-233842`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Fish Creek (`rg-232820`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Rock Creek (`rg-232818`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Sweetwater (`rg-232877`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Texas Flats (`rg-232879`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Miller Canyon Group Camps (`sp-silverwood-lake-state-recreation-area-silverwood-miller-canyon-group-camps`) | Silverwood Lake State Recreation Area | 6 months ahead, new day opens daily at 8:00 AM PT (assumed) |
-| Bear Basin Lookout and Cabin (`rg-234262`) | Six Rivers National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Fir Cove (`rg-233218`) | Six Rivers National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Mad River (`rg-234650`) | Six Rivers National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Sandy Flat - Utica Reservoir (`rg-10357111`) | Stanislaus National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Union West - Union Reservoir (`rg-10357087`) | Stanislaus National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Waka Lu Hep Yo (`rg-10357105`) | Stanislaus National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Pines Group Site - Stony Gorge Reservoir (`rg-233183`) | Stony Gorge Reservoir (Reclamation) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Boyington Mill (`rg-234113`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| East Meadow (`rg-232767`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Findley (`rg-232757`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Fir Top (`rg-232756`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Little Lasier Meadows (`rg-233130`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Pass Creek (`rg-232766`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Ramshorn (`rg-234543`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Sardine Peak Lookout (`rg-252037`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Sierra (`rg-234545`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Woodcamp (`rg-232759`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Junction City (`rg-10382266`) | Trinity (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
-| Steel Bridge (`rg-10382318`) | Trinity (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT (assumed) |
+| Slate Creek Trail Camp (`sp-portola-redwoods-state-park-portola-slate-creek-trail-camp`) | Portola Redwoods State Park | 6 months ahead, new day opens daily at 8:00 AM PT |
+| Joshua Group Camp (`sp-saddleback-butte-state-park-saddleback-joshua-group-camp`) | Saddleback Butte State Park | 6 months ahead, new day opens daily at 8:00 AM PT |
+| Madrone Group Camp (`sp-samuel-p-taylor-state-park-samuel-p-madrone-group-camp`) | Samuel P. Taylor State Park | 6 months ahead, new day opens daily at 8:00 AM PT |
+| Circle X Ranch group camp (`nps-santa-monica-mountains-national-recreation-area-circle-x-ranch-group-camp`) | Santa Monica Mountains National Recreation Area | 6 months ahead, new day opens daily at 7:00 AM PT |
+| South Fork (`nps-sequoia-kings-canyon-national-parks-south-fork`) | Sequoia & Kings Canyon National Parks | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Hungry Gulch (`rg-232794`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Live Oak (`rg-232790`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Live Oak South (`rg-234323`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Oak Flat Lookout (`rg-234601`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Pioneer Point (`rg-232793`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Poso Guard Station Cabin (`rg-234224`) | Sequoia National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Eagle Creek (`rg-10157211`) | Shasta-Trinity National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Little Mt. Hoffman Lookout (`rg-234436`) | Shasta-Trinity National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Mariners Point Group (`rg-273755`) | Shasta-Trinity National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Crane Valley (`rg-232909`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Dirt Flat (`rg-233839`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Dry Gulch (`rg-233842`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Fish Creek (`rg-232820`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Rock Creek (`rg-232818`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Sweetwater (`rg-232877`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Texas Flats (`rg-232879`) | Sierra National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Miller Canyon Group Camps (`sp-silverwood-lake-state-recreation-area-silverwood-miller-canyon-group-camps`) | Silverwood Lake State Recreation Area | 6 months ahead, new day opens daily at 8:00 AM PT |
+| Bear Basin Lookout and Cabin (`rg-234262`) | Six Rivers National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Fir Cove (`rg-233218`) | Six Rivers National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Mad River (`rg-234650`) | Six Rivers National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Sandy Flat - Utica Reservoir (`rg-10357111`) | Stanislaus National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Union West - Union Reservoir (`rg-10357087`) | Stanislaus National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Waka Lu Hep Yo (`rg-10357105`) | Stanislaus National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Pines Group Site - Stony Gorge Reservoir (`rg-233183`) | Stony Gorge Reservoir (Reclamation) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Boyington Mill (`rg-234113`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| East Meadow (`rg-232767`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Findley (`rg-232757`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Fir Top (`rg-232756`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Little Lasier Meadows (`rg-233130`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Pass Creek (`rg-232766`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Ramshorn (`rg-234543`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Sardine Peak Lookout (`rg-252037`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Sierra (`rg-234545`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Woodcamp (`rg-232759`) | Tahoe National Forest | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Junction City (`rg-10382266`) | Trinity (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
+| Steel Bridge (`rg-10382318`) | Trinity (BLM) | 6 months ahead, new day opens daily at 7:00 AM PT |
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | No advance booking / rule not known |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | No advance booking / rule not known |
 | Camp 4 (walk-in) (`yose-camp4`) | Yosemite National Park | 7 days ahead, daily at 7:00 AM PT · note: Opens one week before arrival (release time assumed 7:00 AM Pacific). |
-| Curry Village (tent cabins, cabins, rooms) (`yose-curry-village`) | Yosemite National Park | 366 days ahead, daily (time of day not published) (assumed) |
-| Housekeeping Camp (`yose-housekeeping-camp`) | Yosemite National Park | 366 days ahead, daily (time of day not published) (assumed) |
-| The Ahwahnee (hotel) (`yose-ahwahnee`) | Yosemite National Park | 366 days ahead, daily (time of day not published) (assumed) |
-| Yosemite Valley Lodge (`yose-valley-lodge`) | Yosemite National Park | 366 days ahead, daily (time of day not published) (assumed) |
+| Curry Village (tent cabins, cabins, rooms) (`yose-curry-village`) | Yosemite National Park | 366 days ahead, daily (time of day not published) |
+| Housekeeping Camp (`yose-housekeeping-camp`) | Yosemite National Park | 366 days ahead, daily (time of day not published) |
+| The Ahwahnee (hotel) (`yose-ahwahnee`) | Yosemite National Park | 366 days ahead, daily (time of day not published) |
+| Yosemite Valley Lodge (`yose-valley-lodge`) | Yosemite National Park | 366 days ahead, daily (time of day not published) |
 
 ## Notes that still need confirming (5)
 
@@ -199,7 +203,7 @@ None.
 | Azalea (`seki-azalea`) | Sequoia & Kings Canyon National Parks | Summer is reservation-only; release rule not verified. |
 | Lodgepole (`seki-lodgepole`) | Sequoia & Kings Canyon National Parks | One source says standard Sequoia/Kings Canyon sites open one month ahead on the 15th at 7:00 AM Pacific. Older sources describe a 6-month window. Confirm on Recreation.gov. |
 
-## Season not published (111)
+## Season not published (121)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -227,12 +231,14 @@ None.
 | Wiley's Well (`rg-15181`) | Bureau of Land Management | No season for 2027 |
 | Ya-Gub-Weh-Tuh (`rg-14806`) | Bureau of Land Management | No season for 2027 |
 | Sunrise Point Campground (`sp-candlestick-point-state-recreation-area-sunrise-point-campground`) | Candlestick Point State Recreation Area | No season for 2027 |
+| Cape Lookout (`or-cape-lookout-state-park`) | Cape Lookout State Park | Season shown is from 2026: Temporarily closed — Effective Aug 3, 2026 Cape Lookout State Park closed on Aug. 3 for park improvements funded by Oregon-issued General Obligation Bonds (GO Bonds). The closure includes: Campground |
 | Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | No season for 2027 |
 | Caswell Memorial (`sp-caswell-memorial-state-park-caswell-memorial`) | Caswell Memorial State Park | No season for 2027 |
 | Boulder Oaks Eqst (`rg-231948`) | Cleveland National Forest | No season for 2027 |
 | Falcon Group (`rg-231947`) | Cleveland National Forest | No season for 2027 |
 | Colusa-Sacramento River (`sp-colusa-sacramento-river-state-recreation-area-colusa-sacramento-river`) | Colusa-Sacramento River State Recreation Area | No season for 2027 |
 | Group Campsites (`sp-colusa-sacramento-river-state-recreation-area-group-campsites`) | Colusa-Sacramento River State Recreation Area | No season for 2027 |
+| Boat-in Campground (`sp-emerald-bay-state-park-eagle-boat-in-campground`) | Emerald Bay State Park | Season shown is from 2026: Summer (closed for the 2026 season) |
 | Government Island (`or-government-island-state-recreation-area`) | Government Island State Recreation Area | No season for 2027 |
 | Hungry Valley (`sp-hungry-valley-state-vehicular-recreation-area-hungry-valley`) | Hungry Valley State Vehicular Recreation Area | No season for 2027 |
 | Gecko (`rg-272108`) | Imperial Sand Dunes (BLM) | No season for 2027 |
@@ -249,6 +255,7 @@ None.
 | Hotelling (`rg-234994`) | Klamath National Forest | No season for 2027 |
 | Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | No season for 2027 |
 | Liberty Glen (`rg-233537`) | Lake Sonoma (Army Corps) | No season for 2027 |
+| Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Season shown is from 2026: Not listed on the NPS Lassen campground page (2026) |
 | Juniper Lake Stock Corral (`rg-233357`) | Lassen Volcanic National Park | No season for 2027 |
 | Rancho Nuevo (`rg-242881`) | Los Padres National Forest | No season for 2027 |
 | Manchester Group Camp (`sp-manchester-state-park-manchester-group-camp`) | Manchester State Park | No season for 2027 |
@@ -281,6 +288,7 @@ None.
 | Meadow View Family (`rg-10192092`) | Plumas National Forest | No season for 2027 |
 | Mill Creek (`rg-10114392`) | Plumas National Forest | No season for 2027 |
 | Camp Lisa Group Camp (`sp-plumas-eureka-state-park-plumas-camp-lisa-group-camp`) | Plumas-Eureka State Park | No season for 2027 |
+| Upper Jamison Creek (`sp-plumas-eureka-state-park-plumas-eureka`) | Plumas-Eureka State Park | Season shown is from 2026: Memorial Day – Labor Day (closed from Sep 8, 2026) |
 | Slate Creek Trail Camp (`sp-portola-redwoods-state-park-portola-slate-creek-trail-camp`) | Portola Redwoods State Park | No season for 2027 |
 | Madrone Group Camp (`sp-samuel-p-taylor-state-park-samuel-p-madrone-group-camp`) | Samuel P. Taylor State Park | No season for 2027 |
 | Buckeye Flat (`nps-sequoia-kings-canyon-national-parks-buckeye-flat`) | Sequoia & Kings Canyon National Parks | No season for 2027 |
@@ -302,6 +310,10 @@ None.
 | Texas Flats (`rg-232879`) | Sierra National Forest | No season for 2027 |
 | Miller Canyon Group Camps (`sp-silverwood-lake-state-recreation-area-silverwood-miller-canyon-group-camps`) | Silverwood Lake State Recreation Area | No season for 2027 |
 | Sinkyone primitive campgrounds (`sp-sinkyone-wilderness-state-park-sinkyone-primitive-campgrounds`) | Sinkyone Wilderness State Park | No season for 2027 |
+| Fir Cove (`rg-233218`) | Six Rivers National Forest | Season shown is from 2025: 05/19/2025 – 09/08/2025. Closed during winter months |
+| Grassy Flat (`rg-232245`) | Six Rivers National Forest | Season shown is from 2025: 05/17/2025 – 09/19/2025. Closed for winter months |
+| Mad River (`rg-234650`) | Six Rivers National Forest | Season shown is from 2025: 05/19/2025 – 09/08/2025. Closed during winter months |
+| Patrick Creek (`rg-232316`) | Six Rivers National Forest | Season shown is from 2025: 05/17/2025 – 09/19/2025. Closed during winter months |
 | Pines (`rg-245528`) | Stanislaus National Forest | No season for 2027 |
 | Sandy Flat - Utica Reservoir (`rg-10357111`) | Stanislaus National Forest | No season for 2027 |
 | South Fork (`rg-245526`) | Stanislaus National Forest | No season for 2027 |
@@ -312,6 +324,8 @@ None.
 | Madrone Cove Boat-In (`rg-10040022`) | Tahoe National Forest | No season for 2027 |
 | Sardine Peak Lookout (`rg-252037`) | Tahoe National Forest | No season for 2027 |
 | Sierra (`rg-234545`) | Tahoe National Forest | No season for 2027 |
+| Tahoe State Recreation Area (`sp-tahoe-state-recreation-area-tahoe-state-recreation-area`) | Tahoe State Recreation Area | Season shown is from 2026: Summer; closed for the 2026 season |
+| Musch Trail Camp (`sp-topanga-state-park-musch-trail-camp`) | Topanga State Park | Season shown is from 2026: Open (storm closure lifted by 12/03/2026) |
 | Junction City (`rg-10382266`) | Trinity (BLM) | No season for 2027 |
 | Steel Bridge (`rg-10382318`) | Trinity (BLM) | No season for 2027 |
 

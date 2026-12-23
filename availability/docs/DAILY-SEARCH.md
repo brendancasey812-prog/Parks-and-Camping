@@ -20,6 +20,11 @@ information supports, and opens a pull request for the owner to review. Nothing 
      official sources, fix the data, then run it again so the file shows what is left. Put "Tracker: N fixed, M left" and the fixed
      items in the pull request. Never copy tracker wording ("assumed", "not confirmed") into a row's public Notes: internal doubts
      live only in the tracker, and the site shows clean values;
+   - **links:** run `node tools/build_links.cjs` (from the repo root: `node availability/tools/build_links.cjs`, about 3 minutes).
+     It rewrites `data/links.js`: Recreation.gov listings whose page shows "Please Bear With Us" get the campground's official
+     page from its RIDB record, and bare agency homepages (parks.ca.gov, nps.gov) are replaced with the park's own page. Put any
+     line it prints under "Links to check" in the pull request; for a page it could not find, add a checked URL to MANUAL in the tool.
+     Sources added by hand must be the campground's or park's own official page, never a homepage, news story or guide site;
    - **every other campground, every run** (all rows in data/campgrounds.js, sites.js and seasons.js, plus the Recreation.gov federal list): check each against its official page. Work through them in batches (for example by park or by source site) and note in the pull request any that could not be checked that day and why.
 3. **Look it up**, in this order of trust, and keep the page that settled each value:
    | Source | For |

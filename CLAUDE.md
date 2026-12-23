@@ -31,6 +31,11 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Internal doubts (assumed rules, "not confirmed", disagreeing counts, data errors) never show on the site. They go to
   `availability/docs/TRACKER.md`, built by `availability/tools/build_tracker.cjs`; the daily run works that list.
 
+- Links: the Book button goes to the campground's own booking page (Recreation.gov campground page, ReserveAmerica
+  page, or ReserveCalifornia), and "Official page" for first-come campgrounds. Never a homepage, news story or guide.
+  `availability/data/links.js` (built by `availability/tools/build_links.cjs`) fixes Recreation.gov pages that don't
+  open and replaces bare agency homepages with each park's own page.
+
 ## Tests (run before any push to main)
 - `availability/`: `node tests/engine.test.cjs` and `NODE_PATH=/opt/node-tools/node_modules node tests/ui.cjs`
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/regression.cjs` (about a minute; `--only=<blocks>`).

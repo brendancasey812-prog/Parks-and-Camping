@@ -169,8 +169,25 @@ function slimAlert(a){const t=String(a.t||""),lo=t.toLowerCase();
   const endIso=end?end.slice(6)+"-"+end.slice(0,2)+"-"+end.slice(3,5):"";
   return {item,dates,res,u:a.u||"",expired:!!endIso&&endIso<todayPT(),raw:t}}
 const WALK={none:"Reservation only",some:"Some walk-up sites",only:"Walk-up only"};
+/* Book button target: the campground's own booking page on its booking site, never a news or guide page.
+   Recreation.gov pages that do not open (RECGOV_DEAD, from data/links.js) are skipped; first-come campgrounds
+   get their official page. */
+const OFFICIAL=/(^|\.)(gov|ca\.gov)$|(^|\.)(reservecalifornia\.com|reserveamerica\.com|travelyosemite\.com|hearstcastle\.org|ebparks\.org)$/;
+const hostOf=u=>{try{return new URL(u).host.replace(/^www\./,"")}catch(e){return ""}};
+function bookSite(s,sys,src){const u=bookLink(s,sys,src);return /recreation\.gov\/camping\/campgrounds\/|reservecalifornia\.com|reserveamerica\.com/.test(u)?sys.name||"":""}
+function bookLink(s,sys,src){
+  const dead=window.RECGOV_DEAD||{},rgDead=u=>{const m=/recreation\.gov\/camping\/campgrounds\/(\d+)/.exec(u||"");return !!(m&&dead[m[1]])},rgOk=u=>{const m=/recreation\.gov\/camping\/campgrounds\/(\d+)/.exec(u||"");return m&&!dead[m[1]]};
+  const off=src.filter(x=>x&&x.u&&OFFICIAL.test(hostOf(x.u)));
+  if(s.system==="rec"){const r=src.find(x=>rgOk(x.u));if(r)return r.u;if(s.rg&&!dead[String(s.rg).replace(/^rg-/,"")])return "https://www.recreation.gov/camping/campgrounds/"+String(s.rg).replace(/^rg-/,"")}
+  if(s.system==="osp"){const r=src.find(x=>/reserveamerica\.com/.test(x.u));return r?r.u:sys.url||""}
+  if(s.system==="rc")return (window.RC_PARKS||{})[s.park]||sys.url||"https://www.reservecalifornia.com/";
+  const page=off.find(x=>!/^https:\/\/www\.(parks\.ca\.gov|nps\.gov|recreation\.gov|reservecalifornia\.com)\/?$/.test(x.u)&&!rgDead(x.u));
+  return page?page.u:sys.url||"";
+}
+/* M/D/YY or M/D/YYYY inside text from an official page -> MM/DD/YYYY (the site's date format) */
+const mdyAll=t=>String(t).replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/g,(m,a,b,c)=>a.padStart(2,"0")+"/"+b.padStart(2,"0")+"/"+(c.length===2?"20"+c:c)).replace(/(\d{4})-(\d{2}\/)/g,"$1 – $2");
 const CONF={good:"Verified",check:"Needs checking",assumed:"Not yet researched (default rule)"};
-const ruleLine=s=>s.system==="fcfs"&&s.rule.kind==="none"?"No reservations: first come, first served":E.ruleText(s.rule)+((s.check||[]).includes("rule")&&!["none","lottery"].includes(s.rule.kind)?" (assumed)":"");
+const ruleLine=s=>s.system==="fcfs"&&s.rule.kind==="none"?"No reservations: first come, first served":E.ruleText(s.rule);
 
 /* the standard facts for one campground */
 function facts(s){
@@ -186,15 +203,15 @@ function facts(s){
   return {
     year:Y,status:bk,yn,nextYr,opensNext,alertsSlim,alertsExpired:alertsAll.filter(x=>x.expired),nextDate:nr.at?fDate(nr.at):"",calRanges,seasonOpens:opens,first:e&&!e.raw?e.first:"",last:e&&!e.raw?e.last:"",
     next:nr.at?{when:fWd(nr.at)+" "+fDate(nr.at)+(s.rule.time?" at "+fTime(nr.at):""),countdown:countdown(nr.at),why:nr.n,nights:range(nr.from,nr.to),at:nr.at}:{none:nr.t,why:nr.n||""},
-    thru:isShut(s,Y)?"Closed":th.k!=="date"?th.t.replace(/ \(first-come\)$/,""):th.off?"Closed for the season":th.t+(th.assumed?" (assumed rule)":""),
+    thru:isShut(s,Y)?"Closed":th.k!=="date"?th.t.replace(/ \(first-come\)$/,""):th.off?"Closed for the season":th.t,
     rule:ruleLine(s),
-    season:e?(e.raw?e.first:e.first===e.last?e.first:e.first+" – "+(e.last||"Not published")):"Not published",
+    season:e?(e.raw?mdyAll(e.first):e.first===e.last?e.first:e.first+" – "+(e.last||"Not published")):"Not published",
     seasonNote:e&&(e.k==="est"||e.k==="typ")?"Estimated from past years":e&&e.k==="obs"?"From the booking calendar":e&&e.k==="cal"?"From the live booking calendar":"",
     peak:peakTxt(s)||"Not published",
     walk:(s.walkup?WALK[s.walkup]||s.walkup:"Not published")+(s.walkupNote?": "+s.walkupNote:""),walkLabel:s.walkup?WALK[s.walkup]||s.walkup:"",walkNote:s.walkupNote||"",
     sites:s.sites!=null?String(s.sites):"Not published",sitesNote:s.sitesNote||"",
     city:s.city||"Not published",park:s.park||"Not published",region:s.region||"Not published",agency:s.agency||"Not published",
-    system:sys.name||"Not published",book:src[0]?src[0].u:sys.url||"",
+    system:sys.name||"Not published",book:bookLink(s,sys,src),bookSite:bookSite(s,sys,src),
     alerts:(window.ALERTS||{})[s.id]||[],notes:s.notes||"",
     checked:isoMdy(String(s.updated||window.DATA_CHECKED||todayPT()).slice(0,10)),conf:CONF[s.conf]||"Not yet researched",
     sources:[...src,...(s.seasonSrc||[])].filter((x,i,a)=>x&&x.u&&a.findIndex(y=>y.u===x.u)===i)
