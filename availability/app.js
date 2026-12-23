@@ -154,6 +154,8 @@ if (!SEASON_YEARS.includes(st.year)) st.year = SEASON_YEARS[0];
 // headings say which season the opening columns are for
 function paintYear() { const b = $('#parksTable thead th[data-k="date"] button'); if (b) b.title = "When booking opens for the first night of the " + st.year + " season";
   const o = $('#campTable thead th[data-k="opens"] button'); if (o) o.textContent = "Opens for " + st.year; }
+// a booking window no official source has confirmed yet: show "Not published" instead of computing dates from the usual rule
+const unconf = s => !/^sys-/.test(s.id) && (s.check || []).includes("rule") && ["rolling", "days", "monthly"].includes(s.rule.kind);
 function calc(s) {
   const first = seasonStart(s, st.year), arrival = first < todayPT() ? todayPT() : first, now = new Date(), sf = seasonFor(s, st.year);
   const r = { at: null, status: "unknown", from: arrival, to: arrival, first: arrival, est: sf.k === "old" };
@@ -162,6 +164,7 @@ function calc(s) {
   if (s.rule.kind === "lottery") { r.status = "lottery"; return r; }
   if (s.rule.kind === "none") { r.status = s.system === "fcfs" ? "fcfs" : "unknown"; return r; }
   if (s.rule.kind === "block") { r.status = s.rule.through && arrival <= s.rule.through ? "blockopen" : "notyet"; r.through = s.rule.through; return r; }   // released in fixed blocks
+  if (unconf(s)) return r;
   const rel = E.releaseFor(s.rule, arrival); r.at = rel.at; r.from = rel.from; r.to = rel.to;
   r.status = rel.at <= now ? "open" : "later"; return r;
 }
@@ -170,6 +173,7 @@ function thruOf(s) {
   if (s.status === "closed") return { k: "closed", t: "Closed" };
   if (s.rule.kind === "lottery") return { k: "none", t: "By lottery" };
   if (s.system === "fcfs" || s.rule.kind === "none") return { k: "none", t: s.system === "fcfs" ? "No reservations (first-come)" : "Not known" };
+  if (unconf(s)) return { k: "none", t: "Not published" };
   const d = E.bookableThrough(s.rule, new Date());
   if (!d) return { k: "none", t: "Not released yet" };
   return { k: "date", d, t: isoMdy(d), assumed: s.check.includes("rule"), off: offSeason(s, d) };
@@ -183,7 +187,7 @@ function offSeason(s, thru) {
 }
 // the next arrival date(s) to open, and when
 function nextOf(s) {
-  if (s.status === "closed" || s.system === "fcfs" || !["rolling", "days", "monthly"].includes(s.rule.kind)) return null;
+  if (s.status === "closed" || s.system === "fcfs" || !["rolling", "days", "monthly"].includes(s.rule.kind) || unconf(s)) return null;
   const n = E.nextReleases(s.rule, new Date(), 1)[0]; return n || null;
 }
 const reopens = s => E.monthsLabel(s.resMonths || s.open).split(/[–,]/)[0];
@@ -273,7 +277,7 @@ function typicalNote(s) {
 }
 const sitesTxt = s => s.sites == null ? "" : String(s.sites);
 const peakText = s => s.peak ? E.monthsLabel(s.peak) : "";
-const ruleTxt = s => E.ruleText(s.rule) + (s.check.includes("rule") && s.rule.kind !== "none" ? " (assumed)" : "");
+const ruleTxt = s => unconf(s) ? "Booking window not published" : E.ruleText(s.rule);
 function opensCell(s, c) {
   if (c.at) {
     const span = (c.from !== c.to ? '<span class="when-t">Dates ' + esc(isoMdy(c.from)) + " to " + esc(isoMdy(c.to)) + "</span>" : '<span class="when-t">For ' + esc(isoMdy(c.first)) + "</span>") + (c.est ? '<span class="when-t est">Estimate: ' + st.year + " dates not published yet</span>" : "");
@@ -378,6 +382,7 @@ function nextRel(s) {
   if (s.system === "fcfs" || s.rule.kind === "none") return { t: s.system === "fcfs" ? "No reservations" : "Not known" };
   if (s.rule.kind === "lottery") return { t: "By lottery" };
   if (s.rule.kind === "block") return { t: "Not published", n: s.rule.through ? "released in a block through " + isoMdy(s.rule.through) : "released in blocks" };
+  if (unconf(s)) return { t: "Not published", n: "booking window not published" };
   if (c.at && c.at > now) return { at: c.at, from: c.from, to: c.to, n: "first night of the season" };
   const th = thruOf(s);
   if (th.off) { const f = seasonStart(s, st.year + 1), r = E.releaseFor(s.rule, f); if (r && r.at > now) return { at: r.at, from: r.from, to: r.to, n: "first night of next season" }; }
@@ -393,7 +398,7 @@ function nextRelCell(s, part) {
 const shortRule = s => { const r = s.rule, k = r.kind, pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
   const t = k === "rolling" ? pl(r.months, "month") + " ahead, daily" : k === "days" ? pl(r.days, "day") + " ahead, daily" : k === "monthly" ? "Monthly on the " + r.blockStart + "th, " + pl(r.monthsAhead, "month") + " ahead"
     : k === "block" ? (r.season ? "Whole season at once" : "In blocks") : k === "lottery" ? "Lottery" : s.system === "fcfs" ? "First-come only" : "Not known";
-  return t + (s.check.includes("rule") && !["none", "lottery"].includes(k) ? " (assumed)" : ""); };
+  return unconf(s) ? "Not published" : t; };
 const bookYN = s => { const b = bookOf(s); if (b.k !== "Yes" && alwaysOpen(s) && (s.system === "fcfs" || b.k === "Not checked" || /first/i.test(b.k))) return "Yes"; return b.k === "Yes" ? "Yes" : b.k === "Likely (not checked)" ? "Likely" : b.k === "Not checked" ? "Unknown" : "No"; };
 const monYr = v => v === "Year-round" || v === "Always open" ? v : v.replace(/^At least /, "").replace(/^(\d\d)\/\d\d\/(\d{4})$/, (q, mm, yy) => MON3[+mm - 1] + " " + yy);
 const PCOL = { notes: x => noteTxt(x.r) ? "Has notes" : "No notes", upd: x => updMdy(x.r), done: x => CampDone.has(x.r.id) ? "Yes" : "No", book: x => bookYN(x.r), first: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.first) : "Not found"; }, last: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.last) : "Not found"; }, ndate: x => { const r = nextRel(x.r); return r.at ? opensBucket({ at: r.at, status: "later" }) : r.t; }, ntime: x => { const r = nextRel(x.r); return r.at && x.r.rule.time ? fmtTime(r.at) : "—"; }, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => shortRule(x.r),

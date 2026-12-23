@@ -59,6 +59,8 @@ function seasonStart(s,Y){
   while((hit=re.exec(String(t||""))))if(MON3.indexOf(hit[1])+1===m){d=Math.min(+hit[2],28);break}
   return E.iso(Y,m,d)}
 const monthOf=iso=>E.parseISO(iso).m;
+/* a booking window no official source has confirmed yet: "Not published" instead of dates computed from the usual rule (as the Camping table) */
+const unconf=s=>!/^sys-/.test(s.id)&&(s.check||[]).includes("rule")&&["rolling","days","monthly"].includes(s.rule.kind);
 function calc(s,Y){
   const first=seasonStart(s,Y),arrival=first<todayPT()?todayPT():first,now=new Date();
   const r={at:null,status:"unknown",from:arrival,to:arrival,first:arrival};
@@ -67,6 +69,7 @@ function calc(s,Y){
   if(s.rule.kind==="lottery"){r.status="lottery";return r}
   if(s.rule.kind==="none"){r.status=s.system==="fcfs"?"fcfs":"unknown";return r}
   if(s.rule.kind==="block"){r.status=s.rule.through&&arrival<=s.rule.through?"blockopen":"notyet";return r}
+  if(unconf(s))return r;
   const rel=E.releaseFor(s.rule,arrival);r.at=rel.at;r.from=rel.from;r.to=rel.to;r.status=rel.at<=now?"open":"later";return r}
 function offSeason(s,thru){
   if(!s.open||!s.open.length||s.open.length===12)return false;
@@ -76,9 +79,10 @@ function thruOf(s){
   if(s.status==="closed")return {k:"closed",t:"Closed"};
   if(s.rule.kind==="lottery")return {k:"none",t:"By lottery"};
   if(s.system==="fcfs"||s.rule.kind==="none")return {k:"none",t:s.system==="fcfs"?"No reservations (first-come)":"Not known"};
+  if(unconf(s))return {k:"none",t:"Not published"};
   const d=E.bookableThrough(s.rule,new Date());if(!d)return {k:"none",t:"Not released yet"};
   return {k:"date",d,t:isoMdy(d),assumed:(s.check||[]).includes("rule"),off:offSeason(s,d)}}
-function nextOf(s){if(s.status==="closed"||s.system==="fcfs"||!["rolling","days","monthly"].includes(s.rule.kind))return null;return E.nextReleases(s.rule,new Date(),1)[0]||null}
+function nextOf(s){if(s.status==="closed"||s.system==="fcfs"||!["rolling","days","monthly"].includes(s.rule.kind)||unconf(s))return null;return E.nextReleases(s.rule,new Date(),1)[0]||null}
 /* season edges (first and last night) for year Y */
 const MON_RE="(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?";
 const EDGE_RE=new RegExp("(early |mid-|late )?"+MON_RE+"(?:\\s+(\\d{1,2}))?(?:,?\\s*(20\\d\\d))?\\s*[–-]\\s*(?:through\\s+)?(early |mid-|late )?"+MON_RE+"(?:\\s+(\\d{1,2}))?(?:,?\\s*(20\\d\\d))?","i");
@@ -123,6 +127,7 @@ function nextRel(s,Y){
   if(s.system==="fcfs"||s.rule.kind==="none")return {t:s.system==="fcfs"?"No reservations":"Not known"};
   if(s.rule.kind==="lottery")return {t:"By lottery"};
   if(s.rule.kind==="block")return {t:"Not published",n:s.rule.through?"released in a block through "+isoMdy(s.rule.through):"released in blocks"};
+  if(unconf(s))return {t:"Not published",n:"booking window not published"};
   if(c.at&&c.at>now)return {at:c.at,from:c.from,to:c.to,n:"first night of the season"};
   const th=thruOf(s);
   if(th.off){const f=seasonStart(s,Y+1),r=E.releaseFor(s.rule,f);if(r&&r.at>now)return {at:r.at,from:r.from,to:r.to,n:"first night of next season"}}
@@ -187,7 +192,7 @@ function bookLink(s,sys,src){
 /* M/D/YY or M/D/YYYY inside text from an official page -> MM/DD/YYYY (the site's date format) */
 const mdyAll=t=>String(t).replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/g,(m,a,b,c)=>a.padStart(2,"0")+"/"+b.padStart(2,"0")+"/"+(c.length===2?"20"+c:c)).replace(/(\d{4})-(\d{2}\/)/g,"$1 – $2");
 const CONF={good:"Verified",check:"Needs checking",assumed:"Not yet researched (default rule)"};
-const ruleLine=s=>s.system==="fcfs"&&s.rule.kind==="none"?"No reservations: first come, first served":E.ruleText(s.rule);
+const ruleLine=s=>s.system==="fcfs"&&s.rule.kind==="none"?"No reservations: first come, first served":unconf(s)?((SYS[s.system]||{}).name||"Booking site")+": booking window not published":E.ruleText(s.rule);
 
 /* the standard facts for one campground */
 function facts(s){
@@ -196,7 +201,7 @@ function facts(s){
   const B=s.rg&&BK()[s.rg],soon=E.addDays(todayPT(),7);
   const calRanges=B&&B.o&&B.o.length?B.o.map(([a,b])=>(a<=soon?"Open now":"From "+isoMdy(a))+" through "+(b===B.t?"at least ":"")+isoMdy(b)):[];
   const c=calc(s,Y),opens=c.at&&c.at>new Date()&&(!nr.at||c.at.getTime()!==nr.at.getTime())?fWd(c.at)+" "+fDate(c.at)+(s.rule.time?" at "+fTime(c.at):""):"";
-  const nextYr=Y+1,okRule=["rolling","days","monthly"].includes(s.rule.kind)&&s.system!=="fcfs"&&!isShut(s,Y);
+  const nextYr=Y+1,okRule=["rolling","days","monthly"].includes(s.rule.kind)&&s.system!=="fcfs"&&!isShut(s,Y)&&!unconf(s);
   let opensNext="";if(okRule){const r=E.releaseFor(s.rule,seasonStart(s,nextYr));if(r&&r.at)opensNext=fDate(r.at)}
   const yn=bk.k==="open"||bk.k==="likely"?"Yes":bk.k==="unknown"?"Unknown":"No";
   const seen=new Set(),alertsAll=((window.ALERTS||{})[s.id]||[]).map(slimAlert),alertsSlim=alertsAll.filter(x=>!x.expired).filter(x=>{const k=x.item+x.dates;if(seen.has(k))return false;seen.add(k);return true});
