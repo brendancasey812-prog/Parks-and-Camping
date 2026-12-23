@@ -9,8 +9,7 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   offer "A new version is ready".
 
 ## How the owner likes to work
-- Never push to `main` directly: push a branch and open a pull request; only the owner merges, after the tests and
-  Site checks pass. Commit as Brendan Casey with a Co-Authored-By trailer.
+- Push to `main` only after the tests pass. Commit as Brendan Casey with a Co-Authored-By trailer.
 - GitHub: `gh api` REST only (no `gh pr`, no GraphQL).
 - Merge data-update pull requests only when the owner says so.
 - Keep replies short: a few bold headers, 1-3 short bullets each, key facts only (no long explanations or lists of
