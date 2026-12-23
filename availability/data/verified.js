@@ -146,6 +146,7 @@ window.VERIFIED = {"yose-camp4":{"rule":{"kind":"days","days":7,"time":"07:00"},
 "t":"Forest Service: “Standard campsites can be reserved up to 6 months in advance.” (Recreation.gov sets no other window for this campground)","u":"https://www.fs.usda.gov/r05/inyo/recreation/camping-cabins"},
 "rg-10382266":{"season":"Closed 11/01/2026 – April 2027 (BLM)","t":"Bureau of Land Management: “The campground will close on Wednesday 11/1/2026 and reopen in April, 2027.”","u":"https://www.blm.gov/visit/junction-city-campground"},
 "rg-10382318":{"season":"Closed 11/01/2026 – April 2027 (BLM)","t":"Bureau of Land Management: “The campground will close on Wednesday 11/1/2026 and reopen in April, 2027.”","u":"https://www.blm.gov/visit/steel-bridge-campground"},
+"rg-15181":{"season":"Sep 15 – Apr 15 (BLM seasonal use period)","t":"Bureau of Land Management: “Seasonal Use Period: September 15-April 15”","u":"https://www.blm.gov/visit/wileys-well-campground"},
 "nps-channel-islands-national-park-santa-cruz-island-del-norte-backcountry":{"sites":4,"sitesSrc":{"t":"Recreation.gov campsite list: 4 campsites (read 12/23/2026)","u":"https://www.recreation.gov/camping/campgrounds/232499"}},
 "rg-15083":{"sites":25,"sitesOverride":true,"sitesSrc":{"t":"BLM: “Cottonwood Campground is a year-round facility with 25 developed campsites.”","u":"https://www.blm.gov/visit/cottonwood-campground"}},
 "rg-14792":{"sites":13,"sitesOverride":true,"sitesSrc":{"t":"BLM: “The campground contains 13 sites, picnic tables, fire rings, and primitive pit toilets.”","u":"https://www.blm.gov/visit/long-valley-campground"}},
@@ -155,6 +156,10 @@ window.VERIFIED = {"yose-camp4":{"rule":{"kind":"days","days":7,"time":"07:00"},
 "rg-14770":{"sites":8,"sitesOverride":true,"sitesSrc":{"t":"BLM: “The campground has 8 campsites, 7 of them single sites and 1 a group site.”","u":"https://www.blm.gov/visit/pit-river-campground"}},
 "rg-262793":{"sites":13,"sitesOverride":true,"sitesSrc":{"t":"BLM: “A packed-gravel road connects the campground’s 13 individual campsites…”","u":"https://www.blm.gov/visit/wailaki-campground"}},
 "rg-262792":{"sites":9,"sitesOverride":true,"sitesSrc":{"t":"BLM: “The campground has 4 tent sites and 5 trailer sites.”","u":"https://www.blm.gov/visit/tolkan-campground"}},
+"rg-14791":{"sites":36,"sitesOverride":true,"sitesSrc":{"t":"BLM: “The campground contains 36 sites and is nestled among beautiful pinyon pines, grey pines, and oaks along Chimney Creek at 5,700 feet in elevation.”","u":"https://www.blm.gov/visit/chimney-creek-campground"}},
+"rg-262790":{"sites":23,"sitesOverride":true,"sitesSrc":{"t":"BLM: “Of the 23 campsites, which can be used either for tent or trailer camping, campsites 21 and 22 are designated as accessible.”","u":"https://www.blm.gov/visit/mattole-campground"}},
+"rg-274437":{"sites":13,"sitesOverride":true,"sitesSrc":{"t":"BLM: “Sawtooth has 13 campsites…”","u":"https://www.blm.gov/visit/sawtooth-canyon-campground"}},
+"rg-15072":{"sites":8,"sitesOverride":true,"sitesSrc":{"t":"BLM: “Camp on the edge of the Trinity River in one of 8 primitive camping sites, suitable for tent camping or small trailers.”","u":"https://www.blm.gov/visit/steiner-flat-primitive-campground"}},
 "sp-hearst-san-simeon-state-park-washburn-san-simeon-creek--san-simeon-creek":{"sites":134,"sitesOverride":true,"sitesSrc":{"t":"California State Parks: “The San Simeon Creek Campground offers 134 campsites for tent camping or recreational vehicles.”","u":"https://www.parks.ca.gov/?page_id=590"}}};
 (function () {
   const V = window.VERIFIED;

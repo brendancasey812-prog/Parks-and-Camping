@@ -31,6 +31,7 @@ const MANUAL = {
     t: "National Park Service (Yosemite lodging): \u201cReservations are available 366 days in advance and are strongly recommended, especially from spring through fall and during holidays.\u201d", u: "https://www.nps.gov/yose/planyourvisit/lodging.htm" }])),
   ...Object.fromEntries([["rg-10382266", "junction-city-campground"], ["rg-10382318", "steel-bridge-campground"]].map(([id, slug]) => [id, { season: "Closed 11/01/2026 – April 2027 (BLM)",
     t: "Bureau of Land Management: \u201cThe campground will close on Wednesday 11/1/2026 and reopen in April, 2027.\u201d", u: "https://www.blm.gov/visit/" + slug }])),
+  "rg-15181": { season: "Sep 15 – Apr 15 (BLM seasonal use period)", t: "Bureau of Land Management: \u201cSeasonal Use Period: September 15-April 15\u201d", u: "https://www.blm.gov/visit/wileys-well-campground" },
   "rg-261700": { rule: { kind: "rolling", months: 6, time: "07:00" }, t: "National Park Service (Channel Islands): \u201c" + CHIS.q + "\u201d", u: CHIS.u }
 };
 
@@ -44,6 +45,10 @@ const SITES_MANUAL = {
   "rg-14770": [8, "BLM: \u201cThe campground has 8 campsites, 7 of them single sites and 1 a group site.\u201d", "https://www.blm.gov/visit/pit-river-campground"],
   "rg-262793": [13, "BLM: \u201cA packed-gravel road connects the campground\u2019s 13 individual campsites\u2026\u201d", "https://www.blm.gov/visit/wailaki-campground"],
   "rg-262792": [9, "BLM: \u201cThe campground has 4 tent sites and 5 trailer sites.\u201d", "https://www.blm.gov/visit/tolkan-campground"],
+  "rg-14791": [36, "BLM: \u201cThe campground contains 36 sites and is nestled among beautiful pinyon pines, grey pines, and oaks along Chimney Creek at 5,700 feet in elevation.\u201d", "https://www.blm.gov/visit/chimney-creek-campground"],
+  "rg-262790": [23, "BLM: \u201cOf the 23 campsites, which can be used either for tent or trailer camping, campsites 21 and 22 are designated as accessible.\u201d", "https://www.blm.gov/visit/mattole-campground"],
+  "rg-274437": [13, "BLM: \u201cSawtooth has 13 campsites\u2026\u201d", "https://www.blm.gov/visit/sawtooth-canyon-campground"],
+  "rg-15072": [8, "BLM: \u201cCamp on the edge of the Trinity River in one of 8 primitive camping sites, suitable for tent camping or small trailers.\u201d", "https://www.blm.gov/visit/steiner-flat-primitive-campground"],
   "sp-hearst-san-simeon-state-park-washburn-san-simeon-creek--san-simeon-creek": [134, "California State Parks: \u201cThe San Simeon Creek Campground offers 134 campsites for tent camping or recreational vehicles.\u201d", "https://www.parks.ca.gov/?page_id=590"]
 };
 const curl = url => { try { return execFileSync("curl", ["-s", "-L", "-m", "40", "-A", "Mozilla/5.0", url], { encoding: "utf8", maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) { return ""; } };
@@ -74,6 +79,7 @@ for (const s of todo) {
       t: "Forest Service: \u201c" + (group ? "Group campgrounds can be reserved up to 12 months in advance." : "Standard campsites can be reserved up to 6 months in advance.") + "\u201d (Recreation.gov sets no other window for this campground)", u: FS_PAGE };
   } else left.push(s.id + " (" + s.agency + "): Recreation.gov sets no window and the agency publishes none; confirm from the park's page or the booking calendar");
 }
+for (const [id, v] of Object.entries(MANUAL)) if (!out[id] && S.some(s => s.id === id)) out[id] = v;
 /* campsite counts: campgrounds with none get the number of campsites in their Recreation.gov campsite records */
 const SE0 = window.SEASONS || {};
 let counted = 0;

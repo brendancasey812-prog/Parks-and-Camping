@@ -20,6 +20,7 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Check iPhone, iPad and desktop sizes for UI changes.
 
 ## Display decisions
+- National park (NPS) details have no Passes section: the passes are California state park passes.
 - Campground items in the Atlas do not show "Busiest" / peak season (no Busiest tile, no busiest tint on the
   month strip). Keep it that way when adding or changing campground views.
 - Every campground card has the same two sections and the same rows, in the same order; a row that doesn't apply

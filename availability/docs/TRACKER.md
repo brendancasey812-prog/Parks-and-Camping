@@ -10,8 +10,8 @@ Built 12/23/2026 by `availability/tools/build_tracker.cjs` from the same data as
 | Booking rule not verified or not known | 9 |
 | Booking rule or release time assumed | 24 |
 | Notes that still need confirming | 25 |
-| Season not published | 118 |
-| Campsite count missing or sources disagree | 121 |
+| Season not published | 117 |
+| Campsite count missing or sources disagree | 117 |
 | Nearest town missing or generic | 0 |
 
 ## Work these first (24)
@@ -132,7 +132,7 @@ None.
 | Upper Pines (`yose-upper-pines`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 | Wawona (`yose-wawona`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 
-## Season not published (118)
+## Season not published (117)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -157,7 +157,6 @@ None.
 | Selby (`rg-14805`) | Bureau of Land Management | No season for 2027 |
 | T.K. Jones Campground and Boat Launch (`rg-201883`) | Bureau of Land Management | No season for 2027 |
 | Walker Pass (`rg-14790`) | Bureau of Land Management | No season for 2027 |
-| Wiley's Well (`rg-15181`) | Bureau of Land Management | No season for 2027 |
 | Ya-Gub-Weh-Tuh (`rg-14806`) | Bureau of Land Management | No season for 2027 |
 | Sunrise Point Campground (`sp-candlestick-point-state-recreation-area-sunrise-point-campground`) | Candlestick Point State Recreation Area | No season for 2027 |
 | Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | No season for 2027 |
@@ -255,7 +254,7 @@ None.
 | Tahoe State Recreation Area (`sp-tahoe-state-recreation-area-tahoe-state-recreation-area`) | Tahoe State Recreation Area | Season shown is from 2026: Summer; closed for the 2026 season |
 | Musch Trail Camp (`sp-topanga-state-park-musch-trail-camp`) | Topanga State Park | Season shown is from 2026: Open (storm closure lifted by 12/03/2026) |
 
-## Campsite count missing or sources disagree (121)
+## Campsite count missing or sources disagree (117)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -269,17 +268,13 @@ None.
 | Ruck-A-Chucky (`sp-auburn-state-recreation-area-ruck-a-chucky`) | Auburn State Recreation Area | No campsite count |
 | Big Basin (`sp-big-basin-redwoods-state-park-big-basin`) | Big Basin Redwoods State Park | No campsite count |
 | Aholul Group (`rg-14807`) | Bureau of Land Management | No campsite count |
-| Chimney Creek (`rg-14791`) | Bureau of Land Management | No campsite count |
 | Coon Hollow (`rg-15180`) | Bureau of Land Management | No campsite count |
 | Corn Springs (`rg-15179`) | Bureau of Land Management | No campsite count |
 | Dodge Reservoir (`rg-14887`) | Bureau of Land Management | No campsite count |
 | Equestrian (`rg-14808`) | Bureau of Land Management | No campsite count |
 | Honeydew Creek (`rg-262781`) | Bureau of Land Management | No campsite count |
-| Mattole (`rg-262790`) | Bureau of Land Management | No campsite count |
 | Ramhorn Springs (`rg-14888`) | Bureau of Land Management | No campsite count |
-| Sawtooth Canyon (`rg-274437`) | Bureau of Land Management | No campsite count |
 | Selby (`rg-14805`) | Bureau of Land Management | No campsite count |
-| Steiner Flat Primitive (`rg-15072`) | Bureau of Land Management | No campsite count |
 | T.K. Jones Campground and Boat Launch (`rg-201883`) | Bureau of Land Management | No campsite count |
 | Walker Pass (`rg-14790`) | Bureau of Land Management | No campsite count |
 | Wiley's Well (`rg-15181`) | Bureau of Land Management | No campsite count |
