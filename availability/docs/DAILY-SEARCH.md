@@ -20,6 +20,14 @@ information supports, and opens a pull request for the owner to review. Nothing 
      official sources, fix the data, then run it again so the file shows what is left. Put "Tracker: N fixed, M left" and the fixed
      items in the pull request. Never copy tracker wording ("assumed", "not confirmed") into a row's public Notes: internal doubts
      live only in the tracker, and the site shows clean values;
+   - **booking rules and counts:** run `node availability/tools/verify_rules.cjs` (repo root, about 3 minutes). It rewrites
+     `data/verified.js`: every booking rule still marked assumed is checked against Recreation.gov's own campground record
+     (reservation window, "Scan & Pay" = first-come) and the agency's published rule, and campgrounds with no campsite count
+     get the count from Recreation.gov's campsite list. Facts read by hand from an official page go in its MANUAL /
+     SITES_MANUAL lists with the quoted sentence and URL (a campground that is closed, first-come, or has a stated window).
+     Put its "N confirmed, M left" line in the pull request;
+   - **nearest towns:** when the tracker shows campgrounds with no town, run `node availability/tools/build_towns.cjs`
+     with the USGS GNIS file (download steps at the top of the tool). Never type a town by hand;
    - **links:** run `node tools/build_links.cjs` (from the repo root: `node availability/tools/build_links.cjs`, about 3 minutes).
      It rewrites `data/links.js`: Recreation.gov listings whose page shows "Please Bear With Us" get the campground's official
      page from its RIDB record, and bare agency homepages (parks.ca.gov, nps.gov) are replaced with the park's own page. Put any

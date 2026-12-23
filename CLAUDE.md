@@ -12,7 +12,8 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Push to `main` only after the tests pass. Commit as Brendan Casey with a Co-Authored-By trailer.
 - GitHub: `gh api` REST only (no `gh pr`, no GraphQL).
 - Merge data-update pull requests only when the owner says so.
-- Keep replies short; put any approval question in its own final paragraph.
+- Keep replies short: a few bold headers, 1-3 short bullets each, key facts only (no long explanations or lists of
+  every detail). Put any approval question in its own final paragraph.
 - Dates are MM/DD/YYYY. Text quoted from official pages keeps its original wording.
 - Never print the RIDB key (env `RIDB_API_KEY`, sent only as an `apikey` header). Never probe calirdr.usedirect.com.
 - Never put the owner's personal trips or reservation numbers into this public repo.
@@ -36,10 +37,15 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   `availability/data/links.js` (built by `availability/tools/build_links.cjs`) fixes Recreation.gov pages that don't
   open and replaces bare agency homepages with each park's own page.
 
+- Data overlays (generated; edit the tool, not the file): `availability/data/verified.js` (`tools/verify_rules.cjs`:
+  booking rules, closures and campsite counts confirmed from official pages, each with its quoted sentence),
+  `availability/data/towns.js` (`tools/build_towns.cjs`: nearest town from USGS GNIS), `availability/data/links.js`.
+  Guide, blog and news sites are never a source; `links.js` drops them and the tracker lists the rows to re-confirm.
+
 ## Tests (run before any push to main)
 - `availability/`: `node tests/engine.test.cjs` and `NODE_PATH=/opt/node-tools/node_modules node tests/ui.cjs`
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/regression.cjs` (about a minute; `--only=<blocks>`).
-  The "List" check in the `cloud` block is flaky (about 1 run in 4 to 6, with or without changes); re-run it.
+  (The old "List" flake was a real bug, fixed 12/23/2026: a redraw while loading dropped text being typed.)
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/atlas.cjs` (a few seconds): the Atlas must match the
   Camping table on all campgrounds and load every camping data file. The daily job runs it too.
 
@@ -48,7 +54,15 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - GitHub runs all of these on every push and pull request (`.github/workflows/checks.yml`), then confirms the live
   site serves the pushed version. Don't merge a pull request with a red check.
 
+## Map tiles
+- `tiles/<level>/<x>/<y>.webp`, 512 px, level = map zoom - 1. Levels 0-7 cover the West; 8-10 cover California and
+  Oregon only (the DETAIL box in `atlas/topomap.js` and `app.js`). Tiles live in their own service-worker cache that
+  survives updates. Past zoom 11.25 on Terrain the Atlas lays USGS Topo over it (setting "Switch to Topo up close").
+
 ## Scheduled jobs
 - Daily campsite data (7:30 AM PT): follows `availability/docs/DAILY-SEARCH.md`, opens "Campsite data update YYYY-MM-DD".
 - Weekly Atlas map data (Sundays 3:41 AM PT): follows `atlas/tools/README.md`, opens "Atlas map data update YYYY-MM-DD".
-- Both only change data files and never merge their pull requests.
+- Daily site integrity check (10:17 AM PT): runs every test on main and on the day's data pull request, re-checks booking
+  rules and links against official sources, confirms the live site is current, comments a verdict on the data PR
+  ("Safe to merge" / "Do not merge yet") and sends the owner a short report. It never changes or pushes anything.
+- The data jobs only change data files and never merge their pull requests.

@@ -171,6 +171,11 @@ seen_ids = set()
 def ckey(r):
     try: return (round(float(r["latitude"]), 3), round(float(r["longitude"]), 3), nkey(clean_name(r["name"], title(r.get("parent_name") or ""))))
     except Exception: return ("id", r["entity_id"])
+# Recreation.gov records with a wrong location (checked by hand): Big Reservoir's record says 31.14 N (the Pacific off
+# Mexico); its campsites, directions (Foresthill, Sugar Pine Rd) and Forest Service page put it at 39.14 N.
+COORD_FIX = {"10300375": ("39.14363", "-120.75535")}
+for r in fed:
+    if str(r.get("entity_id")) in COORD_FIX: r["latitude"], r["longitude"] = COORD_FIX[str(r["entity_id"])]
 fed0 = list(fed)
 best = {}
 for r in fed:

@@ -29,7 +29,7 @@ const NB=s=>String(s).toLowerCase().replace(/[^a-z]/g,""),BLURB={},NDET=window.N
 Object.entries(window.PARK_BLURBS||{}).forEach(([k,v])=>BLURB[NB(k)]=v);
 const BADGES=window.BADGES||{NP63:[],SHORT:{},has:()=>false,svg:()=>""};
 const nps=(window.PARKS_RAW||[]).map(r=>{const det=NDET[r[5]]||[];const np=BADGES.NP63.length?BADGES.NP63.includes(r[5]):r[1]==="National Park";
-  return {id:r[5],kind:"nps",name:r[0],d:r[1],np,states:r[2],lat:r[3],lng:r[4],code:r[5],url:r[6],approx:!!r[7],city:det[0]||"",hl:det[1]||"",blurb:np?BLURB[NB(r[0])]||BLURB[NB(r[0].replace(/^National Park of /,""))]||"":""}});
+  return {id:r[5],kind:"nps",name:r[0].replace(/(?!^) (Of|The|And|In|At|For|On) /g,m=>m.toLowerCase()).replace(/(?!^) (Of|The|And|In|At|For|On) /g,m=>m.toLowerCase()),d:r[1],np,states:r[2],lat:r[3],lng:r[4],code:r[5],url:r[6],approx:!!r[7],city:det[0]||"",hl:det[1]||"",blurb:np?BLURB[NB(r[0])]||BLURB[NB(r[0].replace(/^National Park of /,""))]||"":""}});
 const ca=(window.CA_PARKS||[]).map(r=>({id:"CA:"+r[0]+"|"+r[1],key:r[0]+"|"+r[1],kind:"ca",name:r[0],d:r[1],np:false,states:["CA"],city:r[2],lat:r[3],lng:r[4],hl:r[5],approx:!!r[6],
   url:(window.PARK_PAGES||{})[r[0]+" "+r[1]]||"https://www.google.com/search?q="+encodeURIComponent(r[0]+" "+r[1]+" California State Parks")}));
 const parks=[...nps,...ca].filter(p=>p.lat!=null&&p.lng!=null);
@@ -41,13 +41,21 @@ const nationalParks=parks.filter(p=>p.np).sort((a,b)=>a.short.localeCompare(b.sh
 const PASSES=window.PASSES||[];
 const passesFor=p=>p.kind!=="ca"?[]:PASSES.map(ps=>({ps,st:ps.parks[p.key]})).filter(x=>x.st);
 
-const GEO=window.CAMP_GEO||{},BOOK=window.BOOKABLE||{},SYS=window.SYSTEMS||{};
-const CF=window.CampFacts;
-const camps=CF.prep(window.SITES||[]).map(s=>{const g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
-  if(!isFinite(lat)||!isFinite(lng))return null;
-  return Object.assign(s,{lat,lng,st:CF.statusKey(s),kind:"camp"})}).filter(Boolean);
+/* campground data loads right after the first paint (the list of files is in index.html #campData), so the home page,
+   parks and passes show at once; views that need campgrounds fill in when it arrives */
+let GEO={},BOOK={},SYS={},CF=null,camps=[],campById=new Map(),campsReady=false;
 const factCache=new Map(),factsOf=c=>{if(!factCache.has(c.id))factCache.set(c.id,CF.facts(c));return factCache.get(c.id)};
-const campById=new Map(camps.map(c=>[c.id,c]));
+const campWaiters=[];const whenCamps=f=>campsReady?f():campWaiters.push(f);
+function loadCamps(){const list=JSON.parse(($("#campData")||{}).textContent||"[]");let i=0;
+  const next=()=>{if(i>=list.length)return campsLoaded();const s=document.createElement("script");s.src=list[i++];s.onload=next;s.onerror=next;document.body.appendChild(s)};next()}
+function campsLoaded(){GEO=window.CAMP_GEO||{};BOOK=window.BOOKABLE||{};SYS=window.SYSTEMS||{};CF=window.CampFacts;
+  camps=CF.prep(window.SITES||[]).map(s=>{const g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
+    if(!isFinite(lat)||!isFinite(lng))return null;
+    return Object.assign(s,{lat,lng,st:CF.statusKey(s),kind:"camp"})}).filter(Boolean);
+  campById=new Map(camps.map(c=>[c.id,c]));campsReady=true;window.__campsReady=true;
+  if(map)buildCampMarkers();
+  if(view==="home")renderHome();else if(view==="camping")route();else if(view==="map"&&mode==="parks"&&!$("#sideDetail").hidden&&selected)select(selected,{fly:false});
+  campWaiters.splice(0).forEach(f=>f())}
 const STATUS={open:["Sites open","#34d399"],likely:["Likely open","#a3e635"],full:["Booked up","#f87171"],fcfs:["First come","#fbbf24"],nyr:["Not released yet","#60a5fa"],
   closed:["Closed","#94a3b8"],unknown:["Not checked","#7c8b85"]};
 const stOf=c=>STATUS[c.st]||STATUS.unknown;
@@ -68,7 +76,7 @@ const monthStrip=c=>Array.isArray(c.open)?`<div class="months" aria-label="Seaso
   return `<span class="${o?"o":""} ${pk?"pk":""}" title="${["January","February","March","April","May","June","July","August","September","October","November","December"][i]}${o?": open":": closed"}">${m}</span>`}).join("")}</div>`:"";
 
 function slotEl(p){const on=visited.has(p.id);
-  return `<button class="slot ${on?"on":""} ${on&&fresh===p.id?"fresh":""}" type="button" data-park="${esc(p.id)}" aria-label="${esc(p.full)}${on?", visited":", not visited yet"}">${on&&BADGES.has(p.code)?BADGES.svg(p.code):`<span class="cork"><span>${esc(p.short)}</span></span>`}</button>`}
+  return `<button class="slot ${on?"on":""} ${on&&fresh===p.id?"fresh":""}" type="button" data-park="${esc(p.id)}" aria-label="${on&&BADGES.has(p.code)?"":esc(p.short)+": "}${esc(p.full)}${on?", visited":", not visited yet"}">${on&&BADGES.has(p.code)?BADGES.svg(p.code):`<span class="cork"><span>${esc(p.short)}</span></span>`}</button>`}
 let fresh=null;
 function toggleVisit(id,btn){const p=byId.get(id);if(!p)return;
   if(visited.has(id)){visited.delete(id);toast(`Removed from your board: ${p.name}`)}else{visited.add(id);fresh=id;toast(p.np?`${p.short} added to your board`:`Visited: ${p.full}`);
@@ -158,7 +166,7 @@ let topo=null,map=null,mode="parks",parkLayer,campLayer,markers=new Map(),campMa
 const LOWER48=[[24.5,-124.8],[49.4,-66.9]];
 function initMap(){
   if(map)return;
-  map=L.map("map",{minZoom:3,maxZoom:16,zoomSnap:0,zoomDelta:.5,wheelPxPerZoomLevel:110,wheelDebounceTime:16,worldCopyJump:true,
+  map=L.map("map",{minZoom:3,maxZoom:16,zoomSnap:.5,zoomDelta:.5,wheelPxPerZoomLevel:110,wheelDebounceTime:16,worldCopyJump:true,
     inertiaDeceleration:2400,zoomControl:false,attributionControl:true,preferCanvas:false});
   map.attributionControl.setPrefix(false);
   L.control.zoom({position:"bottomright"}).addTo(map);
@@ -172,7 +180,7 @@ function initMap(){
     g.onload=()=>{const G=window.GEO||{};map.createPane("lines").style.zIndex=250;const r=L.canvas({pane:"lines",padding:.4});
       if(G.statesTopo&&window.topojson)L.geoJSON(topojson.mesh(G.statesTopo,G.statesTopo.objects.states,(a,b)=>a!==b),{pane:"lines",renderer:r,interactive:false,style:{color:"#1d3a30",weight:1,opacity:.55,dashArray:"4 4"}}).addTo(map);
       if(G.borders)L.geoJSON(G.borders,{pane:"lines",renderer:r,interactive:false,style:{color:"#16302a",weight:1.4,opacity:.7}}).addTo(map)};document.head.appendChild(g)};document.head.appendChild(s)},400);
-  buildCampMarkers();
+  if(campsReady)buildCampMarkers();
   initYose();
 }
 /* Yosemite close-up: the park's own GIS points for campgrounds and trailheads, from zoom 10 */
@@ -216,6 +224,7 @@ function flyTo(lat,lng){
   const z=Math.max(map.getZoom(),mode==="camps"?9:7.2),pt=map.project([lat,lng],z),side=$("#side");
   const d=narrow.matches?L.point(0,sheetVisible()/2-30):L.point(sideHidden()?0:-(side.offsetWidth+24)/2,0);
   const c=map.unproject(pt.add(d),z);
+  if(topo&&topo.prefetch)topo.prefetch(c,z);
   if(reduce.matches)map.setView(c,z,{animate:false});else map.flyTo(c,z,{duration:1.1,easeLinearity:.2});
 }
 
@@ -247,6 +256,7 @@ function setView(k,patch){Object.assign(VIEW[k],patch);store.set(k==="gal"?"atla
 const CHUNK=150;let rowsData=[],rowsShown=0,rowObs;
 function renderSide(){
   const isC=mode==="camps",list=isC?campList():parkList();rowsData=list;rowsShown=0;
+  if(isC&&!campsReady){$("#sideTitle").textContent="Campgrounds";$("#sideCount").textContent="…";$("#rows").innerHTML=`<li class="loading" role="status">Loading campgrounds…</li>`;return}
   $("#sideTitle").textContent=isC?"Campgrounds":"Parks";
   $("#sideCount").textContent=list.length.toLocaleString();paintFab&&paintFab();
   $("#q").placeholder=isC?"Search campgrounds, parks, regions":"Search parks, states, highlights";
@@ -282,7 +292,7 @@ function select(id,{fly=true}={}){
   if(selected&&selected!==id)mark(selected,false);selected=id;mark(id,true);const bb=topo?topo.highlight(p&&p.kind==="nps"?p.code:null):null;
   openSideDetail(p?parkDetail(p,{inMap:true}):campDetail(c,{inMap:true}));
   setHash((c?"camping/":"map/")+id);
-  if(fly){if(bb&&bb.isValid()&&!reduce.matches){const side=$("#side");map.flyToBounds(bb,{duration:1.1,maxZoom:11,paddingTopLeft:narrow.matches?[20,70]:[sideHidden()?40:side.offsetWidth+50,90],paddingBottomRight:narrow.matches?[20,sheetVisible()+20]:[70,50]})}else flyTo(x.lat,x.lng)}
+  if(fly){if(bb&&bb.isValid()&&!reduce.matches){const side=$("#side");if(topo&&topo.prefetch)topo.prefetch(bb.getCenter(),Math.min(11,map.getBoundsZoom(bb)));map.flyToBounds(bb,{duration:1.1,maxZoom:11,paddingTopLeft:narrow.matches?[20,70]:[sideHidden()?40:side.offsetWidth+50,90],paddingBottomRight:narrow.matches?[20,sheetVisible()+20]:[70,50]})}else flyTo(x.lat,x.lng)}
 }
 
 /* mobile bottom sheet */
@@ -359,7 +369,7 @@ function ringSVG(v,t,[a,b]){const r=26,c=2*Math.PI*r,f=t?v/t:0;
     stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`}
 function renderHome(){
   const d=new Date();$("#heroDate").textContent=d.toLocaleDateString("en-US",{weekday:"long"})+" · "+fmt(d);
-  $(".lede").textContent=`${nps.length} national park units, ${ca.length} California state parks, ${camps.length.toLocaleString()} campgrounds and the passes that get you in, all on one map.`;
+  $(".lede").textContent=`${nps.length} national park units, ${ca.length} California state parks, ${campsReady?camps.length.toLocaleString():"about 970"} campgrounds and the passes that get you in, all on one map.`;
   const vNP=nationalParks.filter(p=>visited.has(p.id)).length,vN=nps.filter(p=>visited.has(p.id)).length,vC=ca.filter(p=>visited.has(p.id)).length;
   const held=PASSES.filter(p=>mine[p.id]&&mine[p.id].own).length,open=camps.filter(c=>c.st==="open").length;
   const S=[["National Parks",vNP,nationalParks.length,THEME.alpine,"#parks"],["All NPS units",vN,nps.length,THEME.forest,"#map"],
@@ -414,7 +424,7 @@ function go(v,{keep=false}={}){
   if(isMap){initMap();const m=v==="camping"?"camps":"parks";
     if(m!==mode||!keep){if(selected)mark(selected,false);selected=null;$("#sideDetail").hidden=true;$("#sideList").hidden=false}
     if(m!==mode){mode=m;if(m==="camps"){map.removeLayer(parkLayer);campLayer.addTo(map)}else{map.removeLayer(campLayer);parkLayer.addTo(map)}
-      const b=m==="camps"?L.latLngBounds(camps.map(c=>[c.lat,c.lng])):L.latLngBounds(LOWER48);
+      const b=m==="camps"&&camps.length?L.latLngBounds(camps.map(c=>[c.lat,c.lng])):L.latLngBounds(LOWER48);
       if(!keep)reduce.matches?map.fitBounds(b,{animate:false}):map.flyToBounds(b,{duration:.9,padding:narrow.matches?[10,10]:[20,20],paddingTopLeft:narrow.matches?[0,60]:[$("#side").offsetWidth+30,0],paddingBottomRight:narrow.matches?[0,290]:[0,0]})}
     renderSide();requestAnimationFrame(()=>map.invalidateSize({pan:false}))}
   else if(v==="parks")renderGallery();else if(v==="passes")renderPasses();else renderHome();
@@ -424,7 +434,7 @@ function route(){
   const [v,...rest]=decodeURIComponent(location.hash.slice(1)).split("/"),id=rest.join("/");
   const ok=["home","map","parks","camping","passes"].includes(v)?v:"home";
   go(ok);
-  if(id&&(ok==="map"||ok==="camping"))setTimeout(()=>select(id),80);
+  if(id&&(ok==="map"||ok==="camping")){if(byId.get(id))setTimeout(()=>select(id),80);else whenCamps(()=>setTimeout(()=>select(id),80))}
   if(id&&ok==="parks"&&byId.get(id))openSheet(parkDetail(byId.get(id),{inMap:false}));
 }
 window.addEventListener("hashchange",route);
@@ -491,4 +501,5 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
     b.querySelector("button").onclick=()=>location.reload();b.querySelector(".ghost").onclick=()=>b.remove();document.body.appendChild(b)});
   setInterval(check,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});window.addEventListener("focus",check)}
 route();
+requestAnimationFrame(()=>setTimeout(loadCamps,0));
 })();

@@ -8,8 +8,8 @@ window.RECGOV_WINDOWS = {"234554":{"months":12,"note":"Rolling 12 months, a new 
   const W = window.RECGOV_WINDOWS || {}, day = window.RECGOV_WINDOWS_CHECKED;
   window.SITES.forEach(s => {
     if (!s.id.startsWith("rg-")) {                          // hand-checked rows: never changed here, only confirmed when the calendar agrees
-      const w = s.rg && W[s.rg];
-      if (w && ((w.months && s.rule.kind === "rolling" && s.rule.months === w.months) || (w.monthly && s.rule.kind === "monthly" && s.rule.monthsAhead === w.monthly))) { s.check = s.check.filter(c => c !== "rule"); s.sources = [{ t: "Recreation.gov booking calendar (read " + day + "): " + w.note, u: "https://www.recreation.gov/camping/campgrounds/" + s.rg }].concat(s.sources); }
+      const rid = s.rg || (window.RECGOV_MATCH || {})[s.id], w = rid && W[rid];   // hand rows carry their Recreation.gov id in RECGOV_MATCH
+      if (w && ((w.months && s.rule.kind === "rolling" && s.rule.months === w.months) || (w.monthly && s.rule.kind === "monthly" && s.rule.monthsAhead === w.monthly))) { s.check = s.check.filter(c => c !== "rule"); if (/window not confirmed|assumed/i.test(s.notes || "")) s.notes = ""; s.sources = [{ t: "Recreation.gov booking calendar (read " + day + "): " + w.note, u: "https://www.recreation.gov/camping/campgrounds/" + rid }].concat(s.sources); }
       return;
     }
     const w = W[s.rg]; if (!w) return;

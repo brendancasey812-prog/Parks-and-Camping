@@ -55,10 +55,10 @@ const pad=n=>String(n).padStart(2,"0");
 const C=window.Cloud;
 let myList=A.store.get("dashList",null);if(!myList||!Array.isArray(myList.items))myList={items:[],at:0};
 let cloudSt=C?C.state():"off",pushT=0,listStale=false;
-function saveList(){myList.at=Date.now();A.store.set("dashList",myList);updateList();
+function saveList(added){myList.at=Date.now();A.store.set("dashList",myList);updateList(added);
   if(C&&cloudSt==="in"){clearTimeout(pushT);pushT=setTimeout(()=>C.put("list",myList),400)}}
-function updateList(){                     // patch list tiles in place; wait while someone is typing in one
-  $$(".dw-list").forEach(t=>{if(t.contains(document.activeElement)&&document.activeElement.matches("[data-ltext]")){listStale=true;const s=t.querySelector("[data-sync]");if(s)s.outerHTML=syncHtml();return}
+function updateList(added){               // patch list tiles in place; wait while someone is typing in one (an item, or a new item)
+  $$(".dw-list").forEach(t=>{const a=document.activeElement;if(t.contains(a)&&(a.matches("[data-ltext]")||(!added&&a.matches("[data-ladd] input")))){listStale=true;const s=t.querySelector("[data-sync]");if(s)s.outerHTML=syncHtml();return}
     const w=t.querySelector(".w-list");if(w)w.outerHTML=body.list()})}
 const syncHtml=()=>({off:`<span class="w-sync" data-sync>This browser</span>`,loading:`<span class="w-sync" data-sync>Connecting…</span>`,
   out:`<button type="button" class="w-sync on" data-sync data-act="signin">Sign in to sync</button>`,in:`<span class="w-sync ok" data-sync title="Saved to your account">Synced</span>`,
@@ -74,8 +74,12 @@ function ensureCamp(){if(CA||campP)return;const f=document.getElementById("campF
   const get=()=>{try{return f.contentWindow&&f.contentWindow.CampAPI}catch(e){return null}};
   campP=new Promise(ok=>{const done=()=>{const a=get();if(a){window.removeEventListener("campapi-ready",done);ok(a)}};
     window.addEventListener("campapi-ready",done);f.addEventListener("load",()=>setTimeout(done,30));if(!f.src)f.src=f.dataset.src.split("#")[0];else done()});
-  campP.then(a=>{CA=a;if(visible&&!editing)render()});
-  f.addEventListener("load",()=>setTimeout(()=>{if(CA&&visible&&!editing)render()},50),{once:true})}   // the permits code loads just after the campgrounds
+  campP.then(a=>{CA=a;if(visible&&!editing)renderSoon()});
+  f.addEventListener("load",()=>setTimeout(()=>{if(CA&&visible&&!editing)renderSoon()},50),{once:true})}
+// a redraw triggered by data arriving waits while someone is typing in the dashboard (it would drop their text)
+let renderPending=false;
+function renderSoon(){const a=document.activeElement;if(a&&root.contains(a)&&a.matches("input,textarea,select")){renderPending=true;return}renderPending=false;render()}
+document.addEventListener("focusout",()=>{if(renderPending)setTimeout(()=>{const a=document.activeElement;if(!(a&&root.contains(a)&&a.matches("input,textarea,select"))&&renderPending){renderPending=false;if(visible&&!editing)render()}},0)});   // the permits code loads just after the campgrounds
 const getPA=()=>{if(!PA)try{PA=document.getElementById("campFrame").contentWindow.PermitsApp||null}catch(e){}return PA};
 const DAY=864e5,today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const PT={timeZone:"America/Los_Angeles"};   // release and permit times are Pacific, wherever this device is
@@ -225,7 +229,7 @@ root.addEventListener("change",e=>{const li=e.target.closest("[data-li]");if(!li
   saveList()});
 root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-ltext]"))e.target.blur()});
 root.addEventListener("submit",e=>{const f=e.target.closest("[data-ladd]");if(!f)return;e.preventDefault();const inp=f.querySelector("input"),v=inp.value.trim();if(!v)return;
-  myList.items.push({id:uid()+uid(),text:v,done:false});saveList();setTimeout(()=>{const n=$(".dw-list [data-ladd] input");n&&n.focus()},0)});
+  myList.items.push({id:uid()+uid(),text:v,done:false});saveList(true);setTimeout(()=>{const n=$(".dw-list [data-ladd] input");n&&n.focus()},0)});
 
 // drag to reorder (edit mode): grab a tile and move it over another
 {let drag=null;

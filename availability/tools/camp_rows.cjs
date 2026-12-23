@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   const o = await pg.evaluate(() => { const rg = {}; (window.RECGOV || []).forEach(r => rg[r.id] = r);
     return window.SITES.map(s => { const id = window.RECGOV_MATCH[s.id], r = id && rg[id];
       const ll = r && r.lat ? [r.lat, r.lng] : s.lat ? [s.lat, s.lon || s.lng] : null;
-      return { id: s.id, park: s.park, name: s.name, agency: s.agency, rg: id || null, ll, llsrc: r && r.lat ? 'https://www.recreation.gov/camping/campgrounds/' + id : s.lat ? (s.url || 'Oregon State Parks') : null,
+      return { id: s.id, park: s.park, name: s.name, agency: s.agency, rg: id || null, ll, llsrc: r && r.lat ? 'https://www.recreation.gov/camping/campgrounds/' + id : s.lat ? (s.url || (/^rg-/.test(s.id) ? 'https://www.recreation.gov/camping/campgrounds/' + s.id.slice(3) : 'Oregon State Parks')) : null,
         src: JSON.stringify((s.sources || []).concat(((window.SEASONS || {})[s.id] || {}).src || [])) }; }); });
   process.stdout.write(JSON.stringify(o)); await b.close(); srv.close();
 })();

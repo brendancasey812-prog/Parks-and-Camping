@@ -301,7 +301,12 @@ const LocalTiles=L.GridLayer.extend({
       im.onerror=()=>attempt(lv+1);
       im.src=`tiles/${zz}/${coords.x>>lv}/${coords.y>>lv}.webp`;
     };
-    attempt(0);return tile;
+    // levels 8-10 exist only for California and Oregon: elsewhere start at level 7 instead of asking for missing tiles
+    const ty=(lat,n)=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
+    const has=zz=>{if(zz<=7)return true;if(zz>10)return false;const n=2**zz,x=coords.x>>(z-zz),y=coords.y>>(z-zz);
+      return x>=Math.floor((-124.8+180)/360*n)&&x<=Math.floor((-114+180)/360*n)&&y>=ty(46.35,n)&&y<=ty(32.4,n)};
+    let lv0=0;while(z-lv0>7&&!has(z-lv0))lv0++;
+    attempt(lv0);return tile;
   }
 });
 // Zoom input: wheel, trackpad scroll, trackpad pinch (Chrome/Edge/Firefox) and Safari pinch gestures, scaled by the 1-5 sensitivity setting.
@@ -378,7 +383,7 @@ function createMapView(c){
     const ct=map.getContainer();ct.setAttribute("role","region");ct.setAttribute("aria-roledescription","map");
     ct.setAttribute("aria-label","Map of parks. Arrow keys pan, plus and minus zoom. The table lists the same places; Alt+M in the table shows the selected row here.");
     if(reduceMotion.matches){map.flyTo=(ll,z)=>map.setView(ll,z==null?map.getZoom():z,{animate:false});map.flyToBounds=(b,o)=>map.fitBounds(b,{...(o||{}),animate:false});}
-    new LocalTiles({tileSize:512,minZoom:2,maxZoom:14,maxNativeZoom:8,keepBuffer:6,updateWhenIdle:false,updateInterval:60,
+    new LocalTiles({tileSize:512,minZoom:2,maxZoom:14,maxNativeZoom:11,keepBuffer:6,updateWhenIdle:false,updateInterval:60,
       attribution:'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (NASA SRTM, USGS 3DEP, GEBCO) · Natural Earth · US Census'}).addTo(map);
     addVectors(map);
     V.group=L.layerGroup().addTo(map);V.clusters=L.layerGroup().addTo(map);V.inner=L.layerGroup().addTo(map);

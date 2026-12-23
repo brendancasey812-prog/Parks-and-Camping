@@ -15,7 +15,8 @@ const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 global.window = globalThis;
 const fails = [], warn = [];
-const scripts = f => [...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+const scripts = f => { const t = fs.readFileSync(path.join(ROOT, f), "utf8"), j = /<script type="application\/json" id="campData">([^<]*)<\/script>/.exec(t);
+  return [...t.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).concat(j ? JSON.parse(j[1]) : []); };   // the Atlas lists its campground data in #campData
 
 // 1. data files: both pages load the same camping data, and every file exists
 const camp = scripts("availability/index.html").filter(s => /^data\//.test(s)).map(s => "availability/" + s);
@@ -40,7 +41,7 @@ const INTERNAL = /\bassum|not confirm|unverif|\bTODO\b|\bundefined\b|\bNaN\b|\[o
 const HOME = /^https?:\/\/(www\.)?(parks\.ca\.gov|nps\.gov|recreation\.gov|reservecalifornia\.com)\/?$/;
 const recDead = u => { const m = /recreation\.gov\/camping\/campgrounds\/(\d+)/.exec(u || ""); return !!(m && dead[m[1]]); };
 const BOOK_OK = /^https:\/\/(www\.recreation\.gov\/camping\/campgrounds\/\d+|www\.reservecalifornia\.com\/|oregonstateparks\.reserveamerica\.com\/|([a-z0-9-]+\.)*(gov|ca\.gov)\/|(www\.)?(travelyosemite\.com|hearstcastle\.org|ebparks\.org|presidio\.gov)\/)/;
-const ids = new Set();
+const ids = new Set(), RG = {}; (window.RECGOV || []).forEach(r => RG["rg-" + r.rg] = r);
 const bad = (s, msg) => fails.push(s.name + " (" + s.id + "): " + msg);
 
 for (const s of rows.filter(s => !/^sys-/.test(s.id))) {   // sys-* are the booking-system default rows, not campgrounds
@@ -80,6 +81,9 @@ for (const s of rows.filter(s => !/^sys-/.test(s.id))) {   // sys-* are the book
   if (!g) bad(s, "no map location");
   else if (OUTSIDE_CA_OR(s)) { if (!(g[0] > 17 && g[0] < 72 && g[1] > -180 && g[1] < -64)) bad(s, "map location outside the United States: " + g.slice(0, 2).join(", ")); }
   else if (!(g[0] > 32 && g[0] < 46.5 && g[1] > -125 && g[1] < -113.5)) bad(s, "map location outside California/Oregon: " + g.slice(0, 2).join(", "));
+  else { const r = RG[s.id] || RG["rg-" + (window.RECGOV_MATCH || {})[s.id]];
+    if (r && r.lat) { const la = +r.lat, ln = +r.lng, km = Math.hypot(la - g[0], (ln - g[1]) * Math.cos(la * Math.PI / 180)) * 111;
+      if (km > 8 && !(la < 32.5)) bad(s, "map location is " + Math.round(km) + " km from Recreation.gov's own location (" + la.toFixed(3) + ", " + ln.toFixed(3) + ")"); } }
 }
 
 const n = rows.length;
