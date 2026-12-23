@@ -154,10 +154,10 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const still=await h.$eval(sel,e=>e.checked);await h.click(sel);await h.fill('#q','');await h.press('#q','Enter');await h.waitForTimeout(300);
    const after=await h.evaluate(()=>JSON.parse(localStorage.getItem('campDone')||'[]'));
    return saved.includes(id)&&txt==='Yes'&&still&&!after.includes(id)&&h.url()===before});
- await check('Bookable: one word from the live calendar (Yes / No / Likely / Unknown), no notes under it; closed parks say No',async()=>{
+ await check('Bookable: one answer from the live calendar (Yes / No / No info), no notes under it; closed parks say No',async()=>{
    const g=id=>h.$eval('#parksBody tr[data-id="'+id+'"] td[data-l="Bookable"]',e=>e.innerText.trim()).catch(()=>'');
    const up=await g('yose-upper-pines'),bb=await g('sp-big-basin-redwoods-state-park-big-basin'),c4=await g('yose-camp4');const all=await h.$$eval('#parksBody td[data-l="Bookable"]',a=>a.map(x=>x.innerText.trim()));
-   return /^(Yes|No)$/.test(up)&&bb==='No'&&c4==='No'&&all.length>800&&all.every(x=>/^(Yes|No|Likely|Unknown)$/.test(x))});
+   return /^(Yes|No)$/.test(up)&&bb==='No'&&c4==='No'&&all.length>800&&all.every(x=>/^(Yes|No|No info)$/.test(x))});
  await check('dates are MM/DD/YYYY',async()=>{const r=await prow(h,'nps-joshua-tree-national-park-ryan');
    return /^\d\d\/\d\d\/20\d\d$/.test(r['Released through'])&&/^\d\d\/\d\d\/20\d\d$/.test(r['Next release date'])});
  await check('a campground closed for the season says so instead of a bookable date',async()=>{const r=await prow(h,'nps-yosemite-national-park-crane-flat');

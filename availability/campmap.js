@@ -3,7 +3,7 @@
 (function () {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const COL = { Yes: "#16a34a", Likely: "#f59e0b", No: "#dc2626" }, colOf = b => COL[b] || "#6b7280";
+  const COL = { Yes: "#16a34a", No: "#dc2626" }, colOf = b => COL[b] || "#6b7280";   // Yes, No, No info (grey)
   const SHOW = () => $$("#parksTable thead th[data-k]").map(th => th.innerText.replace(/[▾\s]+$/, "").trim()).filter(l => !/^(Park|Campground|Completed)$/.test(l));   // the table's columns, in its order
   let map = null, layer = null, on = false, fitted = false, pending = false;
   const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
@@ -36,7 +36,7 @@
     const trs = $$("#parksBody tr[data-id]"), b = []; let n = 0;
     trs.forEach(tr => {
       const g = window.CAMP_GEO[tr.dataset.id]; if (!g) return; n++;
-      const bk = (tr.querySelector('[data-l="Bookable"]') || {}).textContent || "", yn = (bk.trim().match(/^(Yes|No|Likely|Unknown)/) || [])[1];
+      const bk = (tr.querySelector('[data-l="Bookable"]') || {}).textContent || "", yn = (bk.trim().match(/^(Yes|No info|No)/) || [])[1];
       const dn = window.CampDone && CampDone.has(tr.dataset.id);
       const m = L.circleMarker([g[0], g[1]], g[2] === "p" ? { radius: 6, color: dn ? "#111827" : colOf(yn), weight: dn ? 3 : 2, dashArray: "3 2", fillColor: colOf(yn), fillOpacity: .35 } : { radius: dn ? 7 : 6, color: dn ? "#111827" : "#fff", weight: dn ? 3 : 1.5, fillColor: colOf(yn), fillOpacity: .95 });
       m.bindTooltip(esc((tr.querySelector("a.cg") || {}).textContent || ""), { direction: "top", offset: [0, -6] });

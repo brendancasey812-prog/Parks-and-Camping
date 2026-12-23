@@ -51,7 +51,7 @@ for (const s of rows.filter(s => !/^sys-/.test(s.id))) {   // sys-* are the book
     if (INTERNAL.test(t)) bad(s, k + " shows internal wording: " + t);
     (t.match(DATE) || []).forEach(d => { if (!GOOD.test(d)) bad(s, k + " date not MM/DD/YYYY: " + d); });
   }
-  if (!["Yes", "No", "Unknown"].includes(f.yn)) bad(s, "Bookable now is not Yes/No/Unknown: " + f.yn);
+  if (!["Yes", "No", "No info"].includes(f.yn)) bad(s, "Bookable now is not Yes/No/No info: " + f.yn);
   if (!/^\d+$|^Not published$/.test(f.sites)) bad(s, "Campsites is not a number: " + f.sites);
   // alerts: one clean line each
   (f.alertsSlim || []).forEach(a => {

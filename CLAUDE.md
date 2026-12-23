@@ -20,13 +20,14 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Check iPhone, iPad and desktop sizes for UI changes.
 
 ## Display decisions
+- Campground status on the map and lists: Sites open, Not released yet, First come, Booked up, Closed, No info (never "Likely" or "Not checked").
 - National park (NPS) details have no Passes section: the passes are California state park passes.
 - Campground items in the Atlas do not show "Busiest" / peak season (no Busiest tile, no busiest tint on the
   month strip). Keep it that way when adding or changing campground views.
 - Every campground card has the same two sections and the same rows, in the same order; a row that doesn't apply
   says "None" or "Not published" and never disappears. Both sections are matching label/value lists with grid lines.
   1. About this campground (first): Park, Managed by, Nearest town, Campsites (number only), Season, Alerts.
-  2. Booking: Bookable now (Yes / No / Unknown pill in green / red / grey, nothing under it), Bookable through,
+  2. Booking: Bookable now (Yes / No / No info pill in green / red / grey, nothing under it; same three answers in the Camping table), Bookable through,
      Next release (date only, MM/DD/YYYY, plain text), Nights it opens, Booking opens for <next year>, How it books;
      then the Book button. No month strip, no Walk-up row, no "Open on the calendar" row.
 - Alerts are one line each: item (Closed, Road closed, Fire restrictions…) · dates · short expected resolution · Source.

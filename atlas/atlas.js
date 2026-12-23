@@ -51,14 +51,16 @@ function loadCamps(){const list=JSON.parse(($("#campData")||{}).textContent||"[]
 function campsLoaded(){GEO=window.CAMP_GEO||{};BOOK=window.BOOKABLE||{};SYS=window.SYSTEMS||{};CF=window.CampFacts;
   camps=CF.prep(window.SITES||[]).map(s=>{const g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
     if(!isFinite(lat)||!isFinite(lng))return null;
-    return Object.assign(s,{lat,lng,st:CF.statusKey(s),kind:"camp"})}).filter(Boolean);
+    return Object.assign(s,{lat,lng,st:CF.statusKey(s),yn:CF.ynOf(s),kind:"camp"})}).filter(Boolean);
   campById=new Map(camps.map(c=>[c.id,c]));campsReady=true;window.__campsReady=true;
   if(map)buildCampMarkers();
   if(view==="home")renderHome();else if(view==="camping")route();else if(view==="map"&&mode==="parks"&&!$("#sideDetail").hidden&&selected)select(selected,{fly:false});
   campWaiters.splice(0).forEach(f=>f())}
-const STATUS={open:["Sites open","#34d399"],likely:["Likely open","#a3e635"],full:["Booked up","#f87171"],fcfs:["First come","#fbbf24"],nyr:["Not released yet","#60a5fa"],
-  closed:["Closed","#94a3b8"],unknown:["Not checked","#7c8b85"]};
-const stOf=c=>STATUS[c.st]||STATUS.unknown;
+/* campground status on the map and lists: the definite ones, plus "No info" where the live calendar isn't read */
+const STATUS={open:["Sites open","#34d399"],full:["Booked up","#f87171"],nyr:["Not released yet","#60a5fa"],fcfs:["First come","#fbbf24"],
+  closed:["Closed","#94a3b8"],info:["No info","#6b7a74"]};
+const grp=c=>c.st==="likely"||c.st==="unknown"||!STATUS[c.st]?"info":c.st;
+const stOf=c=>STATUS[grp(c)];
 
 /* ---------- saved state (shared with the classic site) ---------- */
 const visited=new Set(store.get("checked",[]));
@@ -147,7 +149,7 @@ function campDetail(c,{inMap}){
       ${r("Alerts",f.alertsSlim.length?`<ul class="dnotes">${f.alertsSlim.map(x=>`<li><b>${esc(x.item)}</b>${x.dates?" · "+esc(x.dates):""} · ${esc(x.res)}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener">Source</a>`:""}</li>`).join("")}</ul>`:`<span class="nv">None</span>`)}
     </dl></section>
     <section class="dsec2"><h3>Booking</h3><dl class="dlist">
-      ${r("Bookable now",`<span class="yn yn-${f.yn.toLowerCase()}">${f.yn}</span>`)}
+      ${r("Bookable now",`<span class="yn yn-${f.yn==="No info"?"unknown":f.yn.toLowerCase()}">${f.yn}</span>`)}
       ${r("Bookable through",fc?`<span class="nv">None: no reservations</span>`:val(f.thru))}
       ${r("Next release",f.nextDate?esc(f.nextDate):`<span class="nv">${esc(fc?"None: no reservations":f.next.none)}</span>`)}
       ${r("Nights it opens",f.next.nights?esc(f.next.nights):`<span class="nv">None</span>`)}
@@ -231,8 +233,8 @@ function flyTo(lat,lng){
 /* ---------- side list (map + camping) ---------- */
 const PARK_CHIPS=[["np","National Parks",p=>p.np],["nps","All NPS units",p=>p.kind==="nps"],["ca","CA State Parks",p=>p.kind==="ca"],
   ["fav","Saved",p=>favs.has(p.id)],["vis","Visited",p=>visited.has(p.id)],["todo","Not yet",p=>p.np&&!visited.has(p.id)]];
-const CAMP_CHIPS=[["all","All",()=>true],["open","Sites open",c=>c.st==="open"],["likely","Likely open",c=>c.st==="likely"],["fcfs","First come",c=>c.st==="fcfs"],
-  ["nyr","Not released",c=>c.st==="nyr"],["full","Full",c=>c.st==="full"]];
+const CAMP_CHIPS=[["all","All",()=>true],["open","Sites open",c=>c.st==="open"],["nyr","Not released",c=>c.st==="nyr"],["fcfs","First come",c=>c.st==="fcfs"],
+  ["full","Booked up",c=>c.st==="full"],["closed","Closed",c=>c.st==="closed"],["info","No info",c=>grp(c)==="info"]];
 const F={parks:store.get("atlas.pf","np"),camps:store.get("atlas.cf","all"),q:"",cq:""};
 const parkMatch=(p,q)=>!q||(p.full+" "+p.d+" "+p.states.join(" ")+" "+p.hl+" "+p.city+" "+p.icon).toLowerCase().includes(q);
 const campMatch=(c,q)=>!q||(c.name+" "+c.park+" "+c.region+" "+c.agency+" "+(c.city||"")).toLowerCase().includes(q);
@@ -490,7 +492,7 @@ document.addEventListener("mouseout",e=>{const r=e.target.closest&&e.target.clos
   const c=campMarkers.get(r.dataset.id);if(c&&selected!==r.dataset.id)c.setStyle({radius:5.5});hot.last=null}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&view!=="home"&&!sheet.open&&selected)closeSideDetail()});
 
-$("#legend").innerHTML=["open","likely","fcfs","nyr","full","closed","unknown"].map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("");
+$("#legend").innerHTML=["open","nyr","fcfs","full","closed","info"].map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("");
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("../sw.js").catch(()=>{});
 /* new version check: the site's release number lives in sw.js; when it changes while the Atlas is open, offer a one-tap update */
 {const getV=()=>fetch("../sw.js",{cache:"no-store"}).then(r=>r.text()).then(t=>(t.match(/const V="([^"]+)"/)||[])[1]||null).catch(()=>null);

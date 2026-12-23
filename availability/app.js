@@ -312,7 +312,7 @@ function bookOf(s) {
   if (s.system === "rc" || s.system === "osp") { const t = thruOf(s); return t.k === "date" && !t.off && !offSeason ? { k: "Likely (not checked)", t: "Likely", n: SYSTEMS[s.system].name + " rule: booking through " + t.t + " (its live calendar can't be read from here)" } : { k: "Not yet", t: "Not yet", n: next || "off season" }; }
   return { k: "Not checked", t: "Not checked", n: (s.rg ? "no booking calendar on Recreation.gov" : "booked outside Recreation.gov") + (next ? "; " + next : "") };
 }
-const bkClass = yn => "bk bk-" + (yn === "Yes" ? "yes" : yn === "Likely" ? "likely" : yn === "No" ? "no" : "unk");   // colored pill; the word stays, so color isn't the only signal
+const bkClass = yn => "bk bk-" + (yn === "Yes" ? "yes" : yn === "No" ? "no" : "unk");   // colored pill; the word stays, so color isn't the only signal
 function bookCell(s) { const yn = bookYN(s); return '<span class="' + bkClass(yn) + '">' + esc(yn) + "</span>"; }
 // ---------- season edges: the first and last night of the season for the year chosen in Year ----------
 const MON_RE = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?";
@@ -399,7 +399,7 @@ const shortRule = s => { const r = s.rule, k = r.kind, pl = (n, w) => n + " " + 
   const t = k === "rolling" ? pl(r.months, "month") + " ahead, daily" : k === "days" ? pl(r.days, "day") + " ahead, daily" : k === "monthly" ? "Monthly on the " + r.blockStart + "th, " + pl(r.monthsAhead, "month") + " ahead"
     : k === "block" ? (r.season ? "Whole season at once" : "In blocks") : k === "lottery" ? "Lottery" : s.system === "fcfs" ? "First-come only" : "Not known";
   return unconf(s) ? "Not published" : t; };
-const bookYN = s => { const b = bookOf(s); if (b.k !== "Yes" && alwaysOpen(s) && (s.system === "fcfs" || b.k === "Not checked" || /first/i.test(b.k))) return "Yes"; return b.k === "Yes" ? "Yes" : b.k === "Likely (not checked)" ? "Likely" : b.k === "Not checked" ? "Unknown" : "No"; };
+const bookYN = s => { const b = bookOf(s); if (b.k !== "Yes" && alwaysOpen(s) && (s.system === "fcfs" || b.k === "Not checked" || /first/i.test(b.k))) return "Yes"; return b.k === "Yes" ? "Yes" : b.k === "Likely (not checked)" || b.k === "Not checked" ? "No info" : "No"; };   // three answers: Yes, No, No info
 const monYr = v => v === "Year-round" || v === "Always open" ? v : v.replace(/^At least /, "").replace(/^(\d\d)\/\d\d\/(\d{4})$/, (q, mm, yy) => MON3[+mm - 1] + " " + yy);
 const PCOL = { notes: x => noteTxt(x.r) ? "Has notes" : "No notes", upd: x => updMdy(x.r), done: x => CampDone.has(x.r.id) ? "Yes" : "No", book: x => bookYN(x.r), first: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.first) : "Not found"; }, last: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.last) : "Not found"; }, ndate: x => { const r = nextRel(x.r); return r.at ? opensBucket({ at: r.at, status: "later" }) : r.t; }, ntime: x => { const r = nextRel(x.r); return r.at && x.r.rule.time ? fmtTime(r.at) : "—"; }, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => shortRule(x.r),
   days: x => opensBucket((x.first || x.calcs[0]).c), wday: x => x.first ? fmtWd(x.first.c.at) : "—", date: x => x.first ? fmtDOnly(x.first.c.at) : "—", time: x => x.first ? fmtTime(x.first.c.at) : "—",
@@ -471,7 +471,7 @@ const SORTP = {
   first: (a, b) => edgeKey(a, "first").localeCompare(edgeKey(b, "first")) || a.r.name.localeCompare(b.r.name), last: (a, b) => edgeKey(a, "last").localeCompare(edgeKey(b, "last")) || a.r.name.localeCompare(b.r.name),
   ndate: (a, b) => { const k = x => { const r = nextRel(x.r); return r.at ? r.at.getTime() : Infinity; }; return k(a) - k(b) || a.r.name.localeCompare(b.r.name); },
   ntime: (a, b) => { const k = x => { const r = nextRel(x.r); return r.at ? (x.r.rule.time ? "1" + timeKey(r.at) : "2") : "3"; }, ka = k(a), kb = k(b); return (ka < kb ? -1 : ka > kb ? 1 : 0) || a.r.name.localeCompare(b.r.name); },
-  book: (a, b) => { const o = { Yes: 0, Likely: 1, No: 2, "Not checked": 3 }; return o[bookYN(a.r)] - o[bookYN(b.r)] || a.r.name.localeCompare(b.r.name); },
+  book: (a, b) => { const o = { Yes: 0, No: 1, "No info": 2 }; return o[bookYN(a.r)] - o[bookYN(b.r)] || a.r.name.localeCompare(b.r.name); },
   next: (a, b) => { const k = x => { const n = nextOf(x.r); return n ? n.at.getTime() : Infinity; }; return k(a) - k(b) || a.r.name.localeCompare(b.r.name); },
   thru: (a, b) => { const k = x => { const t = thruOf(x.r); return t.k === "date" ? t.d : "~"; }; return k(b).localeCompare(k(a)) || a.r.name.localeCompare(b.r.name); },
   name: (a, b) => splitName(a.p.name).name.localeCompare(splitName(b.p.name).name) || a.r.name.localeCompare(b.r.name), camp: (a, b) => a.r.name.localeCompare(b.r.name) || a.p.name.localeCompare(b.p.name), city: (a, b) => (a.r.city || "~").localeCompare(b.r.city || "~") || a.r.name.localeCompare(b.r.name), des: (a, b) => desOf(a.p.name).localeCompare(desOf(b.p.name)) || a.p.name.localeCompare(b.p.name),

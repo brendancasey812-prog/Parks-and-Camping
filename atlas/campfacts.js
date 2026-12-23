@@ -150,6 +150,11 @@ function bookOf(s,Y){
   }
   if(s.system==="rc"||s.system==="osp"){const t=thruOf(s);return t.k==="date"&&!t.off&&!off?{k:"likely",t:"Likely open",n:(SYS[s.system]||{}).name+" rule: booking through "+t.t+" (live calendar not read)"}:{k:"nyr",t:"Not released yet",n:next||"Off season"}}
   return {k:"unknown",t:"Not checked",n:(s.rg?"No booking calendar on Recreation.gov":"Booked outside Recreation.gov")+(next?"; "+next:"")}}
+/* "Bookable now" in three words, as the Camping table: Yes (open nights on the live calendar, or a year-round first-come
+   campground), No (booked up, not released yet, first-come only, closed) or No info (live calendar not read) */
+function ynFrom(s,bk,Y){if(bk.k!=="open"&&alwaysOpen(s,Y)&&(s.system==="fcfs"||bk.k==="unknown"||bk.k==="fcfs"))return "Yes";
+  return bk.k==="open"?"Yes":bk.k==="likely"||bk.k==="unknown"?"No info":"No"}
+const ynOf=s=>{const Y=seasonYear();return ynFrom(s,bookOf(s,Y),Y)};
 function statusKey(s){
   const B=s.rg&&BK()[s.rg],m=monthOf(todayPT()),off=s.open&&s.open.length&&s.open.length<12&&!(s.resMonths||s.open).includes(m);
   if(s.status==="closed"||/^closed\b|\bclosed (for|since|until|through)|closed;|^not opening/i.test(openTxt(s)||""))return "closed";
@@ -203,7 +208,7 @@ function facts(s){
   const c=calc(s,Y),opens=c.at&&c.at>new Date()&&(!nr.at||c.at.getTime()!==nr.at.getTime())?fWd(c.at)+" "+fDate(c.at)+(s.rule.time?" at "+fTime(c.at):""):"";
   const nextYr=Y+1,okRule=["rolling","days","monthly"].includes(s.rule.kind)&&s.system!=="fcfs"&&!isShut(s,Y)&&!unconf(s);
   let opensNext="";if(okRule){const r=E.releaseFor(s.rule,seasonStart(s,nextYr));if(r&&r.at)opensNext=fDate(r.at)}
-  const yn=bk.k==="open"||bk.k==="likely"?"Yes":bk.k==="unknown"?"Unknown":"No";
+  const yn=ynFrom(s,bk,Y);
   const seen=new Set(),alertsAll=((window.ALERTS||{})[s.id]||[]).map(slimAlert),alertsSlim=alertsAll.filter(x=>!x.expired).filter(x=>{const k=x.item+x.dates;if(seen.has(k))return false;seen.add(k);return true});
   return {
     year:Y,status:bk,yn,nextYr,opensNext,alertsSlim,alertsExpired:alertsAll.filter(x=>x.expired),nextDate:nr.at?fDate(nr.at):"",calRanges,seasonOpens:opens,first:e&&!e.raw?e.first:"",last:e&&!e.raw?e.last:"",
@@ -221,5 +226,5 @@ function facts(s){
     checked:isoMdy(String(s.updated||window.DATA_CHECKED||todayPT()).slice(0,10)),conf:CONF[s.conf]||"Not yet researched",
     sources:[...src,...(s.seasonSrc||[])].filter((x,i,a)=>x&&x.u&&a.findIndex(y=>y.u===x.u)===i)
   }}
-window.CampFacts={raw:s=>{const Y=seasonYear();return {nr:nextRel(s,Y),th:thruOf(s),e:seasonEdges(s,Y),bk:bookOf(s,Y)}},prep,facts,statusKey,isoMdy,todayPT,seasonYear};
+window.CampFacts={raw:s=>{const Y=seasonYear();return {nr:nextRel(s,Y),th:thruOf(s),e:seasonEdges(s,Y),bk:bookOf(s,Y)}},prep,facts,statusKey,ynOf,isoMdy,todayPT,seasonYear};
 })();
