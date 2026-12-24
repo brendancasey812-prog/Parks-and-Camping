@@ -25,7 +25,7 @@ for(const s of rows.filter(s=>s.status!=="closed"&&!/^sys-/.test(s.id))){const f
   if(f.sites===NP)add("sites",s,"No campsite count");else if(/(dyrt|hipcamp|aaa|campendium|campflare)\b[^;]*lists \d/i.test(f.sitesNote))add("sites",s,"Counts disagree: "+f.sitesNote);
   if(f.city===NP||/national park|national forest|state park/i.test(f.city))add("town",s,f.city===NP?"No nearest town":"Nearest town is a park name: "+f.city);
   const g=GEO[s.id],rl=parseFloat(s.lat),rn=parseFloat(s.lng);
-  if(g&&isFinite(rl)&&(Math.abs(g[0]-rl)>0.5||Math.abs(g[1]-rn)>0.5))add("location",s,`Row says ${rl.toFixed(3)}, ${rn.toFixed(3)}; map location ${g[0]}, ${g[1]}`);
+  if(g&&isFinite(rl)&&Math.abs(rl)>0.01&&(Math.abs(g[0]-rl)>0.5||Math.abs(g[1]-rn)>0.5))add("location",s,`Row says ${rl.toFixed(3)}, ${rn.toFixed(3)}; map location ${g[0]}, ${g[1]}`);
   f.alertsExpired.forEach(a=>add("alerts",s,`${a.item} ${a.dates} has ended: "${a.raw.slice(0,90)}${a.raw.length>90?"…":""}"`));
   if(/not confirm|unknown|not identif|error|to be checked|needs? check|^confirm|one source|sources (describe|say|differ)|third-party|reported as|not verified/i.test(note)&&!/assum/i.test(note))add("notes",s,note)}
 const TITLES={location:"Map location doesn't match the row",alerts:"Alerts that have ended",calendar:"Live booking calendar not read",

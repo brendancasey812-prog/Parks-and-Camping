@@ -4,103 +4,42 @@ Built 12/23/2026 by `availability/tools/build_tracker.cjs` from the same data as
 
 | Section | Campgrounds |
 |---|---|
-| Map location doesn't match the row | 52 |
+| Map location doesn't match the row | 0 |
 | Alerts that have ended | 0 |
 | Live booking calendar not read | 0 |
-| Booking rule not verified or not known | 16 |
+| Booking rule not verified or not known | 17 |
 | Booking rule or release time assumed | 289 |
 | Notes that still need confirming | 31 |
-| Season not published | 329 |
-| Campsite count missing or sources disagree | 313 |
-| Nearest town missing or generic | 20 |
+| Season not published | 331 |
+| Campsite count missing or sources disagree | 315 |
+| Nearest town missing or generic | 21 |
 
-## Work these first (25)
+## Work these first (17)
 Wrong locations, ended alerts and unread calendars, then assumed rules at campgrounds with a release in the next 60 days.
 
 | Campground | Park | Issue |
 |---|---|---|
-| Rock Quarry Group (`rg-10182619`) | Amistad National Recreation Area | Row says 0.000, 0.000; map location 29.5354, -101.07582 |
-| Bear Island (`rg-10214632`) | Big Cypress National Preserve | Row says 0.000, 0.000; map location 25.9708, -81.08121 |
-| Crabtree Falls (`rg-258667`) | Blue Ridge Parkway | Row says 0.000, 0.000; map location 35.56572, -82.48649 |
-| Carver (`rg-10378448`) | Buffalo National River | Row says 0.000, 0.000; map location 35.98417, -93.0416 |
-| Erbie (`rg-10341416`) | Buffalo National River | Row says 0.000, 0.000; map location 36.08009, -93.23422 |
-| Rush (Yellville) (`rg-10378435`) | Buffalo National River | Row says 0.000, 0.000; map location 36.12622, -92.55219 |
-| Canyonlands National Park Needles District Group Campsites (`rg-10060971`) | Canyonlands National Park | Row says 0.000, 0.000; map location 38.24556, -109.88016 |
-| Camp Greentop (`rg-10386525`) | Catoctin Mountain Park | Row says 0.000, 0.000; map location 39.64555, -77.47618 |
-| Camp Greentop Dining Hall and Rec Hall (`rg-10394667`) | Catoctin Mountain Park | Row says 0.000, 0.000; map location 39.64555, -77.47618 |
-| Mazama Village (`rg-10337002`) | Crater Lake National Park | Row says 0.000, 0.000; map location 42.86678, -122.16376 |
-| Dry Gulch (`rg-10415000`) | Curecanti National Recreation Area | Row says 0.000, 0.000; map location 38.2857, -107.1114 |
-| Middle Delaware National Scenic & Recreational River Primitive Campsites (`rg-10174884`) | Delaware Water Gap National Recreation Area | Row says 0.000, 0.000; map location 41.12794, -74.94751 |
-| Garden Key (Recreation.gov 10386717) (`rg-10386717`) | Dry Tortugas National Park | Row says 0.000, 0.000; map location 24.6285, -82.8734 |
-| Historic Rose Farmhouse (`rg-10357061`) | Gettysburg National Military Park | Row says 0.000, 0.000; map location 39.79696, -77.24954 |
-| Rising Sun (`rg-10363618`) | Glacier National Park | Row says 0.000, 0.000; map location 48.69543, -113.52135 |
-| Baker Creek (`rg-10354639`) | Great Basin National Park | Row says 0.000, 0.000; map location 38.98478, -114.24159 |
-| Cades Cove Group (Townsend) (`rg-258844`) | Great Smoky Mountains National Park | Row says 0.000, 0.000; map location 35.60116, -83.50818 |
-| Deep Creek (Bryson City) #258842 (`rg-258842`) | Great Smoky Mountains National Park | Row says 0.000, 0.000; map location 35.60116, -83.50818 |
-| Hosmer Grove (`rg-10068557`) | Haleakalā National Park | Row says 0.000, 0.000; map location 20.70693, -156.15918 |
-| Kipahulu (`rg-10068563`) | Haleakalā National Park | Row says 0.000, 0.000; map location 20.70693, -156.15918 |
-| Katahdin Woods and Waters National Monument Huts (`rg-10373941`) | Katahdin Woods and Waters National Monument | Row says 0.000, 0.000; map location 46.125, -68.80128 |
-| Joe Thompson Cabin (`rg-10006208`) | Lake Clark National Park & Preserve | Row says 0.000, 0.000; map location 60.57406, -153.55535 |
-| Temple Bar (Boulder City) #10085626 (`rg-10085626`) | Lake Mead National Recreation Area | Row says 0.000, 0.000; map location 35.96623, -114.34691 |
-| Porcupine Bay (`rg-10064768`) | Lake Roosevelt National Recreation Area | Row says 0.000, 0.000; map location 48.17149, -118.35137 |
-| Houchin Ferry (`rg-258992`) | Mammoth Cave National Park | Row says 0.000, 0.000; map location 37.19761, -86.1309 |
+| Azalea (`seki-azalea`) | Sequoia & Kings Canyon National Parks | Summer is reservation-only; release rule not verified. |
+| Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
+| Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
+| Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | Booking rule not known |
+| Group Campsites (`sp-colusa-sacramento-river-state-recreation-area-group-campsites`) | Colusa-Sacramento River State Recreation Area | Booking rule not known |
+| Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | Booking rule not known |
+| Placerita Canyon Group Camp (`sp-placerita-canyon-state-park-placerita-canyon-group-camp`) | Placerita Canyon State Park | Booking rule not known |
+| Mendocino Woodlands group camps (`sp-mendocino-woodlands-state-park-mendocino-woodlands-group-camps`) | Mendocino Woodlands State Park | Booking rule not known |
+| Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | Booking rule not known |
+| Wildwood Stables (`npsx-acad-wildwood-stables`) | Acadia National Park | Booking rule not known |
+| Riley Creek (`npsx-dena-riley-creek`) | Denali National Park and Preserve | Booking rule not known |
+| Savage River (`npsx-dena-savage-river`) | Denali National Park and Preserve | Booking rule not known |
+| Sanctuary River (`npsx-dena-sanctuary-river`) | Denali National Park and Preserve | Booking rule not known |
+| Teklanika River (`npsx-dena-teklanika-river`) | Denali National Park and Preserve | Booking rule not known |
+| Igloo Creek (`npsx-dena-igloo-creek`) | Denali National Park and Preserve | Booking rule not known |
+| Wonder Lake (`npsx-dena-wonder-lake`) | Denali National Park and Preserve | Booking rule not known |
+| Nāmakanipaio (`npsx-havo-namakanipaio`) | Hawaiʻi Volcanoes National Park | Booking rule not known |
 
-## Map location doesn't match the row (52)
+## Map location doesn't match the row (0)
 
-| Campground | Park | Detail |
-|---|---|---|
-| Rock Quarry Group (`rg-10182619`) | Amistad National Recreation Area | Row says 0.000, 0.000; map location 29.5354, -101.07582 |
-| Bear Island (`rg-10214632`) | Big Cypress National Preserve | Row says 0.000, 0.000; map location 25.9708, -81.08121 |
-| Crabtree Falls (`rg-258667`) | Blue Ridge Parkway | Row says 0.000, 0.000; map location 35.56572, -82.48649 |
-| Carver (`rg-10378448`) | Buffalo National River | Row says 0.000, 0.000; map location 35.98417, -93.0416 |
-| Erbie (`rg-10341416`) | Buffalo National River | Row says 0.000, 0.000; map location 36.08009, -93.23422 |
-| Rush (Yellville) (`rg-10378435`) | Buffalo National River | Row says 0.000, 0.000; map location 36.12622, -92.55219 |
-| Canyonlands National Park Needles District Group Campsites (`rg-10060971`) | Canyonlands National Park | Row says 0.000, 0.000; map location 38.24556, -109.88016 |
-| Camp Greentop (`rg-10386525`) | Catoctin Mountain Park | Row says 0.000, 0.000; map location 39.64555, -77.47618 |
-| Camp Greentop Dining Hall and Rec Hall (`rg-10394667`) | Catoctin Mountain Park | Row says 0.000, 0.000; map location 39.64555, -77.47618 |
-| Mazama Village (`rg-10337002`) | Crater Lake National Park | Row says 0.000, 0.000; map location 42.86678, -122.16376 |
-| Dry Gulch (`rg-10415000`) | Curecanti National Recreation Area | Row says 0.000, 0.000; map location 38.2857, -107.1114 |
-| Middle Delaware National Scenic & Recreational River Primitive Campsites (`rg-10174884`) | Delaware Water Gap National Recreation Area | Row says 0.000, 0.000; map location 41.12794, -74.94751 |
-| Garden Key (Recreation.gov 10386717) (`rg-10386717`) | Dry Tortugas National Park | Row says 0.000, 0.000; map location 24.6285, -82.8734 |
-| Historic Rose Farmhouse (`rg-10357061`) | Gettysburg National Military Park | Row says 0.000, 0.000; map location 39.79696, -77.24954 |
-| Rising Sun (`rg-10363618`) | Glacier National Park | Row says 0.000, 0.000; map location 48.69543, -113.52135 |
-| Baker Creek (`rg-10354639`) | Great Basin National Park | Row says 0.000, 0.000; map location 38.98478, -114.24159 |
-| Cades Cove Group (Townsend) (`rg-258844`) | Great Smoky Mountains National Park | Row says 0.000, 0.000; map location 35.60116, -83.50818 |
-| Deep Creek (Bryson City) #258842 (`rg-258842`) | Great Smoky Mountains National Park | Row says 0.000, 0.000; map location 35.60116, -83.50818 |
-| Hosmer Grove (`rg-10068557`) | Haleakalā National Park | Row says 0.000, 0.000; map location 20.70693, -156.15918 |
-| Kipahulu (`rg-10068563`) | Haleakalā National Park | Row says 0.000, 0.000; map location 20.70693, -156.15918 |
-| Katahdin Woods and Waters National Monument Huts (`rg-10373941`) | Katahdin Woods and Waters National Monument | Row says 0.000, 0.000; map location 46.125, -68.80128 |
-| Joe Thompson Cabin (`rg-10006208`) | Lake Clark National Park & Preserve | Row says 0.000, 0.000; map location 60.57406, -153.55535 |
-| Temple Bar (Boulder City) #10085626 (`rg-10085626`) | Lake Mead National Recreation Area | Row says 0.000, 0.000; map location 35.96623, -114.34691 |
-| Porcupine Bay (`rg-10064768`) | Lake Roosevelt National Recreation Area | Row says 0.000, 0.000; map location 48.17149, -118.35137 |
-| Houchin Ferry (`rg-258992`) | Mammoth Cave National Park | Row says 0.000, 0.000; map location 37.19761, -86.1309 |
-| Mammoth Cave Backcountry Camping (`rg-10048983`) | Mammoth Cave National Park | Row says 0.000, 0.000; map location 37.19761, -86.1309 |
-| Canyon View (`rg-259051`) | Navajo National Monument | Row says 0.000, 0.000; map location 36.71756, -110.5504 |
-| Log Cabin Resort (`rg-10391744`) | Olympic National Park | Row says 0.000, 0.000; map location 48.09367, -123.79068 |
-| Mora (`rg-247591`) | Olympic National Park | Row says 0.000, 0.000; map location 47.80393, -123.66639 |
-| Cave Creek (`rg-10355837`) | Oregon Caves National Monument & Preserve | Row says 0.000, 0.000; map location 42.11463, -123.43198 |
-| Bay Creek (`rg-10409850`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 37.12255, -91.5056 |
-| Big Tree (`rg-10409862`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 36.92223, -90.90954 |
-| Blue Spring - Baptizing Hole - Bachers (`rg-10409870`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 37.04545, -91.63785 |
-| Broadfoot (`rg-10409881`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 37.19476, -91.30256 |
-| Clubhouse (`rg-10409942`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 36.92097, -90.89831 |
-| Grubb Hollow - Cedar Spring (`rg-10409949`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 36.83525, -90.93722 |
-| Jerktail (`rg-10409957`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 37.23028, -91.30893 |
-| Powder Mill (`rg-10409962`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 37.1907, -91.17198 |
-| Rymers (`rg-10409971`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 37.06042, -91.55984 |
-| Shawnee Creek (`rg-10409975`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 37.17161, -91.30022 |
-| Sinking Creek (`rg-10409982`) | Ozark National Scenic Riverways | Row says 0.000, 0.000; map location 37.30423, -91.41257 |
-| Camp Happyland (`rg-10374920`) | Prince William Forest Park | Row says 0.000, 0.000; map location 38.57232, -77.41526 |
-| Camp Mawavi (`rg-10374922`) | Prince William Forest Park | Row says 0.000, 0.000; map location 38.58105, -77.41798 |
-| Camp Orenda (`rg-10374924`) | Prince William Forest Park | Row says 0.000, 0.000; map location 38.56276, -77.36117 |
-| Camp Pleasant (`rg-10374926`) | Prince William Forest Park | Row says 0.000, 0.000; map location 38.59434, -77.35412 |
-| Juniper (`rg-10386756`) | Theodore Roosevelt National Park | Row says 0.000, 0.000; map location 47.5948, -103.33569 |
-| Esker Stream Cabin (`rg-10075403`) | Wrangell - St Elias National Park & Preserve | Row says 0.000, 0.000; map location 61.41821, -142.60284 |
-| Bridge Bay (`rg-10399775`) | Yellowstone National Park | Row says 0.000, 0.000; map location 44.53438, -110.43719 |
-| Canyon (`rg-10400226`) | Yellowstone National Park | Row says 0.000, 0.000; map location 44.73575, -110.48822 |
-| Fishing Bridge Recreational Vehicle Park (`rg-10400505`) | Yellowstone National Park | Row says 0.000, 0.000; map location 44.56307, -110.37007 |
-| Grant Village (`rg-10400828`) | Yellowstone National Park | Row says 0.000, 0.000; map location 44.39426, -110.56376 |
-| Madison (`rg-10399482`) | Yellowstone National Park | Row says 0.000, 0.000; map location 44.64615, -110.86107 |
+None.
 
 ## Alerts that have ended (0)
 
@@ -110,7 +49,7 @@ None.
 
 None.
 
-## Booking rule not verified or not known (16)
+## Booking rule not verified or not known (17)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -123,6 +62,7 @@ None.
 | Savage River (`npsx-dena-savage-river`) | Denali National Park and Preserve | Booking rule not known |
 | Teklanika River (`npsx-dena-teklanika-river`) | Denali National Park and Preserve | Booking rule not known |
 | Wonder Lake (`npsx-dena-wonder-lake`) | Denali National Park and Preserve | Booking rule not known |
+| Nāmakanipaio (`npsx-havo-namakanipaio`) | Hawaiʻi Volcanoes National Park | Booking rule not known |
 | Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | Booking rule not known |
 | Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
 | Mendocino Woodlands group camps (`sp-mendocino-woodlands-state-park-mendocino-woodlands-group-camps`) | Mendocino Woodlands State Park | Booking rule not known |
@@ -461,7 +401,7 @@ None.
 | Upper Pines (`yose-upper-pines`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 | Wawona (`yose-wawona`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 
-## Season not published (329)
+## Season not published (331)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -498,6 +438,7 @@ None.
 | Ya-Gub-Weh-Tuh (`rg-14806`) | Bureau of Land Management | No season for 2027 |
 | Middle Dredge Campsite (`rg-10149662`) | Canaveral National Seashore | No season for 2027 |
 | Sunrise Point Campground (`sp-candlestick-point-state-recreation-area-sunrise-point-campground`) | Candlestick Point State Recreation Area | No season for 2027 |
+| Willow Flat (`npsx-cany-willow-flat`) | Canyonlands National Park | No season for 2027 |
 | Bay View House (`rg-10004657`) | Cape Cod National Seashore | No season for 2027 |
 | Highland Beach Suites, Unit 1 (`rg-10045243`) | Cape Cod National Seashore | No season for 2027 |
 | Highland Beach Suites, Unit 2 (`rg-10045245`) | Cape Cod National Seashore | No season for 2027 |
@@ -606,6 +547,7 @@ None.
 | Davis Bayou Group (`rg-10339742`) | Gulf Islands National Seashore | No season for 2027 |
 | Fort Pickens Group (`rg-10339740`) | Gulf Islands National Seashore | No season for 2027 |
 | Naval Live Oaks Youth Group Camping (`rg-10008747`) | Gulf Islands National Seashore | No season for 2027 |
+| Nāmakanipaio (`npsx-havo-namakanipaio`) | Hawaiʻi Volcanoes National Park | No season for 2027 |
 | Camping (`rg-10159725`) | Horseshoe Bend National Military Park | No season for 2027 |
 | Hungry Valley (`sp-hungry-valley-state-vehicular-recreation-area-hungry-valley`) | Hungry Valley State Vehicular Recreation Area | No season for 2027 |
 | Gecko (`rg-272108`) | Imperial Sand Dunes (BLM) | No season for 2027 |
@@ -795,7 +737,7 @@ None.
 | Esker Stream Cabin (`rg-10075403`) | Wrangell - St Elias National Park & Preserve | No season for 2027 |
 | Indian Creek (`rg-259304`) | Yellowstone National Park | No season for 2027 |
 
-## Campsite count missing or sources disagree (313)
+## Campsite count missing or sources disagree (315)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -834,6 +776,7 @@ None.
 | Ya-Gub-Weh-Tuh (`rg-14806`) | Bureau of Land Management | No campsite count |
 | Middle Dredge Campsite (`rg-10149662`) | Canaveral National Seashore | No campsite count |
 | Sunrise Point Campground (`sp-candlestick-point-state-recreation-area-sunrise-point-campground`) | Candlestick Point State Recreation Area | No campsite count |
+| Willow Flat (`npsx-cany-willow-flat`) | Canyonlands National Park | No campsite count |
 | North Core Banks - Beach Camping (`rg-10318296`) | Cape Lookout National Seashore | No campsite count |
 | South Core Banks -- Beach Camping (`rg-10121051`) | Cape Lookout National Seashore | No campsite count |
 | Primitive Campsites at Cathedral (`rg-258534`) | Capitol Reef National Park | No campsite count |
@@ -933,6 +876,7 @@ None.
 | Davis Bayou Group (`rg-10339742`) | Gulf Islands National Seashore | No campsite count |
 | Fort Pickens Group (`rg-10339740`) | Gulf Islands National Seashore | No campsite count |
 | Naval Live Oaks Youth Group Camping (`rg-10008747`) | Gulf Islands National Seashore | No campsite count |
+| Nāmakanipaio (`npsx-havo-namakanipaio`) | Hawaiʻi Volcanoes National Park | No campsite count |
 | Dowdy Ranch (`sp-henry-w-coe-state-park-dowdy-ranch-hunting-hollow--dowdy-ranch`) | Henry W. Coe State Park | No campsite count |
 | Hunting Hollow (`sp-henry-w-coe-state-park-dowdy-ranch-hunting-hollow--hunting-hollow`) | Henry W. Coe State Park | No campsite count |
 | Camping (`rg-10159725`) | Horseshoe Bend National Military Park | No campsite count |
@@ -1113,7 +1057,7 @@ None.
 | Curry Village (tent cabins, cabins, rooms) (`yose-curry-village`) | Yosemite National Park | No campsite count |
 | The Ahwahnee (hotel) (`yose-ahwahnee`) | Yosemite National Park | No campsite count |
 
-## Nearest town missing or generic (20)
+## Nearest town missing or generic (21)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -1122,6 +1066,7 @@ None.
 | Middle Dredge Campsite (`rg-10149662`) | Canaveral National Seashore | No nearest town |
 | Lower Scorpion (`rg-10123310`) | Gila Cliff Dwellings National Monument | No nearest town |
 | Upper Scorpion (`rg-10123299`) | Gila Cliff Dwellings National Monument | No nearest town |
+| Nāmakanipaio (`npsx-havo-namakanipaio`) | Hawaiʻi Volcanoes National Park | No nearest town |
 | Camping (`rg-10159725`) | Horseshoe Bend National Military Park | No nearest town |
 | Bow Creek Primitive Camping (`rg-10074384`) | Missouri National Recreational River | No nearest town |
 | Goat Island Primitive Camping (`rg-10075637`) | Missouri National Recreational River | No nearest town |
