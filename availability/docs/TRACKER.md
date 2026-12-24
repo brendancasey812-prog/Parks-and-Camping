@@ -1,6 +1,6 @@
 # Internal data tracker
 
-Built 12/23/2026 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
+Built 12/24/2026 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
 
 | Section | Campgrounds |
 |---|---|
