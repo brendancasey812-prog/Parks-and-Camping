@@ -1,0 +1,37 @@
+# National park campgrounds missing from Recreation.gov's listings, read from each park's official nps.gov pages (12/24/2026).
+# name | park code | booking (fcfs / rec <id> / other <url>) | operator | sites | season (page wording) | status | nps.gov page
+Wildwood Stables Campground | acad | other |  |  |  | stock animals only | https://www.nps.gov/acad/planyourvisit/camping.htm
+Elliott Key Campground | bisc | fcfs |  |  | Fees are required year round. |  | https://www.nps.gov/bisc/planyourvisit/camping.htm
+East Portal Campground | blca | fcfs |  | 5 | Seasonally |  | https://www.nps.gov/blca/planyourvisit/camp_east_portal.htm
+Riley Creek Campground | dena | other https://www.reservedenali.com/camping/campground-information/ | Doyon/ARAMARK Joint Venture |  | Open year-round, fees are only charged in summer. |  | https://www.nps.gov/dena/planyourvisit/campgrounds.htm
+Savage River Campground | dena | other https://www.reservedenali.com/camping/campground-information/ | Doyon/ARAMARK Joint Venture |  | Open in summer only (mid-May to mid-September). |  | https://www.nps.gov/dena/planyourvisit/campgrounds.htm
+Sanctuary River Campground | dena | other https://www.reservedenali.com/camping/campground-information/ | Doyon/ARAMARK Joint Venture |  | Open in summer only (May 20 - mid-September). |  | https://www.nps.gov/dena/planyourvisit/campgrounds.htm
+Teklanika River Campground | dena | other https://www.reservedenali.com/camping/campground-information/ | Doyon/ARAMARK Joint Venture |  | Open in summer only (May 20 - mid-September). |  | https://www.nps.gov/dena/planyourvisit/campgrounds.htm
+Igloo Creek Campground | dena | other https://www.reservedenali.com/camping/campground-information/ | Doyon/ARAMARK Joint Venture |  | Open in summer only (May 20 - mid-September). |  | https://www.nps.gov/dena/planyourvisit/campgrounds.htm
+Wonder Lake Campground | dena | other https://www.reservedenali.com/camping/campground-information/ | Doyon/ARAMARK Joint Venture |  | Open in summer only (June 8 to mid-September). |  | https://www.nps.gov/dena/planyourvisit/campgrounds.htm
+Exit Glacier Campground | kefj | fcfs |  | 12 | in summer |  | https://www.nps.gov/kefj/planyourvisit/campgrounds.htm
+Stone Cliff Beach Campground | neri | fcfs |  |  |  |  | https://www.nps.gov/neri/planyourvisit/camping.htm
+Army Camp Campground | neri | fcfs |  |  |  |  | https://www.nps.gov/neri/planyourvisit/camping.htm
+Grandview Sandbar Campground | neri | fcfs |  |  |  |  | https://www.nps.gov/neri/planyourvisit/camping.htm
+Glade Creek Campground | neri | fcfs |  |  |  |  | https://www.nps.gov/neri/planyourvisit/camping.htm
+War Ridge/Backus Mountain Campground | neri | fcfs |  |  |  |  | https://www.nps.gov/neri/planyourvisit/camping.htm
+Thayer Campground | neri | fcfs |  |  |  |  | https://www.nps.gov/neri/planyourvisit/camping.htm
+Meadow Creek Campground | neri | fcfs |  |  |  |  | https://www.nps.gov/neri/planyourvisit/camping.htm
+Weaver Point Campground | noca | fcfs |  | 16 |  |  | https://www.nps.gov/noca/planyourvisit/boat-in-camping.htm
+Flick Creek Campground | noca | fcfs |  | 2 |  |  | https://www.nps.gov/noca/planyourvisit/boat-in-camping.htm
+Manly Wham Campground | noca | fcfs |  | 1 |  |  | https://www.nps.gov/noca/planyourvisit/boat-in-camping.htm
+Purple Point Campground | noca | fcfs |  |  |  |  | https://www.nps.gov/noca/planyourvisit/camping-in-stehekin.htm
+Lakeview Campground | noca | fcfs |  |  |  |  | https://www.nps.gov/noca/planyourvisit/camping-in-stehekin.htm
+Graves Creek Campground | olym | fcfs |  | 30 | Open: Year round. May close temporarily during severe weather events. |  | https://www.nps.gov/olym/planyourvisit/camping.htm
+Heart O' the Hills Campground | olym | fcfs |  | 97 | Open: Year round. Walk-in only during heavy snowfall. |  | https://www.nps.gov/olym/planyourvisit/camping.htm
+North Fork Campground | olym | fcfs |  | 9 | Open: Year round. May close temporarily during severe weather conditions. |  | https://www.nps.gov/olym/planyourvisit/camping.htm
+Ozette Campground | olym | fcfs |  | 15 | Open: Year round. May close temporarily during severe weather conditions. |  | https://www.nps.gov/olym/planyourvisit/camping.htm
+Queets Campground | olym | fcfs |  | 20 | Open: Year round. May close temporarily during severe weather conditions. |  | https://www.nps.gov/olym/planyourvisit/camping.htm
+South Beach Campground | olym | fcfs |  | 55 | Open: May 19 - October 10, 2026. |  | https://www.nps.gov/olym/planyourvisit/camping.htm
+Bowman Lake Campground | glac | fcfs |  |  |  |  | https://www.nps.gov/glac/planyourvisit/first-come-first-served-campgrounds.htm
+Cut Bank Campground | glac | fcfs |  |  |  |  | https://www.nps.gov/glac/planyourvisit/first-come-first-served-campgrounds.htm
+Kintla Lake Campground | glac | fcfs |  |  |  |  | https://www.nps.gov/glac/planyourvisit/first-come-first-served-campgrounds.htm
+Logging Creek Campground | glac | fcfs |  |  |  |  | https://www.nps.gov/glac/planyourvisit/first-come-first-served-campgrounds.htm
+Quartz Creek Campground | glac | fcfs |  |  |  |  | https://www.nps.gov/glac/planyourvisit/first-come-first-served-campgrounds.htm
+Snake Creek Campsites | grba | fcfs |  | 12 | may be closed due to snow in winter months |  | https://www.nps.gov/grba/planyourvisit/primitive-campgrounds.htm
+Pebble Creek Campground | yell | rec |  | 27 |  | closed until further notice | https://www.nps.gov/yell/planyourvisit/campgrounds.htm

@@ -7,7 +7,7 @@ const ROOT=path.join(__dirname,"..","..");
 global.window=globalThis;
 const R=p=>require(path.join(ROOT,p));
 ["data/details.js","availability/data/sites.js","availability/data/roster.js","availability/data/seasons.js","availability/data/campgrounds.js",
- "availability/data/federal.js","availability/data/oregon.js","availability/data/windows.js","availability/data/verified.js","availability/data/camp-geo.js","availability/data/bookable.js",
+ "availability/data/federal.js","availability/data/nps-extra.js","availability/data/oregon.js","availability/data/windows.js","availability/data/verified.js","availability/data/camp-geo.js","availability/data/bookable.js",
  "availability/data/observed.js","availability/data/yose-history.js","availability/data/alerts.js","availability/data/links.js","availability/data/towns.js"].forEach(R);
 window.Engine=R("availability/engine.js");R("atlas/campfacts.js");
 const CF=window.CampFacts,today=process.argv[2]||CF.todayPT(),GEO=window.CAMP_GEO||{},BK=window.BOOKABLE||{};

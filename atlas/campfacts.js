@@ -198,7 +198,7 @@ function bookLink(s,sys,src){
 const mdyAll=t=>String(t).replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/g,(m,a,b,c)=>a.padStart(2,"0")+"/"+b.padStart(2,"0")+"/"+(c.length===2?"20"+c:c)).replace(/(\d{4})-(\d{2}\/)/g,"$1 – $2");
 const AGENCY={NPS:"National Park Service",USFS:"Forest Service",BLM:"Bureau of Land Management",USACE:"U.S. Army Corps of Engineers",BOR:"Bureau of Reclamation","NPS / USFS / BLM":"National Park Service, Forest Service and BLM"};
 const CONF={good:"Verified",check:"Needs checking",assumed:"Not yet researched (default rule)"};
-const ruleLine=s=>s.system==="fcfs"&&s.rule.kind==="none"?"No reservations: first come, first served":unconf(s)?((SYS[s.system]||{}).name||"Booking site")+": booking window not published":E.ruleText(s.rule);
+const ruleLine=s=>s.bookNote?s.bookNote:s.system==="fcfs"&&s.rule.kind==="none"?"No reservations: first come, first served":unconf(s)?((SYS[s.system]||{}).name||"Booking site")+": booking window not published":E.ruleText(s.rule);
 
 /* the standard facts for one campground */
 function facts(s){

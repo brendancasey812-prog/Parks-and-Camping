@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, "..", ".."), OUT = path.join(ROOT, "availabili
 const DAY = process.argv[2] || new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 global.window = globalThis;
 ["data/parks.js", "data/details.js", "availability/data/sites.js", "availability/data/roster.js", "availability/data/seasons.js",
- "availability/data/campgrounds.js", "availability/data/federal.js", "availability/data/oregon.js", "availability/data/windows.js","availability/data/verified.js",
+ "availability/data/campgrounds.js", "availability/data/federal.js","availability/data/nps-extra.js", "availability/data/oregon.js", "availability/data/windows.js","availability/data/verified.js",
  "availability/data/alerts.js"].forEach(f => require(path.join(ROOT, f)));
 
 /* Pages checked by hand where the RIDB record has no usable link (12/23/2026). */

@@ -7,12 +7,12 @@ Built 12/23/2026 by `availability/tools/build_tracker.cjs` from the same data as
 | Map location doesn't match the row | 52 |
 | Alerts that have ended | 0 |
 | Live booking calendar not read | 0 |
-| Booking rule not verified or not known | 9 |
+| Booking rule not verified or not known | 16 |
 | Booking rule or release time assumed | 289 |
-| Notes that still need confirming | 25 |
-| Season not published | 311 |
-| Campsite count missing or sources disagree | 288 |
-| Nearest town missing or generic | 28 |
+| Notes that still need confirming | 31 |
+| Season not published | 329 |
+| Campsite count missing or sources disagree | 313 |
+| Nearest town missing or generic | 20 |
 
 ## Work these first (25)
 Wrong locations, ended alerts and unread calendars, then assumed rules at campgrounds with a release in the next 60 days.
@@ -110,12 +110,19 @@ None.
 
 None.
 
-## Booking rule not verified or not known (9)
+## Booking rule not verified or not known (16)
 
 | Campground | Park | Detail |
 |---|---|---|
+| Wildwood Stables (`npsx-acad-wildwood-stables`) | Acadia National Park | Booking rule not known |
 | Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | Booking rule not known |
 | Group Campsites (`sp-colusa-sacramento-river-state-recreation-area-group-campsites`) | Colusa-Sacramento River State Recreation Area | Booking rule not known |
+| Igloo Creek (`npsx-dena-igloo-creek`) | Denali National Park and Preserve | Booking rule not known |
+| Riley Creek (`npsx-dena-riley-creek`) | Denali National Park and Preserve | Booking rule not known |
+| Sanctuary River (`npsx-dena-sanctuary-river`) | Denali National Park and Preserve | Booking rule not known |
+| Savage River (`npsx-dena-savage-river`) | Denali National Park and Preserve | Booking rule not known |
+| Teklanika River (`npsx-dena-teklanika-river`) | Denali National Park and Preserve | Booking rule not known |
+| Wonder Lake (`npsx-dena-wonder-lake`) | Denali National Park and Preserve | Booking rule not known |
 | Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | Booking rule not known |
 | Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
 | Mendocino Woodlands group camps (`sp-mendocino-woodlands-state-park-mendocino-woodlands-group-camps`) | Mendocino Woodlands State Park | Booking rule not known |
@@ -418,7 +425,7 @@ None.
 | Tower Fall (`rg-259308`) | Yellowstone National Park | Recreation.gov: booking window not published |
 | Watchman (`rg-232445`) | Zion National Park | Recreation.gov: booking window not published |
 
-## Notes that still need confirming (25)
+## Notes that still need confirming (31)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -430,6 +437,12 @@ None.
 | Vern Whitaker Horse Camp (`sp-borrego-vern-whitaker-horse-camp`) | Anza-Borrego Desert State Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 | Scorpion Anchorage (Santa Cruz Island) (`chis-scorpion`) | Channel Islands National Park | Family sites 6 months ahead; group sites reported as 6 or 12 months. 7 consecutive nights max. |
 | Mill Creek Campground (`sp-mill-creek`) | Del Norte Coast Redwoods State Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
+| Igloo Creek (`npsx-dena-igloo-creek`) | Denali National Park and Preserve | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
+| Riley Creek (`npsx-dena-riley-creek`) | Denali National Park and Preserve | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
+| Sanctuary River (`npsx-dena-sanctuary-river`) | Denali National Park and Preserve | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
+| Savage River (`npsx-dena-savage-river`) | Denali National Park and Preserve | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
+| Teklanika River (`npsx-dena-teklanika-river`) | Denali National Park and Preserve | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
+| Wonder Lake (`npsx-dena-wonder-lake`) | Denali National Park and Preserve | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 | Jumbo Rocks (`jotr-jumbo-rocks`) | Joshua Tree National Park | Confirm current rule on the NPS page. |
 | Manzanita Lake (`lavo-manzanita`) | Lassen Volcanic National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 | Hole-in-the-Wall (`moja-fcfs--hole-in-the-wall`) | Mojave National Preserve | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
@@ -448,10 +461,11 @@ None.
 | Upper Pines (`yose-upper-pines`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 | Wawona (`yose-wawona`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 
-## Season not published (311)
+## Season not published (329)
 
 | Campground | Park | Detail |
 |---|---|---|
+| Wildwood Stables (`npsx-acad-wildwood-stables`) | Acadia National Park | No season for 2027 |
 | Crowley Lake (`rg-10007462`) | Alabama Hills (BLM) | No season for 2027 |
 | Pleasant Valley Pit (`rg-14902`) | Alabama Hills (BLM) | No season for 2027 |
 | Chilao - Manzanita Loop (`rg-10370456`) | Angeles National Forest | No season for 2027 |
@@ -559,6 +573,11 @@ None.
 | Lower Scorpion (`rg-10123310`) | Gila Cliff Dwellings National Monument | No season for 2027 |
 | Upper Scorpion (`rg-10123299`) | Gila Cliff Dwellings National Monument | No season for 2027 |
 | Bartlett Cove (`rg-246829`) | Glacier Bay National Park & Preserve | No season for 2027 |
+| Bowman Lake (`npsx-glac-bowman-lake`) | Glacier National Park | No season for 2027 |
+| Cut Bank (`npsx-glac-cut-bank`) | Glacier National Park | No season for 2027 |
+| Kintla Lake (`npsx-glac-kintla-lake`) | Glacier National Park | No season for 2027 |
+| Logging Creek (`npsx-glac-logging-creek`) | Glacier National Park | No season for 2027 |
+| Quartz Creek (`npsx-glac-quartz-creek`) | Glacier National Park | No season for 2027 |
 | Antelope Point RV Park (`rg-10199782`) | Glen Canyon National Recreation Area | No season for 2027 |
 | Beehives Primitive (`rg-10046512`) | Glen Canyon National Recreation Area | No season for 2027 |
 | Bullfrog RV & (`rg-258808`) | Glen Canyon National Recreation Area | No season for 2027 |
@@ -696,7 +715,19 @@ None.
 | Deer Flat Boat in (`rg-270421`) | New Hogan Lake (Army Corps) | No season for 2027 |
 | Tuttletown Recreation Area (`rg-234072`) | New Melones Lake (Reclamation) | No season for 2027 |
 | Brooklyn (`rg-259061`) | New River Gorge National Park & Preserve | No season for 2027 |
+| Army Camp (`npsx-neri-army-camp`) | New River Gorge National Park and Preserve | No season for 2027 |
+| Glade Creek (`npsx-neri-glade-creek`) | New River Gorge National Park and Preserve | No season for 2027 |
+| Grandview Sandbar (`npsx-neri-grandview-sandbar`) | New River Gorge National Park and Preserve | No season for 2027 |
+| Meadow Creek (`npsx-neri-meadow-creek`) | New River Gorge National Park and Preserve | No season for 2027 |
+| Stone Cliff Beach (`npsx-neri-stone-cliff-beach`) | New River Gorge National Park and Preserve | No season for 2027 |
+| Thayer (`npsx-neri-thayer`) | New River Gorge National Park and Preserve | No season for 2027 |
+| War Ridge/Backus Mountain (`npsx-neri-war-ridge-backus-mountain`) | New River Gorge National Park and Preserve | No season for 2027 |
+| Flick Creek (`npsx-noca-flick-creek`) | North Cascades National Park | No season for 2027 |
+| Lakeview (`npsx-noca-lakeview`) | North Cascades National Park | No season for 2027 |
+| Manly Wham (`npsx-noca-manly-wham`) | North Cascades National Park | No season for 2027 |
+| Purple Point (`npsx-noca-purple-point`) | North Cascades National Park | No season for 2027 |
 | Upper Goodell Group (`rg-234089`) | North Cascades National Park | No season for 2027 |
+| Weaver Point (`npsx-noca-weaver-point`) | North Cascades National Park | No season for 2027 |
 | Ocotillo Wells (`sp-ocotillo-wells-state-vehicular-recreation-area-ocotillo-wells`) | Ocotillo Wells State Vehicular Recreation Area | No season for 2027 |
 | Deer Park (`rg-10300477`) | Olympic National Park | No season for 2027 |
 | Bird Island Basin (`rg-259112`) | Padre Island National Seashore | No season for 2027 |
@@ -764,10 +795,11 @@ None.
 | Esker Stream Cabin (`rg-10075403`) | Wrangell - St Elias National Park & Preserve | No season for 2027 |
 | Indian Creek (`rg-259304`) | Yellowstone National Park | No season for 2027 |
 
-## Campsite count missing or sources disagree (288)
+## Campsite count missing or sources disagree (313)
 
 | Campground | Park | Detail |
 |---|---|---|
+| Wildwood Stables (`npsx-acad-wildwood-stables`) | Acadia National Park | No campsite count |
 | Blair Valley (`sp-borrego-blair-valley`) | Anza-Borrego Desert State Park | No campsite count |
 | Culp Valley (`sp-borrego-culp-valley`) | Anza-Borrego Desert State Park | No campsite count |
 | Fish Creek (`sp-anza-borrego-desert-state-park-tamarisk-grove-bow-willow-fish-creek--fish-creek`) | Anza-Borrego Desert State Park | No campsite count |
@@ -785,6 +817,7 @@ None.
 | Grapevine (`rg-10091755`) | Bighorn Canyon National Recreation Area | No campsite count |
 | Horseshoe Bend (`rg-247535`) | Bighorn Canyon National Recreation Area | No campsite count |
 | Medicine Creek (`rg-247538`) | Bighorn Canyon National Recreation Area | No campsite count |
+| Elliott Key (`npsx-bisc-elliott-key`) | Biscayne National Park | No campsite count |
 | Rush (St. Joe) (`rg-258696`) | Buffalo National River | No campsite count |
 | Spring Creek (`rg-258697`) | Buffalo National River | No campsite count |
 | Aholul Group (`rg-14807`) | Bureau of Land Management | No campsite count |
@@ -850,6 +883,12 @@ None.
 | Cimarron (Recreation.gov 10091415) (`rg-10091415`) | Curecanti National Recreation Area | No campsite count |
 | Mahogany Flat (`nps-death-valley-national-park-thorndike-mahogany-flat--mahogany-flat`) | Death Valley National Park | No campsite count |
 | Worthington State Forest (`rg-10290301`) | Delaware Water Gap National Recreation Area | No campsite count |
+| Igloo Creek (`npsx-dena-igloo-creek`) | Denali National Park and Preserve | No campsite count |
+| Riley Creek (`npsx-dena-riley-creek`) | Denali National Park and Preserve | No campsite count |
+| Sanctuary River (`npsx-dena-sanctuary-river`) | Denali National Park and Preserve | No campsite count |
+| Savage River (`npsx-dena-savage-river`) | Denali National Park and Preserve | No campsite count |
+| Teklanika River (`npsx-dena-teklanika-river`) | Denali National Park and Preserve | No campsite count |
+| Wonder Lake (`npsx-dena-wonder-lake`) | Denali National Park and Preserve | No campsite count |
 | Belle Fourche River (`rg-258723`) | Devils Tower National Monument | No campsite count |
 | Gates of Lodore (Maybell) (`rg-247548`) | Dinosaur National Monument | No campsite count |
 | Rainbow Park (Jensen) #251553 (`rg-251553`) | Dinosaur National Monument | No campsite count |
@@ -865,6 +904,11 @@ None.
 | Lower Scorpion (`rg-10123310`) | Gila Cliff Dwellings National Monument | No campsite count |
 | Upper Scorpion (`rg-10123299`) | Gila Cliff Dwellings National Monument | No campsite count |
 | Bartlett Cove (`rg-246829`) | Glacier Bay National Park & Preserve | No campsite count |
+| Bowman Lake (`npsx-glac-bowman-lake`) | Glacier National Park | No campsite count |
+| Cut Bank (`npsx-glac-cut-bank`) | Glacier National Park | No campsite count |
+| Kintla Lake (`npsx-glac-kintla-lake`) | Glacier National Park | No campsite count |
+| Logging Creek (`npsx-glac-logging-creek`) | Glacier National Park | No campsite count |
+| Quartz Creek (`npsx-glac-quartz-creek`) | Glacier National Park | No campsite count |
 | Antelope Point RV Park (`rg-10199782`) | Glen Canyon National Recreation Area | No campsite count |
 | Beehives Primitive (`rg-10046512`) | Glen Canyon National Recreation Area | No campsite count |
 | Bullfrog RV & (`rg-258808`) | Glen Canyon National Recreation Area | No campsite count |
@@ -984,8 +1028,20 @@ None.
 | Navarro Beach (`sp-navarro-river-redwoods-state-park-navarro-beach`) | Navarro River Redwoods State Park | No campsite count |
 | Paul Dimmick (`sp-navarro-river-redwoods-state-park-paul-dimmick`) | Navarro River Redwoods State Park | No campsite count |
 | Brooklyn (`rg-259061`) | New River Gorge National Park & Preserve | No campsite count |
+| Army Camp (`npsx-neri-army-camp`) | New River Gorge National Park and Preserve | No campsite count |
+| Glade Creek (`npsx-neri-glade-creek`) | New River Gorge National Park and Preserve | No campsite count |
+| Grandview Sandbar (`npsx-neri-grandview-sandbar`) | New River Gorge National Park and Preserve | No campsite count |
+| Meadow Creek (`npsx-neri-meadow-creek`) | New River Gorge National Park and Preserve | No campsite count |
+| Stone Cliff Beach (`npsx-neri-stone-cliff-beach`) | New River Gorge National Park and Preserve | No campsite count |
+| Thayer (`npsx-neri-thayer`) | New River Gorge National Park and Preserve | No campsite count |
+| War Ridge/Backus Mountain (`npsx-neri-war-ridge-backus-mountain`) | New River Gorge National Park and Preserve | No campsite count |
+| Flick Creek (`npsx-noca-flick-creek`) | North Cascades National Park | No campsite count |
 | Hozomeen (`rg-10149323`) | North Cascades National Park | No campsite count |
+| Lakeview (`npsx-noca-lakeview`) | North Cascades National Park | No campsite count |
+| Manly Wham (`npsx-noca-manly-wham`) | North Cascades National Park | No campsite count |
+| Purple Point (`npsx-noca-purple-point`) | North Cascades National Park | No campsite count |
 | Upper Goodell Group (`rg-234089`) | North Cascades National Park | No campsite count |
+| Weaver Point (`npsx-noca-weaver-point`) | North Cascades National Park | No campsite count |
 | Ocotillo Wells (`sp-ocotillo-wells-state-vehicular-recreation-area-ocotillo-wells`) | Ocotillo Wells State Vehicular Recreation Area | No campsite count |
 | Deer Park (`rg-10300477`) | Olympic National Park | No campsite count |
 | Bird Island Basin (`rg-259112`) | Padre Island National Seashore | No campsite count |
@@ -1057,23 +1113,15 @@ None.
 | Curry Village (tent cabins, cabins, rooms) (`yose-curry-village`) | Yosemite National Park | No campsite count |
 | The Ahwahnee (hotel) (`yose-ahwahnee`) | Yosemite National Park | No campsite count |
 
-## Nearest town missing or generic (28)
+## Nearest town missing or generic (20)
 
 | Campground | Park | Detail |
 |---|---|---|
 | Big Bend Backcountry Camping (`rg-10028875`) | Big Bend National Park | Nearest town is a park name: Big Bend National Park |
-| Boca Chita (`rg-246814`) | Biscayne National Park | No nearest town |
-| Elliot Key (`rg-10078979`) | Biscayne National Park | No nearest town |
 | Canaveral National Seashore Permits (`rg-251854`) | Canaveral National Seashore | No nearest town |
 | Middle Dredge Campsite (`rg-10149662`) | Canaveral National Seashore | No nearest town |
 | Lower Scorpion (`rg-10123310`) | Gila Cliff Dwellings National Monument | No nearest town |
 | Upper Scorpion (`rg-10123299`) | Gila Cliff Dwellings National Monument | No nearest town |
-| Baker Creek (`rg-10354639`) | Great Basin National Park | No nearest town |
-| Dump Station (`rg-10109484`) | Great Basin National Park | No nearest town |
-| Grey Cliffs (`rg-251958`) | Great Basin National Park | No nearest town |
-| Lower Lehman Creek (`rg-10101362`) | Great Basin National Park | No nearest town |
-| Upper Lehman Creek (`rg-10101374`) | Great Basin National Park | No nearest town |
-| Wheeler Peak (`rg-10088563`) | Great Basin National Park | No nearest town |
 | Camping (`rg-10159725`) | Horseshoe Bend National Military Park | No nearest town |
 | Bow Creek Primitive Camping (`rg-10074384`) | Missouri National Recreational River | No nearest town |
 | Goat Island Primitive Camping (`rg-10075637`) | Missouri National Recreational River | No nearest town |

@@ -77,7 +77,7 @@ for (const s of rows.filter(s => !/^sys-/.test(s.id))) {   // sys-* are the book
     if (!/^https:\/\//.test(x.u)) bad(s, "source is not https: " + x.u);
   });
   // map location
-  const g = GEO[s.id];
+  const g = GEO[s.id] || (window.CAMP_GEO_EXTRA || {})[s.id];
   if (!g) bad(s, "no map location");
   else if (OUTSIDE_CA_OR(s)) { if (!(g[0] > 17 && g[0] < 72 && g[1] > -180 && g[1] < -64)) bad(s, "map location outside the United States: " + g.slice(0, 2).join(", ")); }
   else if (!(g[0] > 32 && g[0] < 46.5 && g[1] > -125 && g[1] < -113.5)) bad(s, "map location outside California/Oregon: " + g.slice(0, 2).join(", "));

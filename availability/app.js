@@ -277,7 +277,7 @@ function typicalNote(s) {
 }
 const sitesTxt = s => s.sites == null ? "" : String(s.sites);
 const peakText = s => s.peak ? E.monthsLabel(s.peak) : "";
-const ruleTxt = s => unconf(s) ? "Booking window not published" : E.ruleText(s.rule);
+const ruleTxt = s => s.bookNote ? s.bookNote : unconf(s) ? "Booking window not published" : E.ruleText(s.rule);
 function opensCell(s, c) {
   if (c.at) {
     const span = (c.from !== c.to ? '<span class="when-t">Dates ' + esc(isoMdy(c.from)) + " to " + esc(isoMdy(c.to)) + "</span>" : '<span class="when-t">For ' + esc(isoMdy(c.first)) + "</span>") + (c.est ? '<span class="when-t est">Estimate: ' + st.year + " dates not published yet</span>" : "");

@@ -11,7 +11,7 @@
     if (map) return true;
     try {
       if (!window.L) { const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../vendor/leaflet.css"; document.head.appendChild(css); await load("../vendor/leaflet.js"); }
-      if (!window.CAMP_GEO) await load("data/camp-geo.js");
+      if (!window.CAMP_GEO) await load("data/camp-geo.js"); if (window.CAMP_GEO_EXTRA) Object.assign(window.CAMP_GEO, window.CAMP_GEO_EXTRA);
     } catch (e) { $("#campMap").textContent = "The map could not load. Check your connection and try again."; return false; }
     if (map) return true;
     map = L.map("campMap", { preferCanvas: true, zoomControl: true }).setView([38.5, -120.5], 6);

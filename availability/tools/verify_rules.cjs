@@ -16,7 +16,7 @@ const DAY = process.argv[2] || new Date().toLocaleDateString("en-CA", { timeZone
 const MDY = d => d.slice(5, 7) + "/" + d.slice(8, 10) + "/" + d.slice(0, 4);
 global.window = globalThis;
 ["availability/data/sites.js", "availability/data/roster.js", "availability/data/seasons.js", "availability/data/campgrounds.js",
- "availability/data/federal.js", "availability/data/oregon.js", "availability/data/windows.js"].forEach(f => require(path.join(ROOT, f)));
+ "availability/data/federal.js","availability/data/nps-extra.js", "availability/data/oregon.js", "availability/data/windows.js"].forEach(f => require(path.join(ROOT, f)));
 
 const FS_PAGE = "https://www.fs.usda.gov/r05/inyo/recreation/camping-cabins";
 const CHIS = { u: "https://www.nps.gov/chis/planyourvisit/camping.htm", q: "Reservations can be made up to six months in advance on recreation.gov." };
