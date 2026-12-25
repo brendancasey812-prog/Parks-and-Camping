@@ -46,6 +46,9 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   `availability/data/nps-extra.js` (`tools/build_nps_extra.cjs` from `tools/sources/nps-campgrounds.tsv`): national park
   campgrounds Recreation.gov doesn't list (first-come, or booked through a concessioner), read from each park's nps.gov
   pages; pins are approximate (on the named lake/creek inside the park boundary, or the park).
+  `availability/data/open-nights.js` (written by `tools/bookable_now.py` with `bookable.js`, daily): free-night runs per
+  Recreation.gov campground for the Atlas date search (Arrive + Nights on the Camping map; a campground shows when one
+  campsite is free every night). Loaded only when someone picks a date.
   Guide, blog and news sites are never a source; `links.js` drops them and the tracker lists the rows to re-confirm.
 
 ## Tests (run before any push to main)

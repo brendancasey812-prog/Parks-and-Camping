@@ -625,3 +625,11 @@ h1 em{font-weight:300}
 /* "Managed by" filter row (Camping map) */
 .chips.mgr{margin-top:6px}
 .chips.mgr .mgr-l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);align-self:center;margin-right:2px;white-space:nowrap}
+
+/* date search row (Camping map) */
+.datebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0 2px}
+.datebar label{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.datebar input,.datebar select{font:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 8px;min-height:36px}
+.datebar input{color-scheme:dark}
+.datebar small{flex-basis:100%;font-size:12px;color:var(--mut);line-height:1.35}
+.datebar small:empty{display:none}
