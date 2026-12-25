@@ -30,7 +30,7 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   1. About this campground (first): Park, Managed by, Nearest town, Campsites (number only), Season, Alerts.
   2. Booking: Bookable now (Yes / No / No info pill in green / red / grey, nothing under it; same three answers in the Camping table), Bookable through,
      Next release (date only, MM/DD/YYYY, plain text), Nights it opens, Booking opens for <next year>, How it books;
-     then the Book button. No month strip, no Walk-up row, no "Open on the calendar" row.
+     then the Book button and, when a next release date exists, "Remind me" (a calendar file alerting 15 minutes before). No month strip, no Walk-up row, no "Open on the calendar" row.
 - Alerts are one line each: item (Closed, Road closed, Fire restrictions…) · dates · short expected resolution · Source.
 - Internal doubts (assumed rules, "not confirmed", disagreeing counts, data errors) never show on the site. They go to
   `availability/docs/TRACKER.md`, built by `availability/tools/build_tracker.cjs`; the daily run works that list.

@@ -66,6 +66,7 @@ const I={
   grid:"M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z",
   pass:"M3 6h18v12H3ZM3 10h18M7 15h4",
   ext:"M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
+  bell:"M6 16V11a6 6 0 0 1 12 0v5l2 2H4ZM10 20a2 2 0 0 0 4 0",
   pin:"M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12ZM12 6.5a2.5 2.5 0 1 0 .01 0",
   clock:"M12 3a9 9 0 1 0 .01 0M12 7v5l3 2",
   compass:"M12 3a9 9 0 1 0 .01 0M15.5 8.5l-2 5-5 2 2-5Z"

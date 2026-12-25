@@ -156,7 +156,7 @@ function campDetail(c,{inMap}){
       ${r("Booking opens for "+f.nextYr,f.opensNext?esc(f.opensNext):`<span class="nv">${fc?"None: no reservations":"Not published"}</span>`)}
       ${r("How it books",esc(fc?"No reservations: first come, first served":f.rule),fc?"":esc(f.system))}
     </dl>
-    <div class="acts">${f.book?`<a class="btn primary" href="${esc(f.book)}" target="_blank" rel="noopener">${ico("ext")}${f.bookSite?"Book on "+esc(f.bookSite):"Official page"}</a>`:`<span class="nv">No booking link</span>`}
+    <div class="acts">${f.book?`<a class="btn primary" href="${esc(f.book)}" target="_blank" rel="noopener">${ico("ext")}${f.bookSite?"Book on "+esc(f.bookSite):"Official page"}</a>`:`<span class="nv">No booking link</span>`}${f.next&&f.next.at&&f.next.at>new Date()?`<button type="button" class="btn" data-remind="${esc(c.id)}">${ico("bell")}Remind me</button>`:""}
       ${!inMap?`<button class="iconbtn" type="button" data-act="showcamp" data-id="${esc(c.id)}" aria-label="Show on map">${ico("pin")}</button>`:""}</div></section>
     ${np?`<ul class="mini cpark"><li><button type="button" data-park-go="${esc(np.p.id)}">${badge(np.p,"sm")}<span>${esc(np.p.full)}<small>Nearby park · ${Math.round(np.d*0.621)} mi</small></span></button></li></ul>`:""}
     <details class="csrc"><summary>Checked ${esc(f.checked)}${f.sources.length?` · Sources (${f.sources.length})`:""}</summary>
@@ -458,8 +458,20 @@ function refreshAll(id){
 }
 let pressNext=false;
 function pressBtn(root){if(!pressNext)return;pressNext=false;const b=root.querySelector(".stampbtn.on");if(b&&!reduce.matches)b.classList.add("press")}
+/* "Remind me": a calendar event at the campground's next release, with an alert 15 minutes before */
+function icsFile(title,at,desc,url){const z=d=>d.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",end=new Date(at.getTime()+30*60000);
+  const e=s=>String(s||"").replace(/\\/g,"\\\\").replace(/,/g,"\\,").replace(/;/g,"\\;").replace(/\n/g,"\\n");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Parks Atlas//Release reminder//EN","BEGIN:VEVENT","UID:"+Math.random().toString(36).slice(2)+"@parks-atlas","DTSTAMP:"+z(new Date()),
+    "DTSTART:"+z(at),"DTEND:"+z(end),"SUMMARY:"+e(title),"DESCRIPTION:"+e(desc),url?"URL:"+url:"","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(title),"TRIGGER:-PT15M","END:VALARM","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n")}
+function remind(id){const c=campById.get(id);if(!c)return;const f=factsOf(c);if(!f.next||!f.next.at)return;
+  const title="Booking opens: "+c.name+(f.next.nights?" ("+f.next.nights+")":"");
+  const desc=[f.park,"Next release "+f.next.when,f.next.nights?"Nights it opens: "+f.next.nights:"",f.rule,"Log in a few minutes early.",f.book].filter(Boolean).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([icsFile(title,f.next.at,desc,f.book)],{type:"text/calendar"}));
+  a.download="remind-"+c.id+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  toast("Reminder added: it alerts 15 minutes before booking opens")}
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t)return;
+  if(t.dataset.remind){remind(t.dataset.remind);return}
   const act=t.dataset.act;
   if(act==="visit"){pressNext=!visited.has(t.dataset.id);toggleVisit(t.dataset.id);return}
   if(act==="fav"){toggleFav(t.dataset.id);return}
