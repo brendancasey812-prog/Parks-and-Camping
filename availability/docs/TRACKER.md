@@ -1,6 +1,6 @@
 # Internal data tracker
 
-Built 12/24/2026 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
+Built 12/26/2026 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
 
 | Section | Campgrounds |
 |---|---|
@@ -8,7 +8,7 @@ Built 12/24/2026 by `availability/tools/build_tracker.cjs` from the same data as
 | Alerts that have ended | 0 |
 | Live booking calendar not read | 0 |
 | Booking rule not verified or not known | 17 |
-| Booking rule or release time assumed | 289 |
+| Booking rule or release time assumed | 290 |
 | Notes that still need confirming | 31 |
 | Season not published | 331 |
 | Campsite count missing or sources disagree | 315 |
@@ -71,7 +71,7 @@ None.
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | Booking rule not known |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
 
-## Booking rule or release time assumed (289)
+## Booking rule or release time assumed (290)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -269,6 +269,7 @@ None.
 | Bushay Recreation Area (`rg-233437`) | Mendocino Lake (Army Corps) | Recreation.gov: booking window not published |
 | Chekaka Recreation Area Lake Mendocino (`rg-233708`) | Mendocino Lake (Army Corps) | Recreation.gov: booking window not published |
 | Mendocino Woodlands group camps (`sp-mendocino-woodlands-state-park-mendocino-woodlands-group-camps`) | Mendocino Woodlands State Park | No advance booking / rule not known |
+| Patterson Guard Station (`rg-10229798`) | Modoc National Forest | Recreation.gov: booking window not published |
 | Cougar Rock (`rg-232466`) | Mount Rainier National Park | Recreation.gov: booking window not published |
 | Cougar Rock Group (`rg-232510`) | Mount Rainier National Park | Recreation.gov: booking window not published |
 | Ohanapecosh (`rg-232465`) | Mount Rainier National Park | Recreation.gov: booking window not published |
