@@ -60,6 +60,12 @@
         <label class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Search parks, states, highlights" autocomplete="off"></label>
         <div class="chips" id="chips" role="group" aria-label="Filter"></div>
         <div class="chips mgr" id="mgr" role="group" aria-label="Managed by" hidden></div>
+        <div class="datebar" id="datebar" role="group" aria-label="Your dates" hidden>
+          <label>Arrive <input type="date" id="dArr"></label>
+          <label>Nights <select id="dN"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option></select></label>
+          <button type="button" class="chip" id="dClr">Any dates</button>
+          <small id="dNote" role="status"></small>
+        </div>
         <div class="viewctl" id="sideView"></div>
         <ul class="rows" id="rows"></ul>
       </div>

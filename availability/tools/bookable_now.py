@@ -1,5 +1,7 @@
 # Is each Recreation.gov campground bookable today? Reads its booking calendar from today to the edge of the released window.
-#   python3 -I tools/bookable_now.py tools/readings/<latest>.jsonl data/bookable.js YYYY-MM-DD
+#   python3 -I tools/bookable_now.py tools/readings/<latest>.jsonl data/bookable.js YYYY-MM-DD [data/open-nights.js]
+# It also writes data/open-nights.js: for each campground, every run of consecutive nights that ONE campsite has free
+# (so a stay inside a run needs no site change), used by the Atlas date search.
 # For each campground (facility id) it records, from the public availability calendar:
 #   a  = nights (campsite-nights) that are "Available" right now, from today on
 #   f  = the first night with an "Available" site
@@ -10,6 +12,7 @@
 import json, sys, time, datetime as dt, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 readings, out, today = sys.argv[1], sys.argv[2], dt.date.fromisoformat(sys.argv[3])
+out_nights = sys.argv[4] if len(sys.argv) > 4 else "data/open-nights.js"
 rows = [json.loads(l) for l in open(readings)]
 UA = {"User-Agent": "Mozilla/5.0 (parks-and-camping catalog)"}
 def get(url):
@@ -37,16 +40,17 @@ def probe(row):
     end = min(end + dt.timedelta(days=1), today + dt.timedelta(days=400))
     avail, first_av, last_rel, first_nyr, seen = 0, None, None, None, set()
     open_days, walk = set(), False                       # nights some site can be (or has been) reserved; first-come sites seen
+    site_free = {}                                       # campsite id -> nights it is "Available"
     for ym in months_from(today, end):
         d = get(f"https://www.recreation.gov/api/camps/availability/campground/{eid}/month?start_date={ym}-01T00%3A00%3A00.000Z")
         if d is None: return eid, {"st": "err"}
-        for s in (d.get("campsites") or {}).values():
+        for sid, s in (d.get("campsites") or {}).items():
             for day, v in (s.get("availabilities") or {}).items():
                 k = day[:10]
                 if k < today.isoformat(): continue
                 seen.add(v)
                 if v == "Available":
-                    avail += 1; first_av = min(first_av or k, k)
+                    avail += 1; first_av = min(first_av or k, k); site_free.setdefault(sid, set()).add(k)
                 if v in ("Available", "Reserved", "Not Available Cutoff"): last_rel = max(last_rel or k, k)
                 if v in ("Available", "Reserved", "Not Available Cutoff"): open_days.add(k)
                 if v in ("Not Reservable", "Open"): walk = True
@@ -74,12 +78,32 @@ def probe(row):
     for k in sorted(open_days): yrs.setdefault(k[:4], [k, k])[1] = k
     if yrs: o["y"] = yrs                                 # per year: [first, last] night open for reservations in what was read
     if walk and (avail or last_rel): o["w"] = 1          # some sites are first-come ("Not Reservable" / "Open") beside reservable ones
+    # runs of consecutive free nights at a single site, as [first night offset from today, number of nights];
+    # a run inside a longer one is dropped (it adds no stay the longer one doesn't allow)
+    runs1 = set()
+    for nights in site_free.values():
+        ds = sorted(dt.date.fromisoformat(k) for k in nights); start = prev = None
+        for d in ds:
+            if prev and (d - prev).days == 1: prev = d; continue
+            if start: runs1.add(((start - today).days, (prev - start).days + 1))
+            start = prev = d
+        if start: runs1.add(((start - today).days, (prev - start).days + 1))
+    keep = sorted(r for r in runs1 if not any(q != r and q[0] <= r[0] and q[0] + q[1] >= r[0] + r[1] for q in runs1))
+    if keep: o["_runs"] = [list(r) for r in keep]
     return eid, o
 res = {}
 with ThreadPoolExecutor(6) as ex:
     for i, (eid, o) in enumerate(ex.map(probe, rows)):
         res[eid] = o
         if i % 100 == 0: print(i, len(rows), flush=True)
+nights = {eid: o.pop("_runs") for eid, o in res.items() if "_runs" in o}
+with open(out_nights, "w") as f:
+    f.write("/* Free nights at each Recreation.gov campground, read from its public booking calendar (tools/bookable_now.py).\n")
+    f.write("   OPEN_NIGHTS[id] = runs of consecutive nights one campsite has free: [first night as days after OPEN_NIGHTS_FROM, nights].\n")
+    f.write("   A stay fits when a run starts on or before arrival and lasts through the last night. Loaded by the Atlas date search. */\n")
+    f.write("window.OPEN_NIGHTS_FROM = " + json.dumps(today.isoformat()) + ";\n")
+    f.write("window.OPEN_NIGHTS = " + json.dumps(nights, separators=(",", ":"), sort_keys=True) + ";\n")
+print("open nights:", len(nights), "campgrounds with free stays")
 cnt = {}
 for o in res.values(): cnt[o["st"]] = cnt.get(o["st"], 0) + 1
 print(cnt)

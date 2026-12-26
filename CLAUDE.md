@@ -30,7 +30,7 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   1. About this campground (first): Park, Managed by, Nearest town, Campsites (number only), Season, Alerts.
   2. Booking: Bookable now (Yes / No / No info pill in green / red / grey, nothing under it; same three answers in the Camping table), Bookable through,
      Next release (date only, MM/DD/YYYY, plain text), Nights it opens, Booking opens for <next year>, How it books;
-     then the Book button. No month strip, no Walk-up row, no "Open on the calendar" row.
+     then the Book button and, when a next release date exists, "Remind me" (a calendar file alerting 15 minutes before). No month strip, no Walk-up row, no "Open on the calendar" row.
 - Alerts are one line each: item (Closed, Road closed, Fire restrictions…) · dates · short expected resolution · Source.
 - Internal doubts (assumed rules, "not confirmed", disagreeing counts, data errors) never show on the site. They go to
   `availability/docs/TRACKER.md`, built by `availability/tools/build_tracker.cjs`; the daily run works that list.
@@ -46,6 +46,9 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   `availability/data/nps-extra.js` (`tools/build_nps_extra.cjs` from `tools/sources/nps-campgrounds.tsv`): national park
   campgrounds Recreation.gov doesn't list (first-come, or booked through a concessioner), read from each park's nps.gov
   pages; pins are approximate (on the named lake/creek inside the park boundary, or the park).
+  `availability/data/open-nights.js` (written by `tools/bookable_now.py` with `bookable.js`, daily): free-night runs per
+  Recreation.gov campground for the Atlas date search (Arrive + Nights on the Camping map; a campground shows when one
+  campsite is free every night). Loaded only when someone picks a date.
   Guide, blog and news sites are never a source; `links.js` drops them and the tracker lists the rows to re-confirm.
 
 ## Tests (run before any push to main)
