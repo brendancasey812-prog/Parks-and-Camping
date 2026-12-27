@@ -385,7 +385,7 @@ function ringSVG(v,t,[a,b]){const r=26,c=2*Math.PI*r,f=t?v/t:0;
     stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`}
 function renderHome(){
   const d=new Date();$("#heroDate").textContent=d.toLocaleDateString("en-US",{weekday:"long"})+" · "+fmt(d);
-  $(".lede").textContent=`${nps.length} national park units, ${ca.length} California state parks, ${campsReady?camps.length.toLocaleString():"about 4,700"} campgrounds and the passes that get you in, all on one map.`;
+  $(".lede").textContent=`${nps.length} national park units, ${ca.length} California state parks, ${campsReady?camps.length.toLocaleString():"about 4,900"} campgrounds and the passes that get you in, all on one map.`;
   const vNP=nationalParks.filter(p=>visited.has(p.id)).length,vN=nps.filter(p=>visited.has(p.id)).length,vC=ca.filter(p=>visited.has(p.id)).length;
   const held=PASSES.filter(p=>mine[p.id]&&mine[p.id].own).length,open=camps.filter(c=>c.st==="open").length;
   const S=[["National Parks",vNP,nationalParks.length,THEME.alpine,"#parks"],["All NPS units",vN,nps.length,THEME.forest,"#map"],

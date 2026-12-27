@@ -127,7 +127,7 @@ siuslaw, umatilla, umpqua, wallowa-whitman, willamette.
 
 ## Federal campgrounds (Recreation.gov), refreshed each run
 `data/federal.js` lists every California campground on Recreation.gov, every Forest Service and BLM campground on Recreation.gov in the other states, plus every National Park Service campground in the other states (from the RIDB API, organization 128); outside California the region is the state, that is not already a hand-checked row. It is generated, never edited by hand:
-1. `python3 -I tools/fetch_recgov.py <tmp>` (public API, plus RIDB_API_KEY for the nationwide Park Service list; about 45 minutes for about 4,500 campgrounds)
+1. `python3 -I tools/fetch_recgov.py <tmp>` (public API, plus RIDB_API_KEY for the nationwide Park Service list and the first-come Forest Service and BLM campgrounds only RIDB lists; about 60 minutes for about 4,800 campgrounds)
 2. `node tools/current_rows.cjs <tmp>/cur.json`
 3. `python3 -I tools/build_federal.py <tmp>/fed.json <tmp>/cur.json data/federal.js YYYY-MM-DD`
 In the pull request, list campgrounds that were added or dropped and any that changed site count, booking window or closure notice (`git diff data/federal.js`).
