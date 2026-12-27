@@ -20,6 +20,10 @@ global.window = globalThis;
 const MANUAL = {
   // BLM campgrounds whose Recreation.gov listing does not open: their blm.gov page, matched by name and state and checked
   // against the listing's coordinates (the page's map center within 20 km), 12/27/2026
+  "14536": "https://www.blm.gov/visit/five-mile-campground",
+  "14538": "https://www.blm.gov/visit/marion-creek-campground",
+  "202232": "https://www.blm.gov/visit/cottonwood-campground-0",
+  "261818": "https://www.blm.gov/visit/divide-bridge-campground",
   "1838": "https://www.blm.gov/visit/datil-well-recreation-area-campground",
   "2079": "https://www.blm.gov/visit/hawkins-reservoir-campground",
   "14493": "https://www.blm.gov/visit/kings-bottom-campground",

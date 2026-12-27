@@ -168,6 +168,7 @@ SAME = {"234753": ["nps-sequoia-kings-canyon-national-parks-canyon-view"], "2324
   "272299": ["nps-joshua-tree-national-park-cottonwood"],
   "233359": ["pore-backcountry--coast-camp", "pore-backcountry--glen-camp", "pore-backcountry--sky-camp", "pore-backcountry--wildcat-camp"]}
 NOTCAMP = re.compile(r"picnic|day use|anchoring", re.I)
+AGGREGATE = re.compile(r"^Campgrounds\s*-|Ranger District Campgrounds$|^Dispersed Camping Areas\b", re.I)   # a forest's summary listing, not one campground
 # listings with no location in either the Recreation.gov or the RIDB record and no unambiguous named feature to place them on
 NOLOC = {"10415010": "Horseshoe (Arapaho NF): no location in its records", "10005414": "Rock Creek Guard Station (Ashley NF): a cabin with no location in its records"}
 FOREST_REGION = {c["name"]: c["region"] for c in cur if c["park"].startswith("All campgrounds in the forest")}
@@ -200,8 +201,10 @@ for r in fed:
     if eid in SAME:
         for sid in SAME[eid]: matched[sid] = eid
         continue
-    if NOTCAMP.search(r["name"]): skipped.append((eid, r["name"], "not a campground")); continue
+    if NOTCAMP.search(r["name"]) and not re.search(r"campground", r["name"], re.I): skipped.append((eid, r["name"], "not a campground")); continue   # "X Campground and Day Use Area" is a campground
     if eid in NOLOC: skipped.append((eid, r["name"], NOLOC[eid])); continue
+    if AGGREGATE.search(r["name"]): skipped.append((eid, r["name"], "summary listing, not one campground")); continue
+    if not r.get("got") and str(r.get("latitude") or "0") in ("0", "0.0") and r.get("state") and r.get("org_name") != "National Park Service": skipped.append((eid, r["name"], "RIDB-only listing with no location")); continue
     k = nkey(r["name"])
     hit = None
     for c in have.get(k, []):

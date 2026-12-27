@@ -48,31 +48,36 @@ def ridb(path):
       with urllib.request.urlopen(urllib.request.Request("https://ridb.recreation.gov/api/v1/"+path,headers={"apikey":K,"accept":"application/json"}),timeout=60) as r: return json.load(r)
     except Exception as e: time.sleep(2*(i+1))
   return {}
-if K:
-  have={str(r["entity_id"]) for r in rows}; areas={}; off=0; us=[]
+# RIDB lists some campgrounds the public search does not (mostly first-come Forest Service ones): add those too.
+# National Park Service: outside California (California comes from the search above); Forest Service and BLM: every state.
+areas={}
+def area_state(aid):
+  if aid not in areas:
+    a=(ridb(f"recareas/{aid}/recareaaddresses").get("RECDATA") or [])
+    areas[aid]=next((x.get("AddressStateCode") for x in a if x.get("AddressStateCode")),"")
+  return areas[aid]
+def ridb_rows(org, org_name, skip_ca, only=None):
+  have={str(r["entity_id"]) for r in rows}; off=0; us=[]
   while True:
-    d=ridb(f"organizations/128/facilities?limit=50&offset={off}&full=true"); R=d.get("RECDATA") or []
+    d=ridb(f"organizations/{org}/facilities?limit=50&offset={off}&full=true"); R=d.get("RECDATA") or []
     us+=[f for f in R if (f.get("FacilityTypeDescription") or "").lower()=="campground"]; off+=len(R)
     if not R or off>=((d.get("METADATA") or {}).get("RESULTS") or {}).get("TOTAL_COUNT",0): break
-  def area_state(aid):
-    if aid not in areas:
-      a=(ridb(f"recareas/{aid}/recareaaddresses").get("RECDATA") or [])
-      areas[aid]=next((x.get("AddressStateCode") for x in a if x.get("AddressStateCode")),"")
-    return areas[aid]
   n0=len(rows)
   for f in us:
     fid=str(f["FacilityID"])
-    if fid in have or not f.get("Enabled",True): continue
+    if fid in have or not f.get("Enabled",True) or (only and fid not in only): continue
     ad=[x for x in f.get("FACILITYADDRESS") or [] if x.get("AddressStateCode")]
     ra=(f.get("RECAREA") or [{}])[0]
     st=(ad[0]["AddressStateCode"] if ad else "") or area_state(f.get("ParentRecAreaID") or ra.get("RecAreaID") or "")
     st=(st or "").upper()[:2]
-    if st=="CA" or not st: continue
+    if not st or (skip_ca and st=="CA"): continue
     rows.append({"entity_id":fid,"name":f.get("FacilityName") or "","parent_name":ra.get("RecAreaName") or "","parent_type":"recarea",
-      "org_name":"National Park Service","campsites_count":len(f.get("CAMPSITE") or []) or None,"reservable":bool(f.get("Reservable")),
+      "org_name":org_name,"campsites_count":len(f.get("CAMPSITE") or []) or None,"reservable":bool(f.get("Reservable")),
       "latitude":f.get("FacilityLatitude"),"longitude":f.get("FacilityLongitude"),"city":(ad[0].get("City") if ad else "") or "",
       "type":"STANDARD","description":re.sub(r"<[^>]+>"," ",f.get("FacilityDescription") or "")[:2000],"state":st})
-  print("national parks outside California",len(rows)-n0,flush=True)
+  print(org_name,"from RIDB",len(rows)-n0,flush=True)
+if K:
+  for org,name,skip in ((128,"National Park Service",True),(131,"USDA Forest Service",False),(126,"Bureau of Land Management",False)): ridb_rows(org,name,skip)
 print("listed",len(rows),flush=True)
 from concurrent.futures import ThreadPoolExecutor
 def det(r):
