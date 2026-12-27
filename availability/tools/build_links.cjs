@@ -54,18 +54,27 @@ const official = (links, name) => {
   return (ok.find(([t]) => N(t).includes(N(name).slice(0, 10))) || ok.find(([t]) => /official website/i.test(t)) || ok[0] || [])[1];
 };
 let n = 0;
+const only = process.env.ONLY_IDS ? new Set(fs.readFileSync(process.env.ONLY_IDS, "utf8").split(/\s+/).filter(Boolean)) : null;   // quick re-check of some ids
+if (only) for (const [k, v] of Object.entries(old.RECGOV_DEAD || {})) if (!only.has(k)) dead[k] = v;
 for (const id of [...ids].sort()) {
+  if (only && !only.has(id)) continue;
   const r = get("https://www.recreation.gov/api/camps/campgrounds/" + id); n++;
   if (r.code === 200) continue;
   if (r.code !== 404) { problems.push(id + ": Recreation.gov answered " + r.code + " (kept as is)"); if (old.RECGOV_DEAD && old.RECGOV_DEAD[id]) dead[id] = old.RECGOV_DEAD[id]; continue; }
   let name = "", u = MANUAL[id];
   if (process.env.RIDB_API_KEY) {
     const f = get("https://ridb.recreation.gov/api/v1/facilities/" + id + "?full=true", ["apikey: " + process.env.RIDB_API_KEY]);
-    try { const d = JSON.parse(f.body); name = d.FacilityName || ""; u = u || official((d.LINK || []).map(l => [l.Title || "", l.URL || ""]), name); } catch (e) {}
+    try { const d = JSON.parse(f.body); name = d.FacilityName || ""; u = u || official((d.LINK || []).map(l => [l.Title || "", l.URL || ""]), name);
+      // no page for the campground itself: the official page of the recreation area it belongs to (BLM area, national forest, NPS unit)
+      const ra = (d.RECAREA || [])[0];
+      if (!u && ra && ra.RecAreaID) { const a = get("https://ridb.recreation.gov/api/v1/recareas/" + ra.RecAreaID + "?full=true", ["apikey: " + process.env.RIDB_API_KEY]);
+        try { const A = JSON.parse(a.body); u = official((A.LINK || []).map(l => [l.Title || "", l.URL || ""]), A.RecAreaName || ""); if (u) name = (name || "campground") + " (" + (A.RecAreaName || "area") + " page)"; } catch (e) {} }
+    } catch (e) {}
   }
   if (u && !MANUAL[id]) { const c = get(u); if (c.code === 404 || c.code === 410 || /Page Not Found/i.test(c.body.slice(0, 3000))) { problems.push(id + " (" + name + "): official page from RIDB does not open (" + u + "); add one to MANUAL"); u = ""; } }
   if (!u && old.RECGOV_DEAD && old.RECGOV_DEAD[id]) u = old.RECGOV_DEAD[id].u;
-  if (!u) { problems.push(id + " (" + name + "): Recreation.gov page does not open and no official page found"); continue; }
+  // still none: listed as dead with no page, so the card never links the page that does not open (the tracker lists it)
+  if (!u) { problems.push(id + " (" + name + "): Recreation.gov page does not open and no official page found"); dead[id] = { t: "", u: "" }; continue; }
   const host = /blm\.gov/.test(u) ? "BLM" : /nps\.gov/.test(u) ? "National Park Service" : /fs\.usda\.gov/.test(u) ? "Forest Service" : "Official page";
   dead[id] = { t: host + ": " + (name || "campground page"), u };
 }
@@ -114,7 +123,7 @@ window.RC_PARKS = ${JSON.stringify(sorted(rc))};
   const HOME = /^https:\\/\\/www\\.(parks\\.ca\\.gov|nps\\.gov|recreation\\.gov|reservecalifornia\\.com)\\/?$/;
   const fix = (s, x) => {
     const m = /recreation\\.gov\\/camping\\/campgrounds\\/(\\d+)/.exec(x.u || "");
-    if (m && D[m[1]]) return Object.assign({}, x, { t: D[m[1]].t, u: D[m[1]].u });
+    if (m && D[m[1]]) return D[m[1]].u ? Object.assign({}, x, { t: D[m[1]].t, u: D[m[1]].u }) : null;   // no official page: drop the dead link
     if (/^https:\\/\\/www\\.(parks\\.ca\\.gov|nps\\.gov)\\/?$/.test(x.u || "") && P[s.park]) return Object.assign({}, x, { t: x.t + ": " + s.park, u: P[s.park] });
     return x;
   };
@@ -123,10 +132,10 @@ window.RC_PARKS = ${JSON.stringify(sorted(rc))};
   const OFF = /^https:\\/\\/([a-z0-9-]+\\.)*(gov|reservecalifornia\\.com|reserveamerica\\.com|travelyosemite\\.com|hearstcastle\\.org|ebparks\\.org|islandpackers\\.com|mendocinowoodlands\\.org)(\\/|$)/;
   const clean = l => { if (!l.some(x => x.u && OFF.test(x.u))) return l; return l.filter(x => !x.u || OFF.test(x.u)); };
   window.GUIDE_SOURCED = [];
-  Object.entries(window.SEASONS || {}).forEach(([id, r]) => { if (r && r.src) { const a = r.src.map(x => fix({ park: "" }, x)), b = clean(a); if (b.length < a.length) window.GUIDE_SOURCED.push(id); r.src = b; } });
+  Object.entries(window.SEASONS || {}).forEach(([id, r]) => { if (r && r.src) { const a = r.src.map(x => fix({ park: "" }, x)).filter(Boolean), b = clean(a); if (b.length < a.length) window.GUIDE_SOURCED.push(id); r.src = b; } });
   S.forEach(s => {
     if (!s.sources) return;
-    let src = s.sources.map(x => fix(s, x));
+    let src = s.sources.map(x => fix(s, x)).filter(Boolean);
     src = src.filter((x, i) => src.findIndex(y => y.u === x.u) === i);
     if (src.some(x => !HOME.test(x.u))) src = src.filter(x => !HOME.test(x.u));
     const c = clean(src); if (c.length < src.length) window.GUIDE_SOURCED.push(s.id);

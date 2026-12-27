@@ -21,6 +21,10 @@ def get(u, js=True):
 r5 = lambda x: round(float(x), 5)
 norm = lambda s: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", re.sub(r"\b(campground|campgrounds|camp|the|state park|state beach|state recreation area|national park)\b", "", H.unescape(str(s)).lower())).encode("ascii", "ignore").decode())
 rows = [r for r in json.load(open(ROWS)) if not r["id"].startswith("sys-")]
+CA_REG = {"North Coast", "Cascades", "Central Valley", "Desert", "Southern California", "Bay Area", "Central Coast", "Sierra Nevada", "Statewide", "Channel Islands", "Southern Oregon", "Central Oregon & Cascades"}
+west = lambda r: r.get("region") in CA_REG   # California and Oregon rows: a point outside the two states is a wrong match
+inbox = lambda v: (32 <= v[0] <= 46.5 and -125 <= v[1] <= -114) if v else False
+inus = lambda v: (17 <= v[0] <= 72 and -180 <= v[1] <= -64) if v else False
 geo, miss = {}, []
 for r in rows:
     if r.get("ll"): geo[r["id"]] = [r5(r["ll"][0]), r5(r["ll"][1]), "c", r.get("llsrc") or "Recreation.gov / Oregon State Parks record"]
@@ -44,7 +48,7 @@ def sites_mid(rg):
 def rgid(r): return r.get("rg") or (re.search(r"recreation\.gov/camping/campgrounds/(\d+)", r.get("src") or "") or [None, None])[1]
 for r in rows:
     g = geo.get(r["id"]); rg = rgid(r)
-    if (g and 32 <= g[0] <= 46.5 and -125 <= g[1] <= -114) or not rg: continue
+    if (g and (inbox(g) if west(r) else inus(g))) or not rg: continue
     m = sites_mid(rg)
     if m: geo[r["id"]] = [r5(m[0]), r5(m[1]), "c", "https://www.recreation.gov/camping/campgrounds/" + rg + " (campsite locations)"]
     time.sleep(0.3)
@@ -130,9 +134,22 @@ for r in rows:
     if hit: geo[r["id"]] = [r5(cache[hit][0]), r5(cache[hit][1]), "p", hit]
     else: miss.append(r["park"] + " / " + r["name"])
 miss += [r["park"] + " / " + r["name"] for r in rows if r["id"] not in geo and r["agency"] != "California State Parks"]
-# keep points inside California and Oregon only (guards against a wrong match)
+# 5. a record whose longitude lost its minus sign (120.29 for -120.29), and rows whose records carry no location at all,
+#    placed on the named feature from USGS GNIS (kind "p", approximate)
 for k, v in list(geo.items()):
-    if not (32 <= v[0] <= 46.5 and -125 <= v[1] <= -114): miss.append(k + " (outside CA/OR)"); del geo[k]
+    if v[1] > 0 and inus([v[0], -v[1]]): geo[k] = [v[0], -v[1], v[2], str(v[3]) + " (longitude sign corrected)"]
+MANUAL_GEO = {
+    "rg-10363742": [46.69205, -121.07445, "p", "USGS GNIS: Tieton Pond (lake), Yakima County, WA"],
+    "rg-10196202": [37.63111, -107.88507, "p", "USGS GNIS: Sig Creek (stream), San Juan County, CO"],
+    "rg-10325231": [40.80873, -109.46841, "p", "USGS GNIS: Red Spring, Daggett County, UT (US-191 north of Vernal, the record's address)"],
+}
+for k, v in MANUAL_GEO.items():
+    if k not in geo and k in {r["id"] for r in rows}: geo[k] = v
+# California and Oregon rows keep points inside the two states only; other rows keep points inside the U.S. (guards against a wrong match)
+byid = {r["id"]: r for r in rows}
+for k, v in list(geo.items()):
+    r = byid.get(k, {})
+    if not (inbox(v) if west(r) else inus(v)): miss.append(k + " (outside " + ("CA/OR" if west(r) else "the U.S.") + ")"); del geo[k]
 with open(OUT, "w") as fh:
     fh.write("/* Map location of each campground row (tools/camp_geo.py; do not edit by hand).\n   [lat, lng, kind, source]: kind c = the campground itself, p = the park's location from its official page. */\n")
     fh.write("window.CAMP_GEO_CHECKED = " + json.dumps(DAY) + ";\n")

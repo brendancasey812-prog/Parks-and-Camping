@@ -97,7 +97,7 @@ The site shows Recreation.gov's published release time, 10 AM Eastern (7 AM PT),
 and every camping park's page (camping season, campsite list, closure advisories), and rewrites `data/oregon.js`.
 The booking rule (same day through 6 months ahead, 6:00 AM Pacific) is from `index.cfm?do=reserve.make`; if that page changes its wording,
 change `OSP6` in the tool and say so in the pull request. Rows whose page shows a date range but also says "Year-round Camping" are marked
-"Needs checking". Bookings are on `oregonstateparks.reserveamerica.com`. Oregon federal campgrounds (Recreation.gov) are not on the site yet.
+"Needs checking". Bookings are on `oregonstateparks.reserveamerica.com`. Oregon Forest Service and BLM campgrounds are in `data/federal.js`.
 
 ## Forest Service and BLM: general rules and where they are stated (read 2026-12-06)
 Reservable Forest Service and BLM campgrounds are booked on Recreation.gov and follow its rules (6 months ahead, new dates at 10 AM Eastern / 7 AM Pacific;
@@ -126,8 +126,8 @@ Tahoe Basin use other slugs; find them from www.fs.usda.gov/r05); Oregon (r06) d
 siuslaw, umatilla, umpqua, wallowa-whitman, willamette.
 
 ## Federal campgrounds (Recreation.gov), refreshed each run
-`data/federal.js` lists every California campground on Recreation.gov, plus every National Park Service campground in the other states (from the RIDB API, organization 128; its region is the state), that is not already a hand-checked row. It is generated, never edited by hand:
-1. `python3 -I tools/fetch_recgov.py <tmp>` (public API, plus RIDB_API_KEY for the nationwide Park Service list; about 15 minutes)
+`data/federal.js` lists every California campground on Recreation.gov, every Forest Service and BLM campground on Recreation.gov in the other states, plus every National Park Service campground in the other states (from the RIDB API, organization 128); outside California the region is the state, that is not already a hand-checked row. It is generated, never edited by hand:
+1. `python3 -I tools/fetch_recgov.py <tmp>` (public API, plus RIDB_API_KEY for the nationwide Park Service list; about 45 minutes for about 4,500 campgrounds)
 2. `node tools/current_rows.cjs <tmp>/cur.json`
 3. `python3 -I tools/build_federal.py <tmp>/fed.json <tmp>/cur.json data/federal.js YYYY-MM-DD`
 In the pull request, list campgrounds that were added or dropped and any that changed site count, booking window or closure notice (`git diff data/federal.js`).
@@ -141,7 +141,7 @@ and run python3 -I tools/yose_history.py tools/sources/yosemite/Campgrounds.csv 
 The site uses it for the usual season (median and range) until NPS posts a year's dates on campgrounds.htm, then the posted dates win.
 
 ## Bookable today (Recreation.gov), refreshed every run
-After the release readings: `python3 -I tools/bookable_now.py tools/readings/<today>.jsonl data/bookable.js <today> data/open-nights.js` (about 8 minutes). It also writes `data/open-nights.js` (free nights per campground, for the Atlas date search): commit it with `bookable.js` every day.
+After the release readings: `python3 -I tools/bookable_now.py tools/readings/<today>.jsonl data/bookable.js <today> data/open-nights.js` (about 30 minutes now that Forest Service and BLM campgrounds are nationwide). It also writes `data/open-nights.js` (free nights per campground, for the Atlas date search): commit it with `bookable.js` every day.
 Then record each campground's season as its calendar shows it: `python3 -I tools/observed_seasons.py data/bookable.js data/observed.js <today>`.
 - It keeps, per campground and calendar year (2027, 2028 and on), the first and last nights open for reservations. Ranges only widen; nothing is removed.
 - The last night counts as final once nights at least 21 days past it have been released and none opened; until then the table shows "Not published".
@@ -198,7 +198,7 @@ Run weekly with the trailheads: `python3 -I tools/yose_gis.py data/yose-gis.js <
 
 ## Camping map (Map button on the Camping tab)
 Run weekly, after the federal and Oregon rebuilds:
-`NODE_PATH=/opt/node-tools/node_modules node tools/camp_rows.cjs > /tmp/rows.json && python3 -I tools/camp_geo.py /tmp/rows.json data/camp-geo.js <today>`.
+`NODE_PATH=/opt/node-tools/node_modules node tools/camp_rows.cjs > /tmp/rows.json && python3 -I tools/camp_geo.py /tmp/rows.json data/camp-geo.js <today>` (about 20 minutes; it reads Recreation.gov only for rows with no location, and keeps California and Oregon pins inside those states and the rest inside the U.S.).
 - Coordinates come only from official records, in this order: the Recreation.gov facility record (data/federal.js) or Oregon State Parks page (data/oregon.js);
   the Recreation.gov campground record (https://www.recreation.gov/api/camps/campgrounds/<id>), or the middle of its campsites' locations when the record has none or a wrong one;
   the park's own NPS data file (https://www.nps.gov/<park>/structured_data_<park>.json, its campground list with locations);

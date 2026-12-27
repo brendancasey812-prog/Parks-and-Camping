@@ -1,4 +1,5 @@
-# All California campgrounds on Recreation.gov, plus every National Park Service campground in the other states:
+# All California campgrounds on Recreation.gov, every Forest Service and BLM campground on it in the other
+# states, and every National Park Service campground in the other states:
 # list, then details (booking rules, season text). Writes fed.json. The nationwide Park Service list comes from the
 # official RIDB API (organization 128, facility type Campground) and needs RIDB_API_KEY; without it, only California is read.
 import json,sys,time,re,urllib.request
@@ -17,6 +18,27 @@ while True:
   start+=50
   if not res or start>=(d.get("total") or 0): break
   time.sleep(0.3)
+# Forest Service and BLM campgrounds in every other state
+ST={"Alabama":"AL","Alaska":"AK","Arizona":"AZ","Arkansas":"AR","Colorado":"CO","Connecticut":"CT","Delaware":"DE","District of Columbia":"DC",
+  "Florida":"FL","Georgia":"GA","Hawaii":"HI","Idaho":"ID","Illinois":"IL","Indiana":"IN","Iowa":"IA","Kansas":"KS","Kentucky":"KY","Louisiana":"LA",
+  "Maine":"ME","Maryland":"MD","Massachusetts":"MA","Michigan":"MI","Minnesota":"MN","Mississippi":"MS","Missouri":"MO","Montana":"MT","Nebraska":"NE",
+  "Nevada":"NV","New Hampshire":"NH","New Jersey":"NJ","New Mexico":"NM","New York":"NY","North Carolina":"NC","North Dakota":"ND","Ohio":"OH",
+  "Oklahoma":"OK","Oregon":"OR","Pennsylvania":"PA","Rhode Island":"RI","South Carolina":"SC","South Dakota":"SD","Tennessee":"TN","Texas":"TX","Utah":"UT",
+  "Vermont":"VT","Virginia":"VA","Washington":"WA","West Virginia":"WV","Wisconsin":"WI","Wyoming":"WY","Puerto Rico":"PR"}
+FSBLM=("USDA Forest Service","Bureau of Land Management")
+have={str(r["entity_id"]) for r in rows}; start=0; n0=len(rows)
+while True:
+  d=get(f"https://www.recreation.gov/api/search?fq=entity_type%3Acampground&size=100&start={start}")
+  res=d.get("results") or []
+  for r in res:
+    st=ST.get(r.get("state_code") or "")
+    if r.get("org_name") not in FSBLM or not st or str(r.get("entity_id")) in have: continue
+    have.add(str(r["entity_id"]))
+    rows.append({k:r.get(k) for k in ["entity_id","name","parent_name","parent_type","org_name","campsites_count","reservable","latitude","longitude","city","type","description","campsite_reserve_type","has_lottery"]}|{"state":st})
+  start+=100
+  if not res or start>=(d.get("total") or 0): break
+  time.sleep(0.3)
+print("Forest Service and BLM outside California",len(rows)-n0,flush=True)
 # National Park Service campgrounds outside California (RIDB, organization 128)
 import os
 K=os.environ.get("RIDB_API_KEY","")

@@ -173,7 +173,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const ok=t.length>0&&t.every(x=>/^S/.test(x)||x==='NP & SP');await gear(h);await h.click('#kindTabs [data-kind=""]');await ungear(h);return ok&&await h.getAttribute('#kindTabs [data-kind=""]','aria-pressed')==='true'});
  await check('settings: Region narrows rows',async()=>{await gear(h);await h.selectOption('#fRegion','Bay Area');await ungear(h);await h.waitForTimeout(150);const r=await h.$$eval('#parksBody td[data-l=Region]',a=>[...new Set(a.map(x=>x.textContent))]);await gear(h);await h.selectOption('#fRegion','');await ungear(h);return JSON.stringify(r)==='["Bay Area"]'});
  await check('settings: Type (NF), and the search box',async()=>{await gear(h);await h.selectOption('#fDes','NF');await ungear(h);await h.waitForTimeout(150);const n=(await parks(h)).length;await gear(h);await h.selectOption('#fDes','');await ungear(h);
-   await find(h,'pinnacles');const m=await parks(h);await unfind(h);return n>=1&&m.length===1&&/Pinnacles/.test(m[0])});
+   await find(h,'pinnacles');const m=await parks(h);await unfind(h);return n>=1&&m.length>=1&&m.every(x=>/Pinnacles/.test(x))});   // Pinnacles NP, plus Pinnacles campground (Shoshone NF, WY)
  await check('campground table: researched dates and sites; panel lists the sources',async()=>{await h.goto(URL_+'#/park/yosemite-national-park/yose-camp4');await h.waitForTimeout(300);
    const r=await h.$eval('#campBody tr[data-id=yose-camp4]',r=>[...r.children].map(c=>c.textContent));const pn=await h.textContent('#panel');await h.goto(URL_+'#/');await h.waitForTimeout(250);
    return /Year-round/.test(r[5])&&/^61/.test(r[13])&&/Numberofsites61/.test(pn.replace(/\s/g,''))&&/NPS Yosemite campgrounds table/.test(pn)});

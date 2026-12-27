@@ -23,6 +23,7 @@ for(const s of rows.filter(s=>s.status!=="closed"&&!/^sys-/.test(s.id))){const f
   if(f.season===NP)add("season",s,"No season for "+f.year);
   else{const ys=(String(f.season).match(/\b20\d\d\b/g)||[]).map(Number);if(ys.length&&Math.max(...ys)<f.year)add("season",s,"Season shown is from "+Math.max(...ys)+": "+f.season)}
   if(f.sites===NP)add("sites",s,"No campsite count");else if(/(dyrt|hipcamp|aaa|campendium|campflare)\b[^;]*lists \d/i.test(f.sitesNote))add("sites",s,"Counts disagree: "+f.sitesNote);
+  if(!f.book)add("link",s,"No Book button or official page: "+(s.rg&&(window.RECGOV_DEAD||{})[String(s.rg).replace(/^rg-/,"")]?"Recreation.gov page "+s.rg+" does not open and RIDB lists no page for it or its area":"no official page in the sources"));
   if(f.city===NP||/national park|national forest|state park/i.test(f.city))add("town",s,f.city===NP?"No nearest town":"Nearest town is a park name: "+f.city);
   const g=GEO[s.id],rl=parseFloat(s.lat),rn=parseFloat(s.lng);
   if(g&&isFinite(rl)&&Math.abs(rl)>0.01&&(Math.abs(g[0]-rl)>0.5||Math.abs(g[1]-rn)>0.5))add("location",s,`Row says ${rl.toFixed(3)}, ${rn.toFixed(3)}; map location ${g[0]}, ${g[1]}`);
@@ -30,8 +31,8 @@ for(const s of rows.filter(s=>s.status!=="closed"&&!/^sys-/.test(s.id))){const f
   if(/not confirm|unknown|not identif|error|to be checked|needs? check|^confirm|one source|sources (describe|say|differ)|third-party|reported as|not verified/i.test(note)&&!/assum/i.test(note))add("notes",s,note)}
 const TITLES={location:"Map location doesn't match the row",alerts:"Alerts that have ended",calendar:"Live booking calendar not read",
   unverified:"Booking rule not verified or not known",rule:"Booking rule or release time assumed",notes:"Notes that still need confirming",
-  season:"Season not published",sites:"Campsite count missing or sources disagree",town:"Nearest town missing or generic"};
-const ORDER=["location","alerts","calendar","unverified","rule","notes","season","sites","town"];
+  season:"Season not published",sites:"Campsite count missing or sources disagree",town:"Nearest town missing or generic",link:"No official page to link (no Book button)"};
+const ORDER=["location","alerts","link","calendar","unverified","rule","notes","season","sites","town"];
 const esc=t=>String(t||"").replace(/\|/g,"\\|").replace(/\n/g," ");
 let md=`# Internal data tracker\n\nBuilt ${today.replace(/(\d{4})-(\d\d)-(\d\d)/,"$2/$3/$1")} by \`availability/tools/build_tracker.cjs\` from the same data as the site. `+
 `This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.\n\n`;
