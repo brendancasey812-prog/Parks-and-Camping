@@ -323,7 +323,9 @@ const edgeLbl = (pre, mon, day, y) => day ? isoMdy(E.iso(y, MON3.indexOf(mon) + 
 const isShut = s => s.status === "closed" || new RegExp("^(closed|not opening)\\b[^(]*\\b(for|in) (the )?" + todayPT().slice(0, 4) + "\\b", "i").test(String(openTxt(s) || "")) ||   // closed for this whole year
  (seasonEdges(s, st.year) || {}).first === "Closed" || (B => B.st === "closed" && B.n && B.n > addDaysISO(todayPT(), 380))((window.BOOKABLE || {})[s.rg] || {});   // the calendar shows every night of the next year closed
 // Forest Service and BLM campgrounds whose official page says they are open all year: open to camp any day, per the agency's policy
-const alwaysOpen = s => (s.agency === "USFS" || s.agency === "BLM") && !isShutRaw(s) && /year[- ]round/i.test(String(seasonFor(s, st.year).t || ""));
+// "Always open" only when the booking calendar doesn't contradict it: nothing released yet, booked up or closed shows "Year-round"
+const calShut = s => { const B = s.rg && (window.BOOKABLE || {})[s.rg]; return !!B && !["open", "fcfs", "none"].includes(B.st); };   // nothing released, booked up or closed
+const alwaysOpen = s => (s.agency === "USFS" || s.agency === "BLM") && !isShutRaw(s) && !calShut(s) && /year[- ]round/i.test(String(seasonFor(s, st.year).t || ""));
 const isShutRaw = s => s.status === "closed" || /^closed\b/i.test(String(seasonFor(s, st.year).t || ""));
 // The season as this year's booking calendar shows it (tools/observed_seasons.py): first and last nights open for reservations.
 // The last night counts once nights well past it were released and none opened; until then it is "Not published".
