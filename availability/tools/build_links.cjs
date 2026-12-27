@@ -18,6 +18,116 @@ global.window = globalThis;
 
 /* Pages checked by hand where the RIDB record has no usable link (12/23/2026). */
 const MANUAL = {
+  // BLM campgrounds whose Recreation.gov listing does not open: their blm.gov page, matched by name and state and checked
+  // against the listing's coordinates (the page's map center within 20 km), 12/27/2026
+  "1838": "https://www.blm.gov/visit/datil-well-recreation-area-campground",
+  "2079": "https://www.blm.gov/visit/hawkins-reservoir-campground",
+  "14493": "https://www.blm.gov/visit/kings-bottom-campground",
+  "14507": "https://www.blm.gov/visit/ledge-campground",
+  "14534": "https://www.blm.gov/visit/eagle-campground",
+  "14640": "https://www.blm.gov/visit/cottonwood-creek-campground-0",
+  "14702": "https://www.blm.gov/visit/atlantic-city-campground",
+  "14703": "https://www.blm.gov/visit/bennett-creek-campground",
+  "14704": "https://www.blm.gov/visit/corral-creek-campground",
+  "14705": "https://www.blm.gov/visit/encampment-river-campground",
+  "14707": "https://www.blm.gov/visit/bobcat-houlihan-campground",
+  "14711": "https://www.blm.gov/visit/hogan-and-luce-campground",
+  "14713": "https://www.blm.gov/visit/prior-flat-campground",
+  "14716": "https://www.blm.gov/visit/slate-creek-campground",
+  "14718": "https://www.blm.gov/visit/weeping-rock-campground",
+  "14720": "https://www.blm.gov/visit/warren-bridge-campground",
+  "14721": "https://www.blm.gov/visit/new-fork-campground",
+  "14723": "https://www.blm.gov/visit/middle-fork-powder-river-campground-1",
+  "14997": "https://www.blm.gov/visit/north-fork-campground",
+  "14999": "https://www.blm.gov/visit/silver-city-campground",
+  "15021": "https://www.blm.gov/visit/graves-creek-campground",
+  "15043": "https://www.blm.gov/visit/kelly-island-campground",
+  "15050": "https://www.blm.gov/visit/big-cottonwood-campground",
+  "15057": "https://www.blm.gov/visit/juniper-grove-campground",
+  "15058": "https://www.blm.gov/visit/forks-campground",
+  "202054": "https://www.blm.gov/visit/fourmile-canyon-campground",
+  "202059": "https://www.blm.gov/visit/painted-rock-petroglyph-site",
+  "202062": "https://www.blm.gov/visit/trail-creek-bridge-campground",
+  "202064": "https://www.blm.gov/visit/maple-grove-campground",
+  "202067": "https://www.blm.gov/visit/morgans-bridge-campground",
+  "202069": "https://www.blm.gov/visit/pipeline-campground",
+  "202071": "https://www.blm.gov/visit/mcclendon-spring-campground",
+  "202075": "https://www.blm.gov/visit/redpoint-campground",
+  "202082": "https://www.blm.gov/visit/goodenough-creek-campground",
+  "202083": "https://www.blm.gov/visit/blowout-campground",
+  "202084": "https://www.blm.gov/visit/cutthroat-trout-campground",
+  "202085": "https://www.blm.gov/visit/sage-hen-flats-campground",
+  "202091": "https://www.blm.gov/visit/herd-lake-campground",
+  "202097": "https://www.blm.gov/visit/mcfarland-campground",
+  "202101": "https://www.blm.gov/visit/agency-creek-campground",
+  "202102": "https://www.blm.gov/visit/birch-creek-campground-0",
+  "202121": "https://www.blm.gov/visit/cleve-creek-campground",
+  "202130": "https://www.blm.gov/visit/upper-big-bend-campground",
+  "202136": "https://www.blm.gov/visit/starr-springs-campground",
+  "202146": "https://www.blm.gov/visit/dewey-bridge-campground",
+  "202151": "https://www.blm.gov/visit/goose-island-campground",
+  "202152": "https://www.blm.gov/visit/hal-canyon-campground",
+  "202156": "https://www.blm.gov/visit/jaycee-park-campground",
+  "202158": "https://www.blm.gov/visit/grandstaff-campground",
+  "202159": "https://www.blm.gov/visit/oak-grove-campground",
+  "202161": "https://www.blm.gov/visit/windwhistle-campground",
+  "202202": "https://www.blm.gov/visit/simpson-springs-campground",
+  "202205": "https://www.blm.gov/visit/deer-creek-campground",
+  "202216": "https://www.blm.gov/visit/five-springs-falls-campground",
+  "202226": "https://www.blm.gov/visit/bennett-peak-campground",
+  "202230": "https://www.blm.gov/visit/teton-reservoir-campground",
+  "202231": "https://www.blm.gov/visit/dugway-campground",
+  "202233": "https://www.blm.gov/visit/big-atlantic-gulch-campground-0",
+  "202234": "https://www.blm.gov/visit/atlantic-city-campground",
+  "202267": "https://www.blm.gov/visit/owl-creek-campground",
+  "210613": "https://www.blm.gov/visit/aguirre-spring-campground",
+  "231769": "https://www.blm.gov/visit/williams-bottom-campground",
+  "254056": "https://www.blm.gov/visit/petes-draw-campground",
+  "254057": "https://www.blm.gov/visit/golden-currant-campground",
+  "254058": "https://www.blm.gov/visit/chalk-bluffs-campground",
+  "254059": "https://www.blm.gov/visit/buffaloberry-campground",
+  "255253": "https://www.blm.gov/visit/garden-creek-campground",
+  "255278": "https://www.blm.gov/visit/horsethief-campground",
+  "255279": "https://www.blm.gov/visit/cowboy-camp-campground",
+  "255307": "https://www.blm.gov/visit/lower-onion-creek-campground",
+  "255308": "https://www.blm.gov/visit/upper-onion-creek-campground",
+  "256945": "https://www.blm.gov/visit/equestrian-campground",
+  "256959": "https://www.blm.gov/visit/sids-mountain-wilderness-wedge",
+  "257157": "https://www.blm.gov/visit/lonesome-beaver-campground",
+  "257158": "https://www.blm.gov/visit/starr-springs-campground",
+  "257159": "https://www.blm.gov/visit/mcmillan-spring-campground",
+  "261703": "https://www.blm.gov/visit/north-boulder-lake-campground",
+  "261706": "https://www.blm.gov/visit/small-vehicle-campground",
+  "261714": "https://www.blm.gov/visit/margies-cove-west-campground",
+  "261735": "https://www.blm.gov/visit/stateline-campground",
+  "261760": "https://www.blm.gov/visit/gypsum-campground",
+  "261767": "https://www.blm.gov/visit/wolcott-campground",
+  "261795": "https://www.blm.gov/visit/palisades-campground",
+  "261843": "https://www.blm.gov/visit/lake-havasu-shoreline-sites",
+  "262586": "https://www.blm.gov/visit/thompson-creek-campground",
+  "262607": "https://www.blm.gov/visit/mcinnis-canyons-national-conservation-area",
+  "262640": "https://www.blm.gov/visit/dutch-joe-campground",
+  "262699": "https://www.blm.gov/visit/salmon-lake-campground",
+  "262717": "https://www.blm.gov/visit/james-kipp-campground",
+  "262739": "https://www.blm.gov/visit/topsy-campground",
+  "262741": "https://www.blm.gov/visit/duncan-reservoir-campground",
+  "262760": "https://www.blm.gov/visit/camp-creek-campground",
+  "264294": "https://www.blm.gov/visit/rabbit-valley-campgrounds",
+  "271732": "https://www.blm.gov/visit/sage-campground",
+  "272188": "https://www.blm.gov/visit/lodgepole-campground",
+  "272280": "https://www.blm.gov/visit/killpecker-sand-dunes-open-play-area-campground",
+  "272281": "https://www.blm.gov/visit/blucher-creek-campground",
+  "272294": "https://www.blm.gov/visit/sweetwater-bridge-campground",
+  "272295": "https://www.blm.gov/visit/sweetwater-guard-station-campground",
+  "274259": "https://www.blm.gov/visit/walker-fork-campground",
+  "274260": "https://www.blm.gov/visit/west-fork-campground",
+  "274351": "https://www.blm.gov/visit/buffalo-creek-campground",
+  "274353": "https://www.blm.gov/visit/grave-springs-campground",
+  "274354": "https://www.blm.gov/visit/rim-campground",
+  "10000167": "https://www.blm.gov/visit/tail-race-campground",
+  "10000309": "https://www.blm.gov/visit/windy-point-campground",
+  "10000330": "https://www.blm.gov/visit/wild-cow-springs-campground",
+  "10005523": "https://www.blm.gov/visit/jackman-park-campground",
   "14888": "https://www.blm.gov/visit/ramhorn-springs-campground",
   "15083": "https://www.blm.gov/visit/cottonwood-campground",
   "201883": "https://www.blm.gov/visit/tk-jones-campground-and-boat-launch",
@@ -54,18 +164,27 @@ const official = (links, name) => {
   return (ok.find(([t]) => N(t).includes(N(name).slice(0, 10))) || ok.find(([t]) => /official website/i.test(t)) || ok[0] || [])[1];
 };
 let n = 0;
+const only = process.env.ONLY_IDS ? new Set(fs.readFileSync(process.env.ONLY_IDS, "utf8").split(/\s+/).filter(Boolean)) : null;   // quick re-check of some ids
+if (only) for (const [k, v] of Object.entries(old.RECGOV_DEAD || {})) if (!only.has(k)) dead[k] = v;
 for (const id of [...ids].sort()) {
+  if (only && !only.has(id)) continue;
   const r = get("https://www.recreation.gov/api/camps/campgrounds/" + id); n++;
   if (r.code === 200) continue;
   if (r.code !== 404) { problems.push(id + ": Recreation.gov answered " + r.code + " (kept as is)"); if (old.RECGOV_DEAD && old.RECGOV_DEAD[id]) dead[id] = old.RECGOV_DEAD[id]; continue; }
   let name = "", u = MANUAL[id];
   if (process.env.RIDB_API_KEY) {
     const f = get("https://ridb.recreation.gov/api/v1/facilities/" + id + "?full=true", ["apikey: " + process.env.RIDB_API_KEY]);
-    try { const d = JSON.parse(f.body); name = d.FacilityName || ""; u = u || official((d.LINK || []).map(l => [l.Title || "", l.URL || ""]), name); } catch (e) {}
+    try { const d = JSON.parse(f.body); name = d.FacilityName || ""; u = u || official((d.LINK || []).map(l => [l.Title || "", l.URL || ""]), name);
+      // no page for the campground itself: the official page of the recreation area it belongs to (BLM area, national forest, NPS unit)
+      const ra = (d.RECAREA || [])[0];
+      if (!u && ra && ra.RecAreaID) { const a = get("https://ridb.recreation.gov/api/v1/recareas/" + ra.RecAreaID + "?full=true", ["apikey: " + process.env.RIDB_API_KEY]);
+        try { const A = JSON.parse(a.body); u = official((A.LINK || []).map(l => [l.Title || "", l.URL || ""]), A.RecAreaName || ""); if (u) name = (name || "campground") + " (" + (A.RecAreaName || "area") + " page)"; } catch (e) {} }
+    } catch (e) {}
   }
   if (u && !MANUAL[id]) { const c = get(u); if (c.code === 404 || c.code === 410 || /Page Not Found/i.test(c.body.slice(0, 3000))) { problems.push(id + " (" + name + "): official page from RIDB does not open (" + u + "); add one to MANUAL"); u = ""; } }
   if (!u && old.RECGOV_DEAD && old.RECGOV_DEAD[id]) u = old.RECGOV_DEAD[id].u;
-  if (!u) { problems.push(id + " (" + name + "): Recreation.gov page does not open and no official page found"); continue; }
+  // still none: listed as dead with no page, so the card never links the page that does not open (the tracker lists it)
+  if (!u) { problems.push(id + " (" + name + "): Recreation.gov page does not open and no official page found"); dead[id] = { t: "", u: "" }; continue; }
   const host = /blm\.gov/.test(u) ? "BLM" : /nps\.gov/.test(u) ? "National Park Service" : /fs\.usda\.gov/.test(u) ? "Forest Service" : "Official page";
   dead[id] = { t: host + ": " + (name || "campground page"), u };
 }
@@ -114,7 +233,7 @@ window.RC_PARKS = ${JSON.stringify(sorted(rc))};
   const HOME = /^https:\\/\\/www\\.(parks\\.ca\\.gov|nps\\.gov|recreation\\.gov|reservecalifornia\\.com)\\/?$/;
   const fix = (s, x) => {
     const m = /recreation\\.gov\\/camping\\/campgrounds\\/(\\d+)/.exec(x.u || "");
-    if (m && D[m[1]]) return Object.assign({}, x, { t: D[m[1]].t, u: D[m[1]].u });
+    if (m && D[m[1]]) return D[m[1]].u ? Object.assign({}, x, { t: D[m[1]].t, u: D[m[1]].u }) : null;   // no official page: drop the dead link
     if (/^https:\\/\\/www\\.(parks\\.ca\\.gov|nps\\.gov)\\/?$/.test(x.u || "") && P[s.park]) return Object.assign({}, x, { t: x.t + ": " + s.park, u: P[s.park] });
     return x;
   };
@@ -123,10 +242,10 @@ window.RC_PARKS = ${JSON.stringify(sorted(rc))};
   const OFF = /^https:\\/\\/([a-z0-9-]+\\.)*(gov|reservecalifornia\\.com|reserveamerica\\.com|travelyosemite\\.com|hearstcastle\\.org|ebparks\\.org|islandpackers\\.com|mendocinowoodlands\\.org)(\\/|$)/;
   const clean = l => { if (!l.some(x => x.u && OFF.test(x.u))) return l; return l.filter(x => !x.u || OFF.test(x.u)); };
   window.GUIDE_SOURCED = [];
-  Object.entries(window.SEASONS || {}).forEach(([id, r]) => { if (r && r.src) { const a = r.src.map(x => fix({ park: "" }, x)), b = clean(a); if (b.length < a.length) window.GUIDE_SOURCED.push(id); r.src = b; } });
+  Object.entries(window.SEASONS || {}).forEach(([id, r]) => { if (r && r.src) { const a = r.src.map(x => fix({ park: "" }, x)).filter(Boolean), b = clean(a); if (b.length < a.length) window.GUIDE_SOURCED.push(id); r.src = b; } });
   S.forEach(s => {
     if (!s.sources) return;
-    let src = s.sources.map(x => fix(s, x));
+    let src = s.sources.map(x => fix(s, x)).filter(Boolean);
     src = src.filter((x, i) => src.findIndex(y => y.u === x.u) === i);
     if (src.some(x => !HOME.test(x.u))) src = src.filter(x => !HOME.test(x.u));
     const c = clean(src); if (c.length < src.length) window.GUIDE_SOURCED.push(s.id);

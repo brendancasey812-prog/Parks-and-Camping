@@ -1,5 +1,5 @@
-# Build availability/data/federal.js: every California campground on Recreation.gov, plus every National Park Service
-# campground in the other states (region = the state), minus the ones already on the site.
+# Build availability/data/federal.js: every California campground on Recreation.gov, plus every Forest Service, BLM and
+# National Park Service campground in the other states (region = the state), minus the ones already on the site.
 # Run from availability/ (Python 3, no packages; Recreation.gov's public API needs no key):
 #   python3 -I tools/fetch_recgov.py /tmp/rg          -> /tmp/rg/fed.json   (about 2 minutes)
 #   node tools/current_rows.cjs /tmp/rg/cur.json
@@ -125,6 +125,12 @@ def season(text):
     if m: return "Year-round", m.group(0)
     return "", ""
 
+def west_lng(v):
+    """A U.S. campground's longitude is west (negative); a few records lost the minus sign (120.29 for -120.29)."""
+    try: x = float(v)
+    except Exception: return v
+    return str(-x) if 64 <= x <= 180 else v
+
 def rule(r):
     v, u = (r.get("window") or [None, None])
     try: v = int(v)
@@ -162,6 +168,8 @@ SAME = {"234753": ["nps-sequoia-kings-canyon-national-parks-canyon-view"], "2324
   "272299": ["nps-joshua-tree-national-park-cottonwood"],
   "233359": ["pore-backcountry--coast-camp", "pore-backcountry--glen-camp", "pore-backcountry--sky-camp", "pore-backcountry--wildcat-camp"]}
 NOTCAMP = re.compile(r"picnic|day use|anchoring", re.I)
+# listings with no location in either the Recreation.gov or the RIDB record and no unambiguous named feature to place them on
+NOLOC = {"10415010": "Horseshoe (Arapaho NF): no location in its records", "10005414": "Rock Creek Guard Station (Ashley NF): a cabin with no location in its records"}
 FOREST_REGION = {c["name"]: c["region"] for c in cur if c["park"].startswith("All campgrounds in the forest")}
 FOREST_REGION.update({c["park"]: c["region"] for c in cur if c["region"] != "Statewide"})
 FOREST_REGION.update({"Lake Berryessa": "Bay Area", "Stanislaus River Parks": "Central Valley"})
@@ -193,6 +201,7 @@ for r in fed:
         for sid in SAME[eid]: matched[sid] = eid
         continue
     if NOTCAMP.search(r["name"]): skipped.append((eid, r["name"], "not a campground")); continue
+    if eid in NOLOC: skipped.append((eid, r["name"], NOLOC[eid])); continue
     k = nkey(r["name"])
     hit = None
     for c in have.get(k, []):
@@ -231,7 +240,7 @@ for r in fed:
         "rule": rl if reservable else {"kind": "none"}, "ruleKnown": known,
         "walkup": ("some" if fcfs_too else None) if reservable else "only",
         "sites": sites, "city": title(r.get("city") or ""), "open": op, "openEv": ev[:160], "note": note,
-        "lat": r.get("latitude"), "lng": r.get("longitude"),
+        "lat": r.get("latitude"), "lng": west_lng(r.get("longitude")),
     })
 
 import collections as _c
@@ -242,7 +251,7 @@ dup = _c.Counter((x["park"], x["name"]) for x in rows)
 for x in rows:
     if dup[(x["park"], x["name"])] > 1: x["name"] += " #" + x["rg"]
 rows.sort(key=lambda x: (x["park"], x["name"]))
-js = ["/* Every California campground listed on Recreation.gov, plus every National Park Service campground in the other states (public search, RIDB and campground data, read " + DAY + ").",
+js = ["/* Every California campground listed on Recreation.gov, plus every Forest Service, BLM and National Park Service campground in the other states (public search, RIDB and campground data, read " + DAY + ").",
       "   Generated; do not edit by hand. Rows already on the site (matched by name and park) are not repeated; they get a",
       "   Recreation.gov link instead (window.RECGOV_MATCH). Season dates come only from the campground's own Recreation.gov",
       "   description, where it states them; otherwise they are left blank (shown as not verified). Peak seasons are not",

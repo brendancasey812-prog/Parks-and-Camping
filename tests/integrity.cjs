@@ -7,7 +7,7 @@
 //   - a Book button that goes to a homepage on Recreation.gov, to a Recreation.gov page that does not open
 //     (RECGOV_DEAD in availability/data/links.js), or to a news/guide site;
 //   - a source or alert link that is a bare agency homepage or a Recreation.gov page that does not open;
-//   - duplicate campground ids, a campground with no map location, or a map location outside California/Oregon
+//   - duplicate campground ids, a campground with no map location, or a map location outside California/Oregon (rows there) or the U.S. (rows elsewhere)
 //     (outside the United States for national park campgrounds in other states);
 //   - a data file that the Atlas or the Camping table loads but that is missing, or one loaded by only one of them.
 // Run daily (availability/docs/DAILY-SEARCH.md), before every push to main, and in CI (.github/workflows/checks.yml).
@@ -34,7 +34,7 @@ const CF = window.CampFacts, rows = CF.prep(window.SITES), dead = window.RECGOV_
 const CA_OR_REGIONS = new Set(["Sierra Nevada", "Southern California", "North Coast", "Cascades", "Central Coast", "Desert", "Central Valley",
   "Bay Area", "Channel Islands", "Statewide", "Oregon Coast", "Columbia River Gorge", "Willamette Valley & Portland", "Central Oregon & Cascades",
   "Southern Oregon", "Eastern Oregon"]);
-const OUTSIDE_CA_OR = s => s.agency === "NPS" && s.region && !CA_OR_REGIONS.has(s.region);
+const OUTSIDE_CA_OR = s => s.region && !CA_OR_REGIONS.has(s.region);
 
 const DATE = /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, GOOD = /^\d{2}\/\d{2}\/\d{4}$/;
 const INTERNAL = /\bassum|not confirm|unverif|\bTODO\b|\bundefined\b|\bNaN\b|\[object |needs? check/i;
