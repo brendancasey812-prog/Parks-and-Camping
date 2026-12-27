@@ -89,7 +89,8 @@ const EDGE_RE=new RegExp("(early |mid-|late )?"+MON_RE+"(?:\\s+(\\d{1,2}))?(?:,?
 const capMon=m=>m.charAt(0).toUpperCase()+m.slice(1,3).toLowerCase();
 const edgeLbl=(pre,mon,day,y)=>day?isoMdy(E.iso(y,MON3.indexOf(mon)+1,+day)):(pre?pre.trim().replace(/^./,c=>c.toUpperCase())+(pre.trim().endsWith("-")?"":" "):"")+mon+" "+y;
 const isShutRaw=(s,Y)=>s.status==="closed"||/^closed\b/i.test(String(seasonFor(s,Y).t||""));
-const alwaysOpen=(s,Y)=>(s.agency==="USFS"||s.agency==="BLM")&&!isShutRaw(s,Y)&&/year[- ]round/i.test(String(seasonFor(s,Y).t||""));
+const calShut=s=>{const B=s.rg&&BK()[s.rg];return !!B&&!["open","fcfs","none"].includes(B.st)};   // the calendar says it isn't open now
+const alwaysOpen=(s,Y)=>(s.agency==="USFS"||s.agency==="BLM")&&!isShutRaw(s,Y)&&!calShut(s)&&/year[- ]round/i.test(String(seasonFor(s,Y).t||""));
 function obsSeason(s,Y){
   const o=s.rg&&(OBS()[s.rg]||{})[Y];
   if(!o){const fn=planFirst(s,Y);return fn?{first:isoMdy(fn),last:"Not published",k:"plan"}:null}
