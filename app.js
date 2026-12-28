@@ -377,7 +377,7 @@ function createMapView(c){
   V.fly=()=>V.map.flyToBounds(VIEW_BOUNDS[store.get(K("view"),"lower48")]||VIEW_BOUNDS.lower48,{duration:.8,padding:[10,10]});
   V.init=function(){
     if(V.map)return V.map;
-    const map=V.map=L.map(c.el,{minZoom:2,maxZoom:14,worldCopyJump:true,renderer:L.canvas({tolerance:5,padding:.3}),zoomSnap:0,zoomDelta:.75,scrollWheelZoom:false,
+    const map=V.map=L.map(c.el,{minZoom:2,maxZoom:14,worldCopyJump:true,renderer:L.canvas({tolerance:matchMedia("(pointer:coarse)").matches?16:6,padding:.3}),zoomSnap:0,zoomDelta:.75,scrollWheelZoom:false,
       touchZoom:true,bounceAtZoomLimits:false,inertia:true,inertiaDeceleration:2600,zoomAnimation:true,markerZoomAnimation:true,tapTolerance:12,boxZoom:true,keyboard:true,zoomControl:true,attributionControl:true});
     map.attributionControl.setPrefix(false);window[c.global]=map;
     const ct=map.getContainer();ct.setAttribute("role","region");ct.setAttribute("aria-roledescription","map");

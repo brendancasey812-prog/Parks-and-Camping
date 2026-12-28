@@ -596,3 +596,9 @@ tr.more td{text-align:center;padding:.6rem}.morebtn{min-height:36px;padding:.3re
 @media(max-width:860px){.tbl.stack td,.tbl.stack tbody th{border-right:0}}
 /* Bold headers on phones: let a header's column widen so its words never run under the filter arrow */
 @media(pointer:coarse){#parksTable thead th[data-k]:not([data-k=name]):not([data-k=camp]) button:first-child,#pmAll thead th[data-k]:not([data-k=park]):not([data-k=name]) button:first-child{padding-right:calc(34px + .55rem)}}
+/* touch screens: controls at least 44 px tall; small marks (save star, done box) get a bigger hit area */
+@media (pointer:coarse){
+  .side-l,#q,.fsbtn,.pinbtn,.icon-btn{min-height:44px}
+  .star{position:relative}.star::after{content:"";position:absolute;inset:-9px}
+  input[type=checkbox]{width:26px;height:26px}
+}

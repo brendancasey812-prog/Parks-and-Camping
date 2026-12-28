@@ -14,7 +14,7 @@
       if (!window.CAMP_GEO) await load("data/camp-geo.js"); if (window.CAMP_GEO_EXTRA) Object.assign(window.CAMP_GEO, window.CAMP_GEO_EXTRA);
     } catch (e) { $("#campMap").textContent = "The map could not load. Check your connection and try again."; return false; }
     if (map) return true;
-    map = L.map("campMap", { preferCanvas: true, zoomControl: true }).setView([38.5, -120.5], 6);
+    map = L.map("campMap", { preferCanvas: true, renderer: L.canvas({ tolerance: matchMedia("(pointer:coarse)").matches ? 16 : 6 }), zoomControl: true }).setView([38.5, -120.5], 6);
     const topo = L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "USGS The National Map" }).addTo(map);
     const img = L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "USGS The National Map" });
     L.control.layers({ "Topo (lakes, peaks, parks, boundaries)": topo, "Satellite with names": img }, null, { collapsed: true }).addTo(map);

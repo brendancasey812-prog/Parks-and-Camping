@@ -182,6 +182,7 @@ function initMap(){
     g.onload=()=>{const G=window.GEO||{};map.createPane("lines").style.zIndex=250;const r=L.canvas({pane:"lines",padding:.4});
       if(G.statesTopo&&window.topojson)L.geoJSON(topojson.mesh(G.statesTopo,G.statesTopo.objects.states,(a,b)=>a!==b),{pane:"lines",renderer:r,interactive:false,style:{color:"#1d3a30",weight:1,opacity:.55,dashArray:"4 4"}}).addTo(map);
       if(G.borders)L.geoJSON(G.borders,{pane:"lines",renderer:r,interactive:false,style:{color:"#16302a",weight:1.4,opacity:.7}}).addTo(map)};document.head.appendChild(g)};document.head.appendChild(s)},400);
+  window.__atlasMap=map;   // for the tap tests
   if(campsReady)buildCampMarkers();
   initYose();
 }
@@ -208,11 +209,23 @@ function buildParkMarkers(list){
     m.addTo(parkLayer);markers.set(p.id,m)});
   if(selected&&markers.has(selected))mark(selected,true);
 }
+/* campground dots: drawn on one canvas and picked by distance, so a tap selects the dot nearest the finger (not the last
+   one drawn) and a near miss still counts: 22 px on touch screens, 12 px with a mouse */
+const coarse=matchMedia("(pointer:coarse)");
+const pickR=()=>coarse.matches?22:12;
+function nearestCamp(pt){let best=null,bd=pickR();
+  campLayer.eachLayer(m=>{const q=map.latLngToContainerPoint(m.getLatLng()),d=Math.hypot(q.x-pt.x,q.y-pt.y);if(d<bd){bd=d;best=m}});return best}
+let campTip=null,hoverM=null;
 function buildCampMarkers(){
-  const r=L.canvas({padding:.4,tolerance:6});
-  camps.forEach(c=>{const m=L.circleMarker([c.lat,c.lng],{renderer:r,radius:5.5,weight:1.5,color:"#0b1411",fillColor:stOf(c)[1],fillOpacity:.95});
-    m.bindTooltip(`<b>${esc(c.name)}</b><br>${esc(stOf(c)[0])}`,{direction:"top",offset:[0,-6],className:"tip"});
-    m.on("click",()=>select(c.id));campMarkers.set(c.id,m)});
+  const r=L.canvas({padding:.4});
+  camps.forEach(c=>{const m=L.circleMarker([c.lat,c.lng],{renderer:r,radius:coarse.matches?6.5:5.5,weight:1.5,color:"#0b1411",fillColor:stOf(c)[1],fillOpacity:.95,interactive:false});
+    m.campId=c.id;campMarkers.set(c.id,m)});
+  map.on("click",e=>{if(mode!=="camps")return;const m=nearestCamp(e.containerPoint);if(m)select(m.campId)});
+  map.on("mousemove",e=>{if(mode!=="camps"||coarse.matches)return;const m=nearestCamp(e.containerPoint);if(m===hoverM)return;hoverM=m;
+    map.getContainer().style.cursor=m?"pointer":"";
+    if(!m){if(campTip){map.closeTooltip(campTip);campTip=null}return}
+    const c=campById.get(m.campId);campTip=L.tooltip({direction:"top",offset:[0,-8],className:"tip"}).setLatLng(m.getLatLng()).setContent(`<b>${esc(c.name)}</b><br>${esc(stOf(c)[0])}`);map.openTooltip(campTip)});
+  map.on("mouseout",()=>{hoverM=null;if(campTip){map.closeTooltip(campTip);campTip=null}map.getContainer().style.cursor=""});
 }
 function showCamps(list){campLayer.clearLayers();list.forEach(c=>campMarkers.get(c.id).addTo(campLayer))}
 function hot(id,on){const m=markers.get(id);m&&m.getElement()&&m.getElement().firstElementChild.classList.toggle("hot",on);

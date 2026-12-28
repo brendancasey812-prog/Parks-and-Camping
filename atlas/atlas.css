@@ -641,3 +641,12 @@ h1 em{font-weight:300}
 .chip.more{border-style:dashed}
 .chip.more[aria-expanded=true]{color:var(--tx);border-color:var(--line2)}
 .themes-l{align-self:center;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-right:2px;white-space:nowrap}
+/* touch screens: every control at least 44 px tall (Apple's minimum touch target); small marks keep their look but get a bigger hit area */
+@media (pointer:coarse){
+  .chip,.setbtn,.datebar input,.datebar select{min-height:44px}
+  .sidehide{width:44px;height:44px}
+  .grab{height:34px}
+  .chk{position:relative}
+  .chk::after{content:"";position:absolute;inset:-8px}
+  .search input,#q,#gq,#passq{min-height:40px}
+}

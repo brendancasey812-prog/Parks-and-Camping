@@ -896,3 +896,5 @@ body.hd .top,body.camping.hd .top{transform:none!important;margin-top:0!importan
 
 /* Bold headers on the main-site tables */
 .lt th{font-weight:700}
+/* touch screens: a bigger hit area around the map's cluster bubbles */
+@media (pointer:coarse){.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}.clu{position:relative}.clu::after{content:"";position:absolute;inset:-6px;border-radius:50%}}
