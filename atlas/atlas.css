@@ -624,7 +624,7 @@ h1 em{font-weight:300}
 
 /* "Managed by" filter row (Camping map) */
 .chips.mgr{margin-top:6px}
-.chips.mgr .mgr-l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);align-self:center;margin-right:2px;white-space:nowrap}
+.chips .mgr-l{flex:none;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);align-self:center;margin-right:2px;white-space:nowrap}
 
 /* date search row (Camping map) */
 .datebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0 2px}
@@ -653,3 +653,4 @@ h1 em{font-weight:300}
 
 /* iPhone: text fields at 16 px so Safari does not zoom in on focus */
 @media (pointer:coarse){input,select,textarea,.search input{font-size:16px}}
+.datebar[hidden],.chips[hidden]{display:none}

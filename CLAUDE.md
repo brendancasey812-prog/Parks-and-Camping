@@ -24,6 +24,9 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 
 ## Display decisions
 - Campground status on the map and lists: Sites open, Not released yet, First come, Booked up, Closed, No info (never "Likely" or "Not checked").
+- Camping map rows (top to bottom): dates (Arrive + Nights), status, "Bookable now" (Any / Yes / No, the card's answer),
+  "Managed by". Without dates the status row is today's status; with dates it becomes "For your dates": Available (a campsite
+  free every night), Booked up, Not released, Walk-in, Closed, No info, with the same colours on the dots and legend.
 - Camping map has a second filter row, "Managed by": Everyone, National parks, State parks, Forest Service, BLM, Army Corps & Reclamation. Campgrounds cover every state (national parks, Forest Service and BLM nationwide; every Recreation.gov campground in California).
 - Park filters are multi-select bubbles; picking more widens the list. Types (Map and Parks page): All, National Parks,
   All NPS units, All CA parks, then Monuments & Preserves, History, Water, Trails, Other NPS, CA State Parks, CA Beaches,

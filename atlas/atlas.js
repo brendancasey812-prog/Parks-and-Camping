@@ -71,7 +71,18 @@ function campsDone(){
 const STATUS={open:["Sites open","#34d399"],full:["Booked up","#f87171"],nyr:["Not released yet","#60a5fa"],fcfs:["First come","#fbbf24"],
   closed:["Closed","#94a3b8"],info:["No info","#6b7a74"]};
 const grp=c=>c.st==="likely"||c.st==="unknown"||!STATUS[c.st]?"info":c.st;
-const stOf=c=>STATUS[grp(c)];
+/* with dates picked, each campground is flagged for that stay instead of for today (same colours as the statuses):
+   open = Available (a campsite free every night), full = Booked up, nyr = Not released yet, fcfs = Walk-in, closed, info */
+const AVAIL={open:"Available",full:"Booked up",nyr:"Not released yet",fcfs:"Walk-in (first come)",closed:"Closed",info:"No info"};
+const addISO=(iso,d)=>new Date(Date.parse(iso+"T12:00:00Z")+d*864e5).toISOString().slice(0,10);
+function availKey(c){const B=(window.BOOKABLE||{})[rgOf(c)];
+  if(c.system==="fcfs"||(B&&B.st==="fcfs"))return "fcfs";if(c.st==="closed"||(B&&B.st==="closed"))return "closed";if(!B||!B.st||B.st==="none")return "info";
+  const a=F.arr,last=addISO(a,F.n-1);if(B.t&&last>B.t)return "nyr";if(!B.t)return B.st==="nyr"?"nyr":"info";
+  if(Array.isArray(B.o)&&B.o.length&&!B.o.some(([f,t])=>f<=a&&t>=last))return fitsDates(c)?"open":"closed";
+  return fitsDates(c)?"open":"full"}
+const byStay=()=>!!F.arr&&!!window.OPEN_NIGHTS;
+const keyOf=c=>byStay()?availKey(c):grp(c);
+const stOf=c=>{const k=keyOf(c);return [byStay()?AVAIL[k]:STATUS[k][0],STATUS[k][1]]};
 
 /* ---------- saved state (shared with the classic site) ---------- */
 const visited=new Set(store.get("checked",[]));
@@ -139,7 +150,7 @@ function parkDetail(p,{inMap}){
    1 "About this campground": facts that stay true.  2 "Booking": what changes day to day.
    A row that doesn't apply says "None" or "Not published"; it never disappears. */
 function campDetail(c,{inMap}){
-  const f=factsOf(c),[lab,col]=stOf(c),np=nearestPark(c),fc=c.system==="fcfs"||c.rule.kind==="none";
+  const f=factsOf(c),[lab,col]=STATUS[grp(c)],np=nearestPark(c),fc=c.system==="fcfs"||c.rule.kind==="none";
   const NP="Not published",val=(v,none=NP)=>!v||v==="Not published"||v==="Not listed"?`<span class="nv">${none}</span>`:esc(v);
   const r=(k,v,sub="",cls="")=>`<div class="dr ${cls}"><dt>${k}</dt><dd>${v}${sub?`<small>${sub}</small>`:""}</dd></div>`;
   const season=f.first&&f.last&&f.first!==f.last?f.first+" – "+f.last:f.season;
@@ -238,7 +249,9 @@ function buildCampMarkers(){
     const c=campById.get(m.campId);campTip=L.tooltip({direction:"top",offset:[0,-8],className:"tip"}).setLatLng(m.getLatLng()).setContent(`<b>${esc(c.name)}</b><br>${esc(stOf(c)[0])}`);map.openTooltip(campTip)});
   map.on("mouseout",()=>{hoverM=null;if(campTip){map.closeTooltip(campTip);campTip=null}map.getContainer().style.cursor=""});
 }
-function showCamps(list){campLayer.clearLayers();list.forEach(c=>campMarkers.get(c.id).addTo(campLayer))}
+function showCamps(list){campLayer.clearLayers();list.forEach(c=>{const m=campMarkers.get(c.id),col=stOf(c)[1];if(m.options.fillColor!==col)m.setStyle({fillColor:col});m.addTo(campLayer)});paintLegend()}
+function paintLegend(){const L=byStay()?AVAIL:Object.fromEntries(Object.entries(STATUS).map(([k,v])=>[k,v[0]]));
+  $("#legend").innerHTML=["open","nyr","fcfs","full","closed","info"].map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${L[k]}</span>`).join("")}
 function hot(id,on){const m=markers.get(id);m&&m.getElement()&&m.getElement().firstElementChild.classList.toggle("hot",on);
   const row=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);row&&row.classList.toggle("hot",on)}
 let ring=null;
@@ -285,9 +298,11 @@ function pfClick(t,f){const d=t.dataset;
   else if(d.pp){f.p=f.p.includes(d.pp)?f.p.filter(x=>x!==d.pp):[...f.p,d.pp]}
   else if(d.pmore)f.more=!f.more;
   else if(d.ps){f.s=d.ps==="all"?[]:f.s.includes(d.ps)?f.s.filter(x=>x!==d.ps):[...f.s,d.ps]}}
-const CAMP_CHIPS=[["all","All",()=>true],["open","Sites open",c=>c.st==="open"],["nyr","Not released",c=>c.st==="nyr"],["fcfs","First come",c=>c.st==="fcfs"],
-  ["full","Booked up",c=>c.st==="full"],["closed","Closed",c=>c.st==="closed"],["info","No info",c=>grp(c)==="info"]];
-const F={parks:pfLoad("atlas.pf","np"),camps:store.get("atlas.cf","all"),mgr:store.get("atlas.mgr","all"),q:"",cq:""};
+const CAMP_CHIPS=[["all","All"],["open","Sites open"],["nyr","Not released"],["fcfs","First come"],["full","Booked up"],["closed","Closed"],["info","No info"]];
+const STAY_CHIPS={all:"All",open:"Available",full:"Booked up",nyr:"Not released",fcfs:"Walk-in",closed:"Closed",info:"No info"};
+/* Bookable now (the card's Yes / No): a filter row on the Camping map */
+const BKROW=[["all","Any"],["Yes","Yes"],["No","No"]];
+const F={bk:store.get("atlas.bk","all"),parks:pfLoad("atlas.pf","np"),camps:store.get("atlas.cf","all"),mgr:store.get("atlas.mgr","all"),q:"",cq:""};
 /* who runs the campground: a second filter row on the Camping map */
 const mgrOf=c=>c.agency==="NPS"?"nps":/State Parks/.test(c.agency||"")?"sp":c.agency==="USFS"?"usfs":c.agency==="BLM"?"blm":/^(USACE|BOR)$/.test(c.agency||"")?"water":"other";
 /* date search: one campsite free for every night of the stay (data/open-nights.js, read from the booking calendars each morning) */
@@ -298,14 +313,14 @@ const dayIdx=iso=>Math.round((Date.parse(iso+"T12:00:00Z")-Date.parse((window.OP
 function fitsDates(c){const runs=(window.OPEN_NIGHTS||{})[rgOf(c)];if(!runs)return false;const a=dayIdx(F.arr);return runs.some(([s,l])=>s<=a&&s+l>=a+F.n)}
 function syncDates(){const on=!!F.arr&&!!window.OPEN_NIGHTS,from=window.OPEN_NIGHTS_FROM;
   $("#dClr").setAttribute("aria-pressed",String(!F.arr));
-  $("#dNote").textContent=on?`Recreation.gov campgrounds with one campsite free all ${F.n} night${F.n>1?"s":""} from ${CF.isoMdy(F.arr)}. Booking calendars as of ${CF.isoMdy(from)}; sites can book up.`:F.arr?"Loading free nights…":"";}
+  $("#dNote").textContent=on?`Flags are for ${F.n} night${F.n>1?"s":""} from ${CF.isoMdy(F.arr)}: Available means one campsite is free every night. Booking calendars as of ${CF.isoMdy(from)}; sites can book up.`:F.arr?"Loading free nights…":"";}
 const MGR=[["all","Everyone"],["nps","National parks"],["sp","State parks"],["usfs","Forest Service"],["blm","BLM"],["water","Army Corps & Reclamation"]];
 const parkMatch=(p,q)=>!q||(p.full+" "+p.d+" "+p.states.join(" ")+" "+p.hl+" "+p.city+" "+p.icon).toLowerCase().includes(q);
 const campMatch=(c,q)=>!q||(c.name+" "+c.park+" "+c.region+" "+c.agency+" "+(c.city||"")).toLowerCase().includes(q);
 function parkList(){const q=F.q.trim().toLowerCase();
   return parks.filter(p=>pfOk(F.parks,p,false)&&parkMatch(p,q)).sort((a,b)=>(b.np-a.np)||a.name.localeCompare(b.name))}
-function campList(){const f=(CAMP_CHIPS.find(c=>c[0]===F.camps)||CAMP_CHIPS[0])[2],q=F.cq.trim().toLowerCase();
-  return camps.filter(c=>f(c)&&(F.mgr==="all"||mgrOf(c)===F.mgr)&&(!F.arr||!window.OPEN_NIGHTS||fitsDates(c))&&campMatch(c,q)).sort((a,b)=>a.name.localeCompare(b.name))}
+const campBase=()=>{const q=F.cq.trim().toLowerCase();return camps.filter(c=>(F.mgr==="all"||mgrOf(c)===F.mgr)&&(F.bk==="all"||c.yn===F.bk)&&campMatch(c,q))};
+function campList(){return campBase().filter(c=>F.camps==="all"||keyOf(c)===F.camps).sort((a,b)=>a.name.localeCompare(b.name))}
 
 /* view settings: Icons or List, and how many per line ("auto" fits the screen) */
 const VIEW={gal:{mode:"icons",cols:"auto",...store.get("atlas.gview",{})},side:{mode:"list",cols:"2",...store.get("atlas.sview",{})}};
@@ -327,8 +342,12 @@ function renderSide(){
   $("#sideCount").textContent=list.length.toLocaleString();paintFab&&paintFab();
   $("#q").placeholder=isC?"Search campgrounds, parks, regions":"Search parks, states, highlights";
   $("#q").value=isC?F.cq:F.q;
-  $("#chips").innerHTML=isC?CAMP_CHIPS.map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k===F.camps}">${k!=="all"?`<i style="--s:${STATUS[k][1]}"></i>`:""}${l}</button>`).join(""):pfChips(F.parks,"side");
+  if(isC){const base=campBase(),cnt={all:base.length};base.forEach(c=>{const k=keyOf(c);cnt[k]=(cnt[k]||0)+1});
+    $("#chips").innerHTML=(byStay()?`<span class="mgr-l">For your dates</span>`:"")+CAMP_CHIPS.map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k===F.camps}">${k!=="all"?`<i style="--s:${STATUS[k][1]}"></i>`:""}${byStay()?STAY_CHIPS[k]:l} <small>${(cnt[k]||0).toLocaleString()}</small></button>`).join("")}
+  else $("#chips").innerHTML=pfChips(F.parks,"side");
   $("#datebar").hidden=!isC;if(isC){$("#dN").value=String(F.n);syncDates()}
+  const bk=$("#bkrow");bk.hidden=!isC;if(isC){const n={all:0,Yes:0,No:0};camps.forEach(c=>{if((F.mgr==="all"||mgrOf(c)===F.mgr)){n.all++;if(n[c.yn]!=null)n[c.yn]++}});
+    bk.innerHTML=`<span class="mgr-l">Bookable now</span>`+BKROW.map(([k,l])=>`<button type="button" class="chip" data-bk="${k}" aria-pressed="${k===F.bk}">${k!=="all"?`<i style="--s:${k==="Yes"?"#34d399":"#f87171"}"></i>`:""}${l} <small>${n[k].toLocaleString()}</small></button>`).join("")}
   const mg=$("#mgr");mg.hidden=!isC;if(isC)mg.innerHTML=`<span class="mgr-l">Managed by</span>`+MGR.map(([k,l])=>`<button type="button" class="chip" data-mgr="${k}" aria-pressed="${k===F.mgr}">${l}</button>`).join("");
   $("#sideView").innerHTML=viewCtl("side");const ul=$("#rows");ul.className="rows "+(VIEW.side.mode==="icons"?"tiles":"lines")+" c"+VIEW.side.cols;ul.innerHTML="";appendRows();
   if(isC){showCamps(list);$("#legend").hidden=false}else{buildParkMarkers(list);$("#legend").hidden=true}
@@ -550,6 +569,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.camp){const id=t.dataset.camp;if(view==="map"){select(id)}else{sheet.close();location.hash="camping";setTimeout(()=>select(id),120)}return}
   if(t.dataset.parkGo){select(t.dataset.parkGo);return}
   if(t.classList.contains("row")){select(t.dataset.id);return}
+  if(t.dataset.bk){F.bk=t.dataset.bk;store.set("atlas.bk",F.bk);renderSide();return}
   if(t.dataset.mgr){F.mgr=t.dataset.mgr;store.set("atlas.mgr",F.mgr);renderSide();return}
   if(t.dataset.chip){F.camps=t.dataset.chip;store.set("atlas.cf",F.camps);renderSide();return}
   if(t.dataset.scope){const g=t.dataset.scope==="gal",f=g?G.f:F.parks;pfClick(t,f);store.set(g?"atlas.gf":"atlas.pf",f);g?renderGallery():renderSide();return}
@@ -576,7 +596,7 @@ document.addEventListener("mouseout",e=>{const r=e.target.closest&&e.target.clos
   const c=campMarkers.get(r.dataset.id);if(c&&selected!==r.dataset.id)c.setStyle({radius:5.5});hot.last=null}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&view!=="home"&&!sheet.open&&selected)closeSideDetail()});
 
-$("#legend").innerHTML=["open","nyr","fcfs","full","closed","info"].map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("");
+paintLegend();
 if(APP_LIVE){const a=document.querySelector(".classic");if(a){a.href=APP_LIVE;a.target="_blank";a.rel="noopener"}}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("../sw.js").catch(()=>{});
 /* new version check: the site's release number lives in sw.js; when it changes while the Atlas is open, offer a one-tap update */
@@ -590,7 +610,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 /* date search controls */
 (()=>{const arr=$("#dArr"),n=$("#dN"),clr=$("#dClr");if(!arr)return;
   const t=new Date(),iso=d=>d.toISOString().slice(0,10);arr.min=iso(t);const mx=new Date(t);mx.setDate(mx.getDate()+365);arr.max=iso(mx);
-  const go=()=>{F.arr=arr.value||"";F.n=+n.value||1;store.set("atlas.nights",F.n);syncDates();if(F.arr)loadNights().then(()=>{syncDates();renderSide()});else renderSide()};
+  const go=()=>{const had=!!F.arr;F.arr=arr.value||"";F.n=+n.value||1;if(F.arr&&!had)F.camps="open";if(!F.arr&&had)F.camps="all";store.set("atlas.nights",F.n);syncDates();if(F.arr)loadNights().then(()=>{syncDates();renderSide()});else renderSide()};
   arr.addEventListener("change",go);n.addEventListener("change",go);clr.addEventListener("click",()=>{arr.value="";go()})})();
 route();
 requestAnimationFrame(()=>setTimeout(loadCamps,0));
