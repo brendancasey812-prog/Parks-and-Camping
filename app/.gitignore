@@ -7,3 +7,4 @@ ios/App/App/config.xml
 ios/App/build/
 ios/App/DerivedData/
 xcuserdata/
+ios/App/CapApp-SPM/symlinks/
