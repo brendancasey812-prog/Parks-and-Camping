@@ -5,6 +5,9 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Camping and permits app: `availability/` (embedded in the main site with `?embed=1`).
 - Parks Atlas: `atlas/` (its own page at `/atlas/`). It reads the same data files as the Camping table and must
   agree with it on every campground (next release, nights opening, bookable through, season, status).
+- iPhone app: `app/` wraps the Atlas with Capacitor (`app/README.md`). `npm run sync` there packs the site into the app;
+  in the app, data files load from the live site first (`window.APP_LIVE`) and fall back to the packed copy, and "Remind
+  me" schedules a native notification. Atlas changes must keep working with relative paths and without the service worker.
 - `sw.js` is the service worker: bump its cache name `V` on every front-end change. The Atlas uses that value to
   offer "A new version is ready".
 

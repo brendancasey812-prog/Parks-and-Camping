@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.brendancasey812.parksatlas",
+  "appName": "Parks Atlas",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b1411",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#9be15d" }
+  }
+}

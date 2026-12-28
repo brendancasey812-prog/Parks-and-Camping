@@ -46,8 +46,14 @@ const passesFor=p=>p.kind!=="ca"?[]:PASSES.map(ps=>({ps,st:ps.parks[p.key]})).fi
 let GEO={},BOOK={},SYS={},CF=null,camps=[],campById=new Map(),campsReady=false;
 const factCache=new Map(),factsOf=c=>{if(!factCache.has(c.id))factCache.set(c.id,CF.facts(c));return factCache.get(c.id)};
 const campWaiters=[];const whenCamps=f=>campsReady?f():campWaiters.push(f);
+/* in the iPhone app (app/, Capacitor) window.APP_LIVE is the live site: data files load from there so they are as fresh
+   as the website, and fall back to the copy inside the app when offline */
+const APP_LIVE=window.APP_LIVE||"";
+function addScript(src,done){const live=APP_LIVE&&/^\.\.\//.test(src)?APP_LIVE+src.slice(3):"";
+  const go=(u,fb)=>{const s=document.createElement("script");s.src=u;s.onload=done;s.onerror=fb||done;document.body.appendChild(s)};
+  live?go(live,()=>go(src)):go(src)}
 function loadCamps(){const list=JSON.parse(($("#campData")||{}).textContent||"[]");let i=0;
-  const next=()=>{if(i>=list.length)return campsLoaded();const s=document.createElement("script");s.src=list[i++];s.onload=next;s.onerror=next;document.body.appendChild(s)};next()}
+  const next=()=>{if(i>=list.length)return campsLoaded();addScript(list[i++],next)};next()}
 function campsLoaded(){GEO=window.CAMP_GEO||{};BOOK=window.BOOKABLE||{};SYS=window.SYSTEMS||{};CF=window.CampFacts;
   camps=CF.prep(window.SITES||[]).map(s=>{const g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
     if(!isFinite(lat)||!isFinite(lng))return null;
@@ -282,7 +288,7 @@ const mgrOf=c=>c.agency==="NPS"?"nps":/State Parks/.test(c.agency||"")?"sp":c.ag
 /* date search: one campsite free for every night of the stay (data/open-nights.js, read from the booking calendars each morning) */
 F.arr="";F.n=+store.get("atlas.nights",2)||2;let nightsP=null;
 const rgOf=c=>String(c.rg||(window.RECGOV_MATCH||{})[c.id]||(/^rg-\d+$/.test(c.id)?c.id:"")).replace(/^rg-/,"");
-const loadNights=()=>nightsP||(nightsP=new Promise(ok=>{if(window.OPEN_NIGHTS)return ok();const s=document.createElement("script");s.src="../availability/data/open-nights.js";s.onload=ok;s.onerror=ok;document.body.appendChild(s)}));
+const loadNights=()=>nightsP||(nightsP=new Promise(ok=>{if(window.OPEN_NIGHTS)return ok();addScript("../availability/data/open-nights.js",ok)}));
 const dayIdx=iso=>Math.round((Date.parse(iso+"T12:00:00Z")-Date.parse((window.OPEN_NIGHTS_FROM||iso)+"T12:00:00Z"))/864e5);
 function fitsDates(c){const runs=(window.OPEN_NIGHTS||{})[rgOf(c)];if(!runs)return false;const a=dayIdx(F.arr);return runs.some(([s,l])=>s<=a&&s+l>=a+F.n)}
 function syncDates(){const on=!!F.arr&&!!window.OPEN_NIGHTS,from=window.OPEN_NIGHTS_FROM;
@@ -514,9 +520,15 @@ function icsFile(title,at,desc,url){const z=d=>d.toISOString().replace(/[-:]/g,"
   const e=s=>String(s||"").replace(/\\/g,"\\\\").replace(/,/g,"\\,").replace(/;/g,"\\;").replace(/\n/g,"\\n");
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Parks Atlas//Release reminder//EN","BEGIN:VEVENT","UID:"+Math.random().toString(36).slice(2)+"@parks-atlas","DTSTAMP:"+z(new Date()),
     "DTSTART:"+z(at),"DTEND:"+z(end),"SUMMARY:"+e(title),"DESCRIPTION:"+e(desc),url?"URL:"+url:"","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(title),"TRIGGER:-PT15M","END:VALARM","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n")}
-function remind(id){const c=campById.get(id);if(!c)return;const f=factsOf(c);if(!f.next||!f.next.at)return;
+async function remind(id){const c=campById.get(id);if(!c)return;const f=factsOf(c);if(!f.next||!f.next.at)return;
   const title="Booking opens: "+c.name+(f.next.nights?" ("+f.next.nights+")":"");
   const desc=[f.park,"Next release "+f.next.when,f.next.nights?"Nights it opens: "+f.next.nights:"",f.rule,"Log in a few minutes early.",f.book].filter(Boolean).join("\n");
+  // iPhone app: a native notification 15 minutes before booking opens
+  const LN=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+  if(LN){try{let p=await LN.checkPermissions();if(p.display!=="granted")p=await LN.requestPermissions();
+    if(p.display!=="granted"){toast("Allow notifications in Settings to get reminders");return}
+    await LN.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body:"Opens "+f.next.when+(f.park?" · "+f.park:""),schedule:{at:new Date(f.next.at.getTime()-15*60000),allowWhileIdle:true},extra:{url:f.book||""}}]});
+    toast("Reminder set: you'll get a notification 15 minutes before booking opens");return}catch(e){}}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([icsFile(title,f.next.at,desc,f.book)],{type:"text/calendar"}));
   a.download="remind-"+c.id+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
   toast("Reminder added: it alerts 15 minutes before booking opens")}
@@ -560,6 +572,7 @@ document.addEventListener("mouseout",e=>{const r=e.target.closest&&e.target.clos
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&view!=="home"&&!sheet.open&&selected)closeSideDetail()});
 
 $("#legend").innerHTML=["open","nyr","fcfs","full","closed","info"].map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("");
+if(APP_LIVE){const a=document.querySelector(".classic");if(a){a.href=APP_LIVE;a.target="_blank";a.rel="noopener"}}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("../sw.js").catch(()=>{});
 /* new version check: the site's release number lives in sw.js; when it changes while the Atlas is open, offer a one-tap update */
 {const getV=()=>fetch("../sw.js",{cache:"no-store"}).then(r=>r.text()).then(t=>(t.match(/const V="([^"]+)"/)||[])[1]||null).catch(()=>null);
