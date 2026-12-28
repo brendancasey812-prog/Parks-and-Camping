@@ -521,13 +521,20 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&view!=="home"&&!she
 
 $("#legend").innerHTML=["open","nyr","fcfs","full","closed","info"].map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("");
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("../sw.js").catch(()=>{});
-/* new version check: the site's release number lives in sw.js; when it changes while the Atlas is open, offer a one-tap update */
+/* new version check: the site's release number lives in sw.js; when it changes while the Atlas is open, offer a one-tap update.
+   The daily data update doesn't change that number, and an installed app can stay open for days with no reload button, so also
+   compare the date of the booking calendars (at most every 15 minutes) */
 {const getV=()=>fetch("../sw.js",{cache:"no-store"}).then(r=>r.text()).then(t=>(t.match(/const V="([^"]+)"/)||[])[1]||null).catch(()=>null);
   let V0=null;getV().then(v=>V0=v);
-  const check=()=>getV().then(v=>{if(!V0||!v||v===V0||document.querySelector(".updbar"))return;
+  const offer=msg=>{if(document.querySelector(".updbar"))return;
     const b=document.createElement("div");b.className="updbar";b.setAttribute("role","status");
-    b.innerHTML=`<span>A new version of the Atlas is ready.</span><button type="button">Update</button><button type="button" class="ghost" aria-label="Later">Later</button>`;
-    b.querySelector("button").onclick=()=>location.reload();b.querySelector(".ghost").onclick=()=>b.remove();document.body.appendChild(b)});
+    b.innerHTML=`<span>${msg}</span><button type="button">Update</button><button type="button" class="ghost" aria-label="Later">Later</button>`;
+    b.querySelector("button").onclick=()=>location.reload();b.querySelector(".ghost").onclick=()=>b.remove();document.body.appendChild(b)};
+  let dataAt=0;
+  const checkData=()=>{const have=window.BOOKABLE_CHECKED;if(!have||Date.now()-dataAt<15*60e3)return;dataAt=Date.now();
+    fetch("../availability/data/bookable.js",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>{
+      const d=(t.match(/BOOKABLE_CHECKED = "([^"]+)"/)||[])[1];if(d&&d>have)offer("Newer campsite data is ready.")}).catch(()=>{dataAt=0})};
+  const check=()=>{getV().then(v=>{if(V0&&v&&v!==V0)offer("A new version of the Atlas is ready.")});checkData()};
   setInterval(check,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});window.addEventListener("focus",check)}
 /* date search controls */
 (()=>{const arr=$("#dArr"),n=$("#dN"),clr=$("#dClr");if(!arr)return;
