@@ -606,3 +606,5 @@ tr.more td{text-align:center;padding:.6rem}.morebtn{min-height:36px;padding:.3re
 
 /* iPhone: text fields at 16 px so Safari does not zoom in on focus */
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
+/* your dates, in the header next to Year */
+.when .mini input[type=date]{font:inherit;padding:.15rem .3rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-height:30px}

@@ -28,6 +28,9 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   Yes, No for any other reason), "Managed by". Without dates the status row is today's status; with dates it becomes "For
   your dates": Available (open for reservations on those nights, booked or not), Not released, Walk-in, Closed (no "Booked
   up"); "No info" only where there is neither a calendar nor a known rule. Same colours on the dots and legend.
+  Not released yet shows "Opens MM/DD/YYYY" (when the stay's last night is released) and the card offers "Remind me when
+  <date> opens". The Camping table has the same "For your dates" column (Arrive + Nights in the header / Settings sheet)
+  and its Bookable filter is Yes / No. Both pages use `availability/stay.js`, so they always agree.
 - Camping map has a second filter row, "Managed by": Everyone, National parks, State parks, Forest Service, BLM, Army Corps & Reclamation. Campgrounds cover every state (national parks, Forest Service and BLM nationwide; every Recreation.gov campground in California).
 - Park filters are multi-select bubbles; picking more widens the list. Types (Map and Parks page): All, National Parks,
   All NPS units, All CA parks, then Monuments & Preserves, History, Water, Trails, Other NPS, CA State Parks, CA Beaches,

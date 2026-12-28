@@ -7,7 +7,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), WWW = path.join(__dirname, "www");
 const LIVE = "https://brendancasey812-prog.github.io/Parks-and-Camping/";
-const COPY = ["atlas", "availability/engine.js", "availability/data", "data", "vendor", "fonts", "tiles",
+const COPY = ["atlas", "availability/engine.js", "availability/stay.js", "availability/data", "data", "vendor", "fonts", "tiles",
   "icon.svg", "icon-180.png", "sw.js"];
 const SKIP = new Set(["atlas/tools", "availability/data/readings"]);
 fs.rmSync(WWW, { recursive: true, force: true });

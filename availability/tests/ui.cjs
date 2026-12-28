@@ -143,8 +143,8 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    const v=await h.evaluate(()=>{const g=id=>{const c=document.querySelector('#parksBody tr[data-id="'+id+'"] td[data-l="Released through"]');return c?c.textContent:null};return [g('deva-furnace-creek'),g('nps-joshua-tree-national-park-ryan'),g('jotr-fcfs--belle')]});
    const want=await h.evaluate(()=>{const d=Engine.bookableThrough({kind:'rolling',months:6,time:'07:00'},new Date());const [y,m,dd]=d.split('-').map(Number);return String(m).padStart(2,'0')+'/'+String(dd).padStart(2,'0')+'/'+y});
    return v[0]==='11/21/2027'&&v[1]===want&&v[2]==='No reservations'});
- await check('column order: park, campground, completed, type, city, region, first date of season, bookable, released through, next release date, next release time, last date of season, how it opens, booking site, number of sites, notes, last updated',async()=>{
-   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|camp|done|des|city|region|first|book|thru|ndate|ntime|last|rule|sys|sites|notes|upd'});
+ await check('column order: park, campground, completed, type, city, region, first date of season, bookable, for your dates, released through, next release date, next release time, last date of season, how it opens, booking site, number of sites, notes, last updated',async()=>{
+   const hs=await h.$$eval('#parksTable thead th[data-k]',a=>a.map(x=>x.dataset.k));return hs.join('|')==='name|camp|done|des|city|region|first|book|stay|thru|ndate|ntime|last|rule|sys|sites|notes|upd'});
  await check('Completed box: ticking it says Yes, is saved, survives a re-render and does not open the campground',async()=>{
    const id='yose-upper-pines',sel='#parksBody tr[data-id="'+id+'"] input[data-done]';await h.waitForSelector(sel);
    const before=h.url();await h.click(sel);await h.waitForTimeout(200);
@@ -176,7 +176,7 @@ let n=0,bad=0;const check=async(name,fn)=>{let ok=false,err='';try{ok=!!(await f
    await find(h,'pinnacles');const m=await parks(h);await unfind(h);return n>=1&&m.length>=1&&m.every(x=>/Pinnacles/.test(x))});   // Pinnacles NP, plus Pinnacles campground (Shoshone NF, WY)
  await check('campground table: researched dates and sites; panel lists the sources',async()=>{await h.goto(URL_+'#/park/yosemite-national-park/yose-camp4');await h.waitForTimeout(300);
    const r=await h.$eval('#campBody tr[data-id=yose-camp4]',r=>[...r.children].map(c=>c.textContent));const pn=await h.textContent('#panel');await h.goto(URL_+'#/');await h.waitForTimeout(250);
-   return /Year-round/.test(r[5])&&/^61/.test(r[13])&&/Numberofsites61/.test(pn.replace(/\s/g,''))&&/NPS Yosemite campgrounds table/.test(pn)});
+   return /Year-round/.test(r[5])&&/^61/.test(r[14])&&/Numberofsites61/.test(pn.replace(/\s/g,''))&&/NPS Yosemite campgrounds table/.test(pn)});
  await check('settings has Season / month / peak',async()=>{await gear(h);const ok=await h.isVisible('#fSeason')&&await h.isVisible('#fMonth');await ungear(h);return ok});
  // ---- permits: search, location, status
  await h.goto(URL_+'#/permits');await h.waitForTimeout(300);

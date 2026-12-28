@@ -43,6 +43,8 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
       <a id="dLink" class="dlink" href="#/data" title="Where the dates come from, and how to correct them">Sources</a>
       <div class="when">
         <label class="mini">Year<select id="year" aria-label="Season year: the opening columns are for the first night of this season"></select></label>
+        <label class="mini">Arrive<input type="date" id="sArr" aria-label="Arrival date: the For your dates column flags each campground for this stay"></label>
+        <label class="mini">Nights<select id="sN"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option></select></label>
         <label class="mini">Times in<select id="tz"><option value="pt">Pacific</option><option value="local">My time zone</option></select></label>
       </div>
     </header>
@@ -96,6 +98,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
               <th scope="col" data-k="region"><button type="button">Region</button></th>
               <th scope="col" data-k="first"><button type="button" title="The season's first night (for the year chosen in Year)">First date of season</button></th>
               <th scope="col" data-k="book"><button type="button" title="Can you book a night here today? Read from its live booking calendar each morning">Bookable</button></th>
+              <th scope="col" data-k="stay"><button type="button" title="For the arrival date and nights picked above the table: Available (open for reservations those nights), Not released yet, Walk-in or Closed">For your dates</button></th>
               <th scope="col" data-k="thru"><button type="button" title="The furthest arrival date anyone can book right now">Released through</button></th>
               <th scope="col" data-k="ndate"><button type="button" title="The next date booking opens for new nights at this campground">Next release date</button></th>
               <th scope="col" data-k="ntime"><button type="button">Next release time</button></th>
@@ -114,6 +117,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
               <td><select aria-label="Region" id="fRegion"><option value="">All regions</option></select></td>
               <td><select aria-label="Opens in" id="fAvail"><option value="">Any time</option><option value="open">Already open</option><option value="7d">Opens within 7 days</option><option value="30d">Opens within 30 days</option><option value="later">Opens later</option><option value="walk">No advance booking at the start of the season</option></select></td>
               <td><select aria-label="Walk-up" id="fWalk"><option value="">Any walk-up</option><option value="any">Walk-up sites available</option><option value="none">Reservation only</option><option value="only">Walk-up only</option></select></td>
+              <td></td>
               <td></td>
               <td><select aria-label="Data" id="fConf"><option value="">Any data status</option><option value="good">Verified</option><option value="check">Needs checking</option><option value="assumed">Not yet researched</option></select></td>
               <td><select aria-label="Booking site" id="fSys"><option value="">All sites</option><option value="rec">Recreation.gov</option><option value="rc">ReserveCalifornia</option><option value="osp">Oregon State Parks</option><option value="fcfs">First-come only</option><option value="ty">Travel Yosemite (park lodging)</option></select></td>
@@ -151,6 +155,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
                   <th scope="col" data-k="region"><button type="button">Region</button></th>
                   <th scope="col" data-k="first"><button type="button" title="The season's first night (for the year chosen in Year)">First date of season</button></th>
                   <th scope="col" data-k="book"><button type="button" title="Can you book a night here today? Read from its live booking calendar each morning">Bookable</button></th>
+                  <th scope="col" data-k="stay"><button type="button" title="For the arrival date and nights picked above the table: Available (open for reservations those nights), Not released yet, Walk-in or Closed">For your dates</button></th>
                   <th scope="col" data-k="thru"><button type="button" title="The furthest arrival date anyone can book right now">Released through</button></th>
                   <th scope="col" data-k="ndate"><button type="button" title="The next date booking opens for new nights at this campground">Next release date</button></th>
                   <th scope="col" data-k="ntime"><button type="button">Next release time</button></th>
@@ -241,6 +246,7 @@ try{var t=JSON.parse(localStorage.getItem(EMBED?"theme":"cc-theme"));if(t==="lig
 <script src="../data/details.js"></script>
 <script src="../saved.js"></script>
 <script src="engine.js"></script>
+<script src="stay.js"></script>
 <script src="app.js"></script>
 <script src="permits.js"></script>
 <script src="campmap.js"></script>
