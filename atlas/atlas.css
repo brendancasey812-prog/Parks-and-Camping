@@ -633,3 +633,11 @@ h1 em{font-weight:300}
 .datebar input{color-scheme:dark}
 .datebar small{flex-basis:100%;font-size:12px;color:var(--mut);line-height:1.35}
 .datebar small:empty{display:none}
+
+/* park filter bubbles: multi-select; separators between all / types / your lists */
+.chip-sep{width:1px;align-self:stretch;margin:4px 2px;background:var(--line2)}
+.chip small{font-weight:650;color:var(--dim);margin-left:2px}
+.chip[aria-pressed=true] small{color:#0b1411;opacity:.7}
+.chip.more{border-style:dashed}
+.chip.more[aria-expanded=true]{color:var(--tx);border-color:var(--line2)}
+.themes-l{align-self:center;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-right:2px;white-space:nowrap}

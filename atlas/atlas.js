@@ -231,11 +231,39 @@ function flyTo(lat,lng){
 }
 
 /* ---------- side list (map + camping) ---------- */
-const PARK_CHIPS=[["np","National Parks",p=>p.np],["nps","All NPS units",p=>p.kind==="nps"],["ca","CA State Parks",p=>p.kind==="ca"],
-  ["fav","Saved",p=>favs.has(p.id)],["vis","Visited",p=>visited.has(p.id)],["todo","Not yet",p=>p.np&&!visited.has(p.id)]];
+/* park filters: multi-select bubbles. Types widen the list (any picked type); Saved / Visited / Not yet narrow it. */
+const ptype=p=>{const d=p.d||"";
+  if(p.kind==="ca")return /Beach/.test(d)?"cbeach":/Histor|Museum/.test(d)?"chist":/Recreation/.test(d)?"crec":"csp";
+  if(p.np)return "np";if(/Trail|Parkway/.test(d))return "trail";
+  if(/Battle|Military|Memorial|Histor|Heritage|Cemetery|Affiliated|Landmark|Center/.test(d))return "hist";
+  if(/Seashore|Lakeshore|River|Recreation/.test(d))return "water";if(/Monument|Preserve|Reserve/.test(d))return "mon";return "other"};
+const PTYPES=[["np","National Parks"],["mon","Monuments & Preserves"],["hist","History"],["water","Water"],["trail","Trails"],["other","Other NPS"],
+  ["csp","CA State Parks"],["cbeach","CA Beaches"],["chist","CA Historic Parks"],["crec","CA Rec Areas"]];
+const PGROUP={nps:["np","mon","hist","water","trail","other"],ca:["csp","cbeach","chist","crec"]};
+const PPERS=[["fav","Saved",p=>favs.has(p.id)],["vis","Visited",p=>visited.has(p.id)],["todo","Not yet",p=>p.np&&!visited.has(p.id)]];
+const SETTINGS=[["m","Mountains","alpine"],["d","Desert","desert"],["c","Coast","water"],["l","Lakes & rivers","water"],["f","Forest","forest"]];
+const PSET=window.PARK_SETTINGS||{};
+/* filter state: {t:[types], p:[personal], s:[settings]}; an older single choice ("np", "nps", "ca", "fav"...) still loads */
+const pfLoad=(k,def)=>{const v=store.get(k,def);if(v&&typeof v==="object"&&!Array.isArray(v))return {t:v.t||[],p:v.p||[],s:v.s||[],more:!!v.more};
+  const o={t:[],p:[],s:[],more:false};if(PGROUP[v])o.t=[...PGROUP[v]];else if(PPERS.some(x=>x[0]===v))o.p=[v];else if(v)o.t=[v];return o};
+const pfOk=(f,p,useSet)=>(!f.t.length||f.t.includes(ptype(p)))&&(!f.p.length||PPERS.some(([k,,fn])=>f.p.includes(k)&&fn(p)))&&
+  (!useSet||!f.s.length||f.s.some(k=>(PSET[p.id]||"").includes(k)));
+function pfChips(f,scope,{more=true,counts}={}){   // one row of bubbles: All, National Parks, All NPS units, All CA parks, More types, Saved, Visited, Not yet
+  const on=k=>f.t.includes(k),grpOn=g=>PGROUP[g].every(on),b=(attr,k,l,pr,extra="")=>`<button type="button" class="chip${extra}" data-${attr}="${k}" data-scope="${scope}" aria-pressed="${pr}">${l}</button>`;
+  const open=!more||f.more,sub=PTYPES.filter(([k])=>k!=="np");
+  return b("pt","all","All",!f.t.length)+b("pt","np","National Parks",on("np"))+b("pg","nps","All NPS units",grpOn("nps"))+b("pg","ca","All CA parks",grpOn("ca"))+
+    (more?`<button type="button" class="chip more" data-pmore="1" data-scope="${scope}" aria-expanded="${f.more}">${f.more?"Fewer types":"More types"}</button>`:"")+
+    (open?`<span class="chip-sep" aria-hidden="true"></span>`+sub.map(([k,l])=>b("pt",k,l+(counts?` <small>${counts[k]||0}</small>`:""),on(k)," sub")).join(""):"")+
+    `<span class="chip-sep" aria-hidden="true"></span>`+PPERS.map(([k,l])=>b("pp",k,l,f.p.includes(k))).join("")}
+function pfClick(t,f){const d=t.dataset;
+  if(d.pt==="all")f.t=[];else if(d.pt){f.t=f.t.includes(d.pt)?f.t.filter(x=>x!==d.pt):[...f.t,d.pt]}
+  else if(d.pg){const g=PGROUP[d.pg],all=g.every(k=>f.t.includes(k));f.t=all?f.t.filter(k=>!g.includes(k)):[...new Set([...f.t,...g])]}
+  else if(d.pp){f.p=f.p.includes(d.pp)?f.p.filter(x=>x!==d.pp):[...f.p,d.pp]}
+  else if(d.pmore)f.more=!f.more;
+  else if(d.ps){f.s=d.ps==="all"?[]:f.s.includes(d.ps)?f.s.filter(x=>x!==d.ps):[...f.s,d.ps]}}
 const CAMP_CHIPS=[["all","All",()=>true],["open","Sites open",c=>c.st==="open"],["nyr","Not released",c=>c.st==="nyr"],["fcfs","First come",c=>c.st==="fcfs"],
   ["full","Booked up",c=>c.st==="full"],["closed","Closed",c=>c.st==="closed"],["info","No info",c=>grp(c)==="info"]];
-const F={parks:store.get("atlas.pf","np"),camps:store.get("atlas.cf","all"),mgr:store.get("atlas.mgr","all"),q:"",cq:""};
+const F={parks:pfLoad("atlas.pf","np"),camps:store.get("atlas.cf","all"),mgr:store.get("atlas.mgr","all"),q:"",cq:""};
 /* who runs the campground: a second filter row on the Camping map */
 const mgrOf=c=>c.agency==="NPS"?"nps":/State Parks/.test(c.agency||"")?"sp":c.agency==="USFS"?"usfs":c.agency==="BLM"?"blm":/^(USACE|BOR)$/.test(c.agency||"")?"water":"other";
 /* date search: one campsite free for every night of the stay (data/open-nights.js, read from the booking calendars each morning) */
@@ -250,8 +278,8 @@ function syncDates(){const on=!!F.arr&&!!window.OPEN_NIGHTS,from=window.OPEN_NIG
 const MGR=[["all","Everyone"],["nps","National parks"],["sp","State parks"],["usfs","Forest Service"],["blm","BLM"],["water","Army Corps & Reclamation"]];
 const parkMatch=(p,q)=>!q||(p.full+" "+p.d+" "+p.states.join(" ")+" "+p.hl+" "+p.city+" "+p.icon).toLowerCase().includes(q);
 const campMatch=(c,q)=>!q||(c.name+" "+c.park+" "+c.region+" "+c.agency+" "+(c.city||"")).toLowerCase().includes(q);
-function parkList(){const f=(PARK_CHIPS.find(c=>c[0]===F.parks)||PARK_CHIPS[0])[2],q=F.q.trim().toLowerCase();
-  return parks.filter(p=>f(p)&&parkMatch(p,q)).sort((a,b)=>(b.np-a.np)||a.name.localeCompare(b.name))}
+function parkList(){const q=F.q.trim().toLowerCase();
+  return parks.filter(p=>pfOk(F.parks,p,false)&&parkMatch(p,q)).sort((a,b)=>(b.np-a.np)||a.name.localeCompare(b.name))}
 function campList(){const f=(CAMP_CHIPS.find(c=>c[0]===F.camps)||CAMP_CHIPS[0])[2],q=F.cq.trim().toLowerCase();
   return camps.filter(c=>f(c)&&(F.mgr==="all"||mgrOf(c)===F.mgr)&&(!F.arr||!window.OPEN_NIGHTS||fitsDates(c))&&campMatch(c,q)).sort((a,b)=>a.name.localeCompare(b.name))}
 
@@ -275,8 +303,7 @@ function renderSide(){
   $("#sideCount").textContent=list.length.toLocaleString();paintFab&&paintFab();
   $("#q").placeholder=isC?"Search campgrounds, parks, regions":"Search parks, states, highlights";
   $("#q").value=isC?F.cq:F.q;
-  const chips=isC?CAMP_CHIPS:PARK_CHIPS,cur=isC?F.camps:F.parks;
-  $("#chips").innerHTML=chips.map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k===cur}">${isC&&k!=="all"?`<i style="--s:${STATUS[k][1]}"></i>`:""}${l}</button>`).join("");
+  $("#chips").innerHTML=isC?CAMP_CHIPS.map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k===F.camps}">${k!=="all"?`<i style="--s:${STATUS[k][1]}"></i>`:""}${l}</button>`).join(""):pfChips(F.parks,"side");
   $("#datebar").hidden=!isC;if(isC){$("#dN").value=String(F.n);syncDates()}
   const mg=$("#mgr");mg.hidden=!isC;if(isC)mg.innerHTML=`<span class="mgr-l">Managed by</span>`+MGR.map(([k,l])=>`<button type="button" class="chip" data-mgr="${k}" aria-pressed="${k===F.mgr}">${l}</button>`).join("");
   $("#sideView").innerHTML=viewCtl("side");const ul=$("#rows");ul.className="rows "+(VIEW.side.mode==="icons"?"tiles":"lines")+" c"+VIEW.side.cols;ul.innerHTML="";appendRows();
@@ -303,7 +330,7 @@ function closeSideDetail(){const id=selected;if(selected)mark(selected,false);se
 function select(id,{fly=true}={}){
   const p=byId.get(id),c=campById.get(id),x=p||c;if(!x)return;
   const want=c?"camps":"parks";if(mode!==want){go(c?"camping":"map",{keep:true})}
-  if(p&&!markers.has(id)){F.parks=p.np?"np":p.kind==="ca"?"ca":"nps";F.q="";store.set("atlas.pf",F.parks);renderSide()}
+  if(p&&!markers.has(id)){F.parks.t=[];F.parks.p=[];F.q="";store.set("atlas.pf",F.parks);renderSide()}
   if(c&&!campLayer.hasLayer(campMarkers.get(id))){F.camps="all";F.cq="";F.arr="";$("#dArr").value="";renderSide()}
   if(selected&&selected!==id)mark(selected,false);selected=id;mark(id,true);const bb=topo?topo.highlight(p&&p.kind==="nps"?p.code:null):null;
   openSideDetail(p?parkDetail(p,{inMap:true}):campDetail(c,{inMap:true}));
@@ -340,17 +367,18 @@ $("#sideHide").onclick=hideSide;fab.onclick=showSide;
 narrow.addEventListener("change",()=>{sideEl.classList.remove("away");if(sheetState()==="hidden")sideEl.dataset.s="peek";paintFab()});
 
 /* ---------- gallery ---------- */
-const TH_LABEL={all:"All",alpine:"Peaks & glaciers",desert:"Desert & rock",forest:"Forest & wild",water:"Coast & water",fire:"Volcanic",night:"Caves & dark sky",history:"History"};
-const G={set:store.get("atlas.gf","np"),th:"all",q:""};
+const G={f:pfLoad("atlas.gf","np"),q:""};
 let galGen=0;
 function renderGallery(){
-  $("#gchips").innerHTML=PARK_CHIPS.slice(0,5).map(([k,l])=>`<button type="button" class="chip" data-gchip="${k}" aria-pressed="${k===G.set}">${l}</button>`).join("");
-  const f=PARK_CHIPS.find(c=>c[0]===G.set)[2],q=G.q.trim().toLowerCase();
-  const base=parks.filter(p=>f(p)&&parkMatch(p,q));
-  const counts={};base.forEach(p=>counts[p.th]=(counts[p.th]||0)+1);
-  $("#themes").innerHTML=Object.entries(TH_LABEL).filter(([k])=>k==="all"||counts[k]).map(([k,l])=>{const [a,b]=k==="all"?["#e8efe9","#e8efe9"]:THEME[k];
-    return `<button type="button" class="theme" data-th="${k}" aria-pressed="${k===G.th}" style="--a:${a};--b:${b}"><i></i>${l}<small>${k==="all"?base.length:counts[k]}</small></button>`}).join("");
-  const list=base.filter(p=>G.th==="all"||p.th===G.th).sort((a,b)=>a.name.localeCompare(b.name));
+  const q=G.q.trim().toLowerCase(),f=G.f,typed=parks.filter(p=>parkMatch(p,q)&&(!f.p.length||pfOk({t:[],p:f.p,s:[]},p,false)));
+  const tc={};typed.forEach(p=>{const k=ptype(p);tc[k]=(tc[k]||0)+1});
+  $("#gchips").innerHTML=pfChips(f,"gal",{more:false,counts:tc});
+  const base=typed.filter(p=>!f.t.length||f.t.includes(ptype(p)));
+  const sc={};base.forEach(p=>[...(PSET[p.id]||"")].forEach(k=>sc[k]=(sc[k]||0)+1));
+  $("#themes").innerHTML=`<span class="themes-l">Setting</span>`+[["all","Any setting"],...SETTINGS].map(([k,l,th])=>{const [a,b]=k==="all"?["#e8efe9","#e8efe9"]:THEME[th];
+    const pr=k==="all"?!f.s.length:f.s.includes(k);
+    return `<button type="button" class="theme" data-ps="${k}" data-scope="gal" aria-pressed="${pr}" style="--a:${a};--b:${b}"><i></i>${l}<small>${k==="all"?base.length:sc[k]||0}</small></button>`}).join("");
+  const list=base.filter(p=>!f.s.length||f.s.some(k=>(PSET[p.id]||"").includes(k))).sort((a,b)=>a.name.localeCompare(b.name));
   const v=VIEW.gal,g=$("#gallery");$("#galView").innerHTML=viewCtl("gal");
   g.className="gallery "+(v.mode==="list"?"glist":"gicons")+" c"+v.cols;
   const art=p=>p.np&&BADGES.has(p.code)?BADGES.svg(p.code):ico(p.icon),hasB=p=>p.np&&BADGES.has(p.code);
@@ -493,13 +521,12 @@ document.addEventListener("click",e=>{
   if(t.dataset.parkGo){select(t.dataset.parkGo);return}
   if(t.classList.contains("row")){select(t.dataset.id);return}
   if(t.dataset.mgr){F.mgr=t.dataset.mgr;store.set("atlas.mgr",F.mgr);renderSide();return}
-  if(t.dataset.chip){if(mode==="camps"){F.camps=t.dataset.chip;store.set("atlas.cf",F.camps)}else{F.parks=t.dataset.chip;store.set("atlas.pf",F.parks)}renderSide();return}
+  if(t.dataset.chip){F.camps=t.dataset.chip;store.set("atlas.cf",F.camps);renderSide();return}
+  if(t.dataset.scope){const g=t.dataset.scope==="gal",f=g?G.f:F.parks;pfClick(t,f);store.set(g?"atlas.gf":"atlas.pf",f);g?renderGallery():renderSide();return}
   if(t.dataset.vset){const k=t.dataset.vset;VOPEN[k]=!VOPEN[k];$(k==="gal"?"#galView":"#sideView").innerHTML=viewCtl(k);return}
   if(t.dataset.vreset){const k=t.dataset.vk;setView(k,k==="gal"?{mode:"icons",cols:"auto"}:{mode:"list",cols:"2"});toast("View reset");return}
   if(t.dataset.vmode){setView(t.dataset.vk,{mode:t.dataset.vmode});return}
   if(t.dataset.vcols){setView(t.dataset.vk,{cols:t.dataset.vcols});return}
-  if(t.dataset.gchip){G.set=t.dataset.gchip;G.th="all";store.set("atlas.gf",G.set);renderGallery();return}
-  if(t.dataset.th){G.th=t.dataset.th;renderGallery();return}
   if(t.dataset.pass){curPass=t.dataset.pass;store.set("atlas.pass",curPass);passQ="";renderPasses();if(narrow.matches)$("#passPanel").scrollIntoView({behavior:reduce.matches?"auto":"smooth"});return}
   if(t.dataset.visit){const id=t.dataset.visit;toggleVisit(id);return}
   if(t.dataset.park){const p=byId.get(t.dataset.park);if(!p)return;

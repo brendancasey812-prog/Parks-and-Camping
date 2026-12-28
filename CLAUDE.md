@@ -22,6 +22,11 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 ## Display decisions
 - Campground status on the map and lists: Sites open, Not released yet, First come, Booked up, Closed, No info (never "Likely" or "Not checked").
 - Camping map has a second filter row, "Managed by": Everyone, National parks, State parks, Forest Service, BLM, Army Corps & Reclamation. Campgrounds cover every state (national parks, Forest Service and BLM nationwide; every Recreation.gov campground in California).
+- Park filters are multi-select bubbles; picking more widens the list. Types (Map and Parks page): All, National Parks,
+  All NPS units, All CA parks, then Monuments & Preserves, History, Water, Trails, Other NPS, CA State Parks, CA Beaches,
+  CA Historic Parks, CA Rec Areas (the Map hides these behind "More types"); Saved / Visited / Not yet narrow the list.
+  The Parks page also has a Setting row (Mountains, Desert, Coast, Lakes & rivers, Forest) from `atlas/data/settings.js`
+  (`atlas/tools/build_settings.cjs`: measured inside each park from NLCD land cover, terrain tiles, Natural Earth, GNIS).
 - National park (NPS) details have no Passes section: the passes are California state park passes.
 - Campground items in the Atlas do not show "Busiest" / peak season (no Busiest tile, no busiest tint on the
   month strip). Keep it that way when adding or changing campground views.

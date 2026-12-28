@@ -7,6 +7,7 @@ weekly by a scheduled task, which opens a pull request titled **"Atlas map data 
 |---|---|---|
 | `atlas/data/topo.js`, `atlas/data/topo-detail.js` | `build_topo.cjs` | Natural Earth 10m GeoJSON, USGS GNIS Domestic Names, AWS Terrain Tiles (terrarium z8, only to rank summits) |
 | `atlas/data/boundaries.js` | `build_boundaries.cjs` | NPS Land Resources Division boundary service, layer 2 |
+| `atlas/data/settings.js` | `build_settings.cjs` | USGS/MRLC NLCD land cover (www.mrlc.gov WMS), AWS Terrain Tiles, Natural Earth 10m coastline/lakes/rivers/regions, USGS GNIS (run after the boundaries; usage in the file header) |
 
 ## Steps
 
