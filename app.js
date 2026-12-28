@@ -3,8 +3,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){const w=SAVE_KEYS.has(k);try{localStorage.setItem(k,JSON.stringify(v));if(w){saveOK=true;savedAt=Date.now();saveHook&&saveHook()}}catch(e){if(w){saveOK=false;saveHook&&saveHook()}}}};
 const SAVE_KEYS=new Set(["checked","edits","customRows"]);let saveOK=true,savedAt=0,saveHook=null;
-// a park whose designation was corrected gets a new id; carry over what was saved under the old one
-const RENAMED={"CA:Hearst San Simeon|State Park":"CA:Hearst San Simeon|State Historical Monument"};
+// a park whose designation was corrected gets a new id (backup.js); carry over what was saved under the old one
+const RENAMED=Backup.RENAMED;
 ["checked","edits","favorites","trips","countdown"].forEach(k=>{try{const v=localStorage.getItem(k);if(!v)return;let w=v;
   for(const o in RENAMED)w=w.split(JSON.stringify(o)).join(JSON.stringify(RENAMED[o]));if(w!==v)localStorage.setItem(k,w)}catch(e){}});
 
@@ -832,16 +832,15 @@ $("#editsCsv")?.addEventListener("click",()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="edits-vs-official.csv";a.click()});
 // backup / move to another device (a JSON file you can AirDrop, email or keep in iCloud / Drive)
 $("#backupOut")?.addEventListener("click",()=>{
-  const data={app:"parks-and-camping",v:1,savedAt:new Date().toISOString(),checked:[...checked],edits,customRows,settings:{dot:dotScale,cols,showCA,dataset,theme:store.get("theme","system"),dash:store.get("dash",null),favorites:store.get("favorites",[]),countdown:store.get("countdown",null),trips:store.get("trips",[]),myPasses:store.get("myPasses",{}),dashList:store.get("dashList",null),savedCamps:store.get("savedCamps",[]),campDone:store.get("campDone",[])}};
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));a.download="parks-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();store.set("lastBackup",{at:new Date().toISOString(),n:changeCount()});store.set("backupSnooze",0);renderSaveState();toast("Backup file saved")});
+  Backup.download(Backup.make({checked:[...checked],edits,customRows,dot:dotScale,cols,showCA,dataset}));renderSaveState();toast("Backup file saved")});
 $("#backupIn")?.addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const d=JSON.parse(await f.text());if(d.app!=="parks-and-camping")throw 0;
+  try{const d=Backup.parse(await f.text());
     if(!confirm(`Replace this browser's data with the backup from ${d.savedAt?.slice(0,10)||"unknown date"}?\nBackup: ${(d.checked||[]).length} visited, ${Object.keys(d.edits||{}).length} edited units.\nHere now: ${checked.size} visited, ${Object.keys(edits).length} edited units (kept so you can undo).`))return;
     store.set("undoRestore",{...snap(),dot:dotScale,cols,showCA,dataset,theme:store.get("theme","system")});
-    store.set("checked",d.checked||[]);store.set("edits",d.edits||{});store.set("customRows",d.customRows||[]);
-    const s=d.settings||{};if(s.dot)store.set("dot",s.dot);if(s.cols)store.set("cols",s.cols);if(s.theme)store.set("theme",s.theme);store.set("showCA",!!s.showCA);if(s.dataset)store.set("dataset",s.dataset);if(s.dash)store.set("dash",s.dash);if(s.favorites)store.set("favorites",s.favorites);if(s.countdown!==undefined)store.set("countdown",s.countdown);if(s.trips)store.set("trips",s.trips);if(s.myPasses)store.set("myPasses",s.myPasses);if(s.dashList)store.set("dashList",{...s.dashList,at:Date.now()});if(s.savedCamps)store.set("savedCamps",s.savedCamps);if(s.campDone)store.set("campDone",s.campDone);
-    location.reload()}catch(err){alert("That file is not a Parks & Camping backup (.json saved from this site). Nothing was changed.")}finally{e.target.value=""}});
+    Backup.restore(d);
+    location.reload()}catch(err){try{localStorage.removeItem("undoRestore")}catch(e){}
+    alert(err.message==="storage"?"This browser is blocking storage or is out of space. Nothing was changed.":"That file is not a Parks & Camping backup (.json saved from this site), or it is damaged. Nothing was changed.")}finally{e.target.value=""}});
 
 // ---------- data safety: autosave indicator, backup reminder, undo for bulk actions ----------
 const fmtTime=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});

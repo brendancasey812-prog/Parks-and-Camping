@@ -5,6 +5,8 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Camping and permits app: `availability/` (embedded in the main site with `?embed=1`).
 - Parks Atlas: `atlas/` (its own page at `/atlas/`). It reads the same data files as the Camping table and must
   agree with it on every campground (next release, nights opening, bookable through, season, status).
+- `backup.js`: the backup file format, used by the classic Settings drawer and the Atlas (`#settings`). Add anything new worth
+  backing up to its `SETTINGS` list. `atlas/privacy.html` says what is stored and sent: update it when that changes.
 - `sw.js` is the service worker: bump its cache name `V` on every front-end change. The Atlas uses that value to
   offer "A new version is ready".
 

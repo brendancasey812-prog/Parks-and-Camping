@@ -68,7 +68,9 @@ const favs=new Set(store.get("favorites",[]));
 let mine=store.get("myPasses",{});
 const saveVisited=()=>store.set("checked",[...visited]);
 const saveFavs=()=>store.set("favorites",[...favs]);
-window.addEventListener("storage",e=>{if(e.key==="checked"){visited.clear();store.get("checked",[]).forEach(v=>visited.add(v));refreshAll()}});
+/* read it all again: after a restore, or when another tab changed it */
+function reloadSaved(){visited.clear();store.get("checked",[]).forEach(v=>visited.add(v));favs.clear();store.get("favorites",[]).forEach(v=>favs.add(v));mine=store.get("myPasses",{});refreshAll()}
+window.addEventListener("storage",e=>{if(["checked","favorites","myPasses"].includes(e.key))reloadSaved()});
 
 /* ---------- shared bits ---------- */
 const badge=(p,cls="")=>{const [a,b]=theme(p.icon);return `<span class="badge ${cls}" style="--a:${a};--b:${b}">${ico(p.icon)}</span>`};
@@ -428,6 +430,35 @@ function renderPasses(){
         <button type="button" class="pname" data-park="${esc(p.id)}">${badge(p,"sm")}<span><b>${esc(p.name)}</b><small>${esc(p.d)}${k!=="yes"?" · "+esc(st.replace(/^(limited|no):?\s*/,k==="lim"?"Limited: ":"Not accepted ")):""}</small></span></button></li>`}).join("")}</ul></div>`;
 }
 
+/* ---------- settings: backup and restore (file format in ../backup.js, shared with the classic site) ---------- */
+let bkFile=null,bkUndo=null;   // the file waiting for a yes, and what was here before the last restore
+const currentBackup=()=>Backup.make({checked:[...visited],favorites:[...favs],myPasses:mine});
+const usDate=s=>{const d=new Date(s);return s&&!isNaN(d)?fmt(d):"Unknown date"};
+// label, how many, and the setting it comes from: an older file may not have it, and then what is here stays
+const COUNTS=[["Visited places",d=>d.checked.filter(id=>!String(id).startsWith("T:")).length],["Saved parks",d=>(d.settings.favorites||[]).length,"favorites"],
+  ["Saved campgrounds",d=>(d.settings.savedCamps||[]).length,"savedCamps"],["Passes held",d=>Object.values(d.settings.myPasses||{}).filter(p=>p&&p.own).length,"myPasses"],
+  ["Trips",d=>(d.settings.trips||[]).length,"trips"],["List edits",d=>Object.keys(d.edits).length+d.customRows.length]];
+function renderSettings(){
+  const now=currentBackup(),lb=store.get("lastBackup",null),r=(k,v)=>`<div class="dr"><dt>${k}</dt><dd>${v}</dd></div>`;
+  $("#setCounts").innerHTML=COUNTS.map(([k,f])=>r(k,f(now).toLocaleString())).join("")+r("Last backup",lb?usDate(lb.at):`<span class="nv">None</span>`);
+  $("#bkPanel").innerHTML=bkFile?`<div class="bkbox"><h3>Replace what's in this browser?</h3><p>Backup from ${usDate(bkFile.savedAt)}. It replaces what is here now; the two are not combined.</p>
+      <table><thead><tr><th></th><th>Here now</th><th>In the file</th></tr></thead><tbody>${COUNTS.map(([k,f,key])=>`<tr><th>${k}</th><td>${f(now).toLocaleString()}</td><td>${key&&bkFile.settings[key]==null?"No change":f(bkFile).toLocaleString()}</td></tr>`).join("")}</tbody></table>
+      <div class="acts"><button class="btn primary" type="button" data-bk="yes">Replace</button><button class="btn" type="button" data-bk="no">Cancel</button></div></div>`
+    :bkUndo?`<div class="bkbox ok"><p><b>Backup restored.</b> You can undo this until you close or reload the page.</p><button class="btn" type="button" data-bk="undo">Undo restore</button></div>`:"";
+}
+const bkFail=msg=>{$("#bkPanel").innerHTML=`<div class="bkbox bad"><p><b>Nothing was changed.</b> ${msg}</p></div>`};
+$("#bkSave").onclick=()=>{Backup.download(currentBackup());renderSettings();toast("Backup file saved")};
+$("#bkPick").onclick=()=>$("#bkFile").click();
+$("#bkFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+  try{bkFile=Backup.parse(await f.text());renderSettings();$("[data-bk=yes]").focus()}
+  catch(err){bkFile=null;renderSettings();bkFail("That file is not a Parks & Camping backup, or it is damaged.")}
+  finally{e.target.value=""}});
+$("#bkPanel").addEventListener("click",e=>{const b=e.target.closest("[data-bk]");if(!b)return;const act=b.dataset.bk;
+  try{if(act==="yes"){bkUndo=Backup.restore(bkFile);bkFile=null;reloadSaved();$("[data-bk=undo]").focus()}
+    else if(act==="undo"){Backup.undo(bkUndo);bkUndo=null;reloadSaved();toast("Restore undone");$("#bkPick").focus()}
+    else{bkFile=null;renderSettings();$("#bkPick").focus()}}
+  catch(err){bkFile=null;renderSettings();bkFail("This browser is blocking storage or is out of space.")}});
+
 /* ---------- router ---------- */
 let view="home";
 function setHash(h){history.replaceState(null,"","#"+h)}
@@ -435,7 +466,7 @@ function go(v,{keep=false}={}){
   const isMap=v==="map"||v==="camping";
   document.body.dataset.view=isMap?"map":v;view=v;
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="v-"+(isMap?"map":v)));
-  document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===v?"page":"false"));
+  document.querySelectorAll("#nav a,.topgear").forEach(a=>a.setAttribute("aria-current",a.dataset.v===v?"page":"false"));
   if(sheet.open)sheet.close();
   if(isMap){initMap();const m=v==="camping"?"camps":"parks";
     if(m!==mode||!keep){if(selected)mark(selected,false);selected=null;$("#sideDetail").hidden=true;$("#sideList").hidden=false}
@@ -443,12 +474,12 @@ function go(v,{keep=false}={}){
       const b=L.latLngBounds(LOWER48);   // campgrounds now cover every state: open on the lower 48
       if(!keep)reduce.matches?map.fitBounds(b,{animate:false}):map.flyToBounds(b,{duration:.9,padding:narrow.matches?[10,10]:[20,20],paddingTopLeft:narrow.matches?[0,60]:[$("#side").offsetWidth+30,0],paddingBottomRight:narrow.matches?[0,290]:[0,0]})}
     renderSide();requestAnimationFrame(()=>map.invalidateSize({pan:false}))}
-  else if(v==="parks")renderGallery();else if(v==="passes")renderPasses();else renderHome();
+  else if(v==="parks")renderGallery();else if(v==="passes")renderPasses();else if(v==="settings")renderSettings();else renderHome();
   if(!keep)window.scrollTo({top:0});
 }
 function route(){
   const [v,...rest]=decodeURIComponent(location.hash.slice(1)).split("/"),id=rest.join("/");
-  const ok=["home","map","parks","camping","passes"].includes(v)?v:"home";
+  const ok=["home","map","parks","camping","passes","settings"].includes(v)?v:"home";
   go(ok);
   if(id&&(ok==="map"||ok==="camping")){if(byId.get(id))setTimeout(()=>select(id),80);else whenCamps(()=>setTimeout(()=>select(id),80))}
   if(id&&ok==="parks"&&byId.get(id))openSheet(parkDetail(byId.get(id),{inMap:false}));
@@ -460,6 +491,7 @@ function refreshAll(id){
   if(view==="home")renderHome();
   if(view==="parks")renderGallery();
   if(view==="passes")renderPasses();
+  if(view==="settings")renderSettings();
   if(map&&mode==="parks"&&id&&markers.has(id)){const m=markers.get(id),p=byId.get(id);m.setIcon(pinIcon(p));if(selected===id)mark(id,true)}
   if((view==="map")&&id){const r=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);if(r){const li=r.parentElement;li.outerHTML=rowHTML(byId.get(id))}}
   const p=byId.get(id);

@@ -21,7 +21,7 @@ const ARG=process.argv.slice(2),opt=k=>{const a=ARG.find(x=>x===k||x.startsWith(
 const BAIL=!!opt('--bail'),JOBS=Math.max(1,+(opt('--jobs')||4)),T0=Date.now();
 // which blocks cover which files; a file not listed here (app.js, index.html, style.css, ...) runs everything
 const COVER=[[/^dashboard\.js$/,['dashboard','planner','cloud']],[/^trips\.js$/,['planner','dashboard']],[/^cloud(-config)?\.js$/,['cloud']],[/^(passes\.js|data\/passes\.js)$/,['passes']],
-  [/^availability\//,['phone','cloud']],[/^tests\/regression\.cjs$/,null],[/\.md$|^\.github\/|^tools\//,[]]];
+  [/^atlas\//,['atlas']],[/^availability\//,['phone','cloud']],[/^tests\/regression\.cjs$/,null],[/\.md$|^\.github\/|^tools\//,[]]];
 let SEL=opt('--only')?new Set(String(opt('--only')).split(',').map(x=>x.trim()).filter(Boolean)):null;
 if(opt('--changed')){const {execSync}=require('child_process');let files=[];
   try{files=execSync('git diff --name-only origin/main...HEAD; git diff --name-only HEAD; git ls-files --others --exclude-standard',{cwd:path.join(__dirname,'..'),encoding:'utf8'}).split('\n').filter(Boolean)}catch(e){files=['?']}
@@ -284,6 +284,39 @@ const results=[];const check=async(g,n,fn)=>{if(bailed)throw new Error('stopped 
   await check('Settings','single dot-size control',async()=>(await p.$$('.dotsize')).length===1);
   await check('Settings','zoom sensitivity persists',async()=>{await p.fill('#zoomSens','2');await p.dispatchEvent('#zoomSens','input');await p.reload();await p.waitForTimeout(500);return (await p.inputValue('#zoomSens'))==='2'});
   await p.context().close();
+  });
+  block('atlas',async()=>{let p;
+  // ---- Atlas settings: a backup made there restores exactly, and works both ways with the classic site
+  const SEED={checked:['YOSE','ZION','CA:Mount Diablo|State Park'],favorites:['YELL','CA:Big Basin Redwoods|State Park'],myPasses:{explorer:{own:true}},savedCamps:[{id:'chis-scorpion',name:'Scorpion',park:'Channel Islands',city:'Ventura'}],campDone:['chis-scorpion'],
+    trips:[{id:'t1',title:'Test trip',start:'2030-01-02'}],edits:{YOSE:{city:'My town'}},customRows:[{id:'X:1',ds:'nps'}],countdown:{title:'Zion trip',date:'2030-01-02'},showCA:true,savedSeed1:true,integrations:{'recreation.gov':{key:'secret'}}};
+  const DATA=['checked','favorites','myPasses','savedCamps','campDone','trips','edits','customRows','countdown','showCA'];
+  const read=q=>q.evaluate(ks=>Object.fromEntries(ks.map(k=>[k,JSON.parse(localStorage.getItem(k))])),DATA),same=(a,x)=>DATA.every(k=>JSON.stringify(a[k])===JSON.stringify(x[k]));
+  const openAtlas=async(seed,opt={})=>{const ctx=await b.newContext({viewport:{width:1280,height:800},acceptDownloads:true,...opt});await ctx.route(u=>u.hostname!=='127.0.0.1',r=>r.abort());
+    const q=await ctx.newPage();q.errs=[];q.ext=[];q.on('pageerror',e=>q.errs.push(e.message));q.on('request',r=>{if(/^http/.test(r.url())&&!r.url().startsWith(URL_))q.ext.push(r.url())});
+    await q.goto(URL_+'atlas/privacy.html');await q.evaluate(s=>{for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]))},seed||{});await q.goto(URL_+'atlas/#settings');await q.waitForSelector('#setCounts .dr');return q};
+  const file=path.join(require('os').tmpdir(),'parks-atlas-backup.json'),pick=async(q,t)=>{fs.writeFileSync(file,t);await q.setInputFiles('#bkFile',file);await q.waitForSelector('#bkPanel .bkbox')};
+  let saved,j;p=await openAtlas(SEED);
+  await check('Atlas','save backup writes everything, but never a booking-site key',async()=>{const [d]=await Promise.all([p.waitForEvent('download'),p.click('#bkSave')]);saved=fs.readFileSync(await d.path(),'utf8');j=JSON.parse(saved);
+    return j.app==='parks-and-camping'&&j.v===1&&same({...j.settings,checked:j.checked,edits:j.edits,customRows:j.customRows},SEED)&&!saved.includes('secret')&&!/None/.test(await p.textContent('#setCounts .dr:last-child'))});
+  await check('Atlas','a visit made after the backup is undone by restoring it, and Undo brings it back',async()=>{await p.evaluate(()=>{location.hash='parks'});await p.click('[data-park=ACAD]');await p.click('#sheetIn [data-act=visit]');await p.evaluate(()=>{location.hash='settings'});
+    const four=(await read(p)).checked.length===4;await pick(p,saved);const waits=(await read(p)).checked.length===4;await p.click('[data-bk=yes]');const back=same(await read(p),SEED);await p.click('[data-bk=undo]');return four&&waits&&back&&(await read(p)).checked.includes('ACAD')});
+  const q=await openAtlas();
+  await check('Atlas','restore on a new device brings back every item and shows it at once',async()=>{await pick(q,saved);await q.click('[data-bk=yes]');const ok=same(await read(q),SEED);await q.evaluate(()=>{location.hash='parks'});await q.click('[data-park=YOSE]');
+    const vis=/Visited/.test(await q.textContent('#sheetIn .stampbtn'));await q.evaluate(()=>{location.hash='home'});await q.waitForSelector('.slot.on');return ok&&vis&&(await q.$$('.slot.on')).length===2});
+  await check('Atlas','the classic site then shows the same data and adds nothing to the saved list',async()=>{await q.goto(URL_);await q.waitForTimeout(900);const s=await read(q);return JSON.stringify(s.favorites)===JSON.stringify(SEED.favorites)&&s.savedCamps.length===1&&/^2 of 64/.test(await txt(q,'#progress'))});
+  await check('Atlas','a classic backup restores in the Atlas',async()=>{const [d]=await Promise.all([q.waitForEvent('download'),q.evaluate(()=>window.DashAPI.backup())]);const c=fs.readFileSync(await d.path(),'utf8'),n=await openAtlas();await pick(n,c);await n.click('[data-bk=yes]');const ok=same(await read(n),SEED);await n.context().close();return ok});
+  await check('Atlas','wrong or damaged files, and Cancel, change nothing',async()=>{const was=JSON.stringify(await read(p));let ok=true;
+    for(const t of ['{"hello":1}','not json',saved.replace(/"favorites": \[/,'"favorites": 5, "x": ['),JSON.stringify({...j,checked:'YOSE'})]){await pick(p,t);ok=ok&&/Nothing was changed/.test(await p.textContent('#bkPanel'))&&JSON.stringify(await read(p))===was}
+    await pick(p,saved);await p.click('[data-bk=no]');return ok&&JSON.stringify(await read(p))===was});
+  await check('Atlas','an old file without settings keeps the saved parks and settings already here',async()=>{await pick(p,JSON.stringify({app:'parks-and-camping',v:1,checked:['CA:Hearst San Simeon|State Park']}));const said=/Saved parks\s*2\s*No change/.test(await p.innerText('#bkPanel table'));await p.click('[data-bk=yes]');const s=await read(p);
+    return said&&s.checked[0]==='CA:Hearst San Simeon|State Historical Monument'&&s.favorites.length===2&&s.showCA===true});
+  await check('Atlas','full storage: restore fails cleanly and nothing is lost',async()=>{const was=JSON.stringify(await read(p));await p.evaluate(()=>{const o=Storage.prototype.setItem;let n=0;Storage.prototype.setItem=function(k,v){if(++n===4)throw new DOMException('full','QuotaExceededError');return o.call(this,k,v)}});
+    await pick(p,saved);await p.click('[data-bk=yes]');return /Nothing was changed/.test(await p.textContent('#bkPanel'))&&JSON.stringify(await read(p))===was});
+  await check('Atlas','settings and privacy contact no outside server; no page errors',async()=>p.ext.length===0&&q.ext.length===0&&!p.errs.length&&!q.errs.length);
+  await p.context().close();await q.context().close();
+  for(const [name,w,h] of [['phone',375,812],['tablet',820,1180],['desktop',1280,800]])await check('Atlas',`${name}: settings is reachable and nothing runs off the side`,async()=>{const m=await openAtlas(SEED,{viewport:{width:w,height:h}});
+    await m.evaluate(()=>{location.hash='home'});await m.click(w<=760?'.herogear':'.topgear');await m.waitForSelector('#v-settings.active');await pick(m,saved);const wide=()=>m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);const a=await wide();
+    await m.click('#v-settings a[href="privacy.html"]');await m.waitForSelector('.doc h1');const ok=a&&await wide()&&await m.isVisible('.draft');await m.context().close();return ok});
   });
   block('listmenu',async()=>{let p;
   // ---- list menu + CSV (fresh page: hover timing)
