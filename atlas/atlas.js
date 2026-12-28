@@ -55,9 +55,14 @@ function addScript(src,done){const live=APP_LIVE&&/^\.\.\//.test(src)?APP_LIVE+s
 function loadCamps(){const list=JSON.parse(($("#campData")||{}).textContent||"[]");let i=0;
   const next=()=>{if(i>=list.length)return campsLoaded();addScript(list[i++],next)};next()}
 function campsLoaded(){GEO=window.CAMP_GEO||{};BOOK=window.BOOKABLE||{};SYS=window.SYSTEMS||{};CF=window.CampFacts;
-  camps=CF.prep(window.SITES||[]).map(s=>{const g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
-    if(!isFinite(lat)||!isFinite(lng))return null;
-    return Object.assign(s,{lat,lng,st:CF.statusKey(s),yn:CF.ynOf(s),kind:"camp"})}).filter(Boolean);
+  // statuses for ~5,000 campgrounds, 400 at a time, so taps and scrolling stay smooth while they are worked out
+  const src=CF.prep(window.SITES||[]),out=[];let i=0;
+  const step=()=>{const end=Math.min(i+400,src.length);
+    for(;i<end;i++){const s=src[i],g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
+      if(isFinite(lat)&&isFinite(lng))out.push(Object.assign(s,{lat,lng,st:CF.statusKey(s),yn:CF.ynOf(s),kind:"camp"}))}
+    if(i<src.length)return setTimeout(step,0);camps=out;campsDone()};
+  step()}
+function campsDone(){
   campById=new Map(camps.map(c=>[c.id,c]));campsReady=true;window.__campsReady=true;
   if(map)buildCampMarkers();
   if(view==="home")renderHome();else if(view==="camping")route();else if(view==="map"&&mode==="parks"&&!$("#sideDetail").hidden&&selected)select(selected,{fly:false});

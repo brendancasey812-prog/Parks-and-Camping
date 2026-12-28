@@ -898,3 +898,7 @@ body.hd .top,body.camping.hd .top{transform:none!important;margin-top:0!importan
 .lt th{font-weight:700}
 /* touch screens: a bigger hit area around the map's cluster bubbles */
 @media (pointer:coarse){.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}.clu{position:relative}.clu::after{content:"";position:absolute;inset:-6px;border-radius:50%}}
+#chips:not([hidden]){min-height:24px}   /* reserve the active-filter row so the page does not jump when it fills */
+
+/* iPhone: text fields at 16 px so Safari does not zoom in on focus */
+@media (pointer:coarse){input,select,textarea{font-size:16px}}
