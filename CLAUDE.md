@@ -26,8 +26,9 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Campground status on the map and lists: Sites open, Not released yet, First come, Booked up, Closed, No info (never "Likely" or "Not checked").
 - Camping map rows (top to bottom): dates (Arrive + Nights), status, "Bookable now" (All / Yes / No: Yes when the card says
   Yes, No for any other reason), "Managed by". Without dates the status row is today's status; with dates it becomes "For
-  your dates": Available (open for reservations on those nights, booked or not), Not released, Walk-in, Closed (no "Booked
-  up"); "No info" only where there is neither a calendar nor a known rule. Same colours on the dots and legend.
+  your dates": Available (at least one campsite free every night, from the daily calendar read in open-nights.js), Not
+  available (released, but no campsite free for all those nights), Not released, Walk-in, Closed; "No info" where there is
+  no live calendar to check (e.g. state parks). No explanatory note under the header. Same colours on the dots and legend.
   Not released yet shows "Opens MM/DD/YYYY" (when the stay's last night is released) and the card offers "Remind me when
   <date> opens". The Camping table has the same "For your dates" column (Arrive + Nights in the header / Settings sheet)
   and its Bookable filter is Yes / No. Both pages use `availability/stay.js`, so they always agree.

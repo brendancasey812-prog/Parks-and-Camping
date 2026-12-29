@@ -72,14 +72,13 @@ const STATUS={open:["Sites open","#34d399"],full:["Booked up","#f87171"],nyr:["N
   closed:["Closed","#94a3b8"],info:["No info","#6b7a74"]};
 const grp=c=>c.st==="likely"||c.st==="unknown"||!STATUS[c.st]?"info":c.st;
 /* with dates picked, each campground is flagged for that stay instead of for today (same colours as the statuses):
-   open = Available (a campsite free every night), full = Booked up, nyr = Not released yet, fcfs = Walk-in, closed, info */
 /* with dates picked, each campground is flagged for that stay instead of for today (same colours as the statuses):
-   open = Available (open for reservations on those nights, booked or not), nyr = Not released yet, fcfs = Walk-in,
-   closed = Closed (shut, or not open for reservations those nights), info = nothing to go on (no calendar, no known rule) */
-const AVAIL={open:"Available",nyr:"Not released yet",fcfs:"Walk-in",closed:"Closed",info:"No info"};
+   open = Available (a campsite free every night, from the daily calendar read), full = Not available, nyr = Not released yet,
+   fcfs = Walk-in, closed = Closed, info = No info (no live calendar to check) */
+const AVAIL={open:"Available",full:"Not available",nyr:"Not released yet",fcfs:"Walk-in",closed:"Closed",info:"No info"};
 const addISO=(iso,d)=>new Date(Date.parse(iso+"T12:00:00Z")+d*864e5).toISOString().slice(0,10);
 const availKey=c=>StayFlag.flag(c,F.arr,F.n);   // availability/stay.js, shared with the Camping table
-const byStay=()=>!!F.arr;
+const byStay=()=>!!F.arr&&!!window.OPEN_NIGHTS;
 const keyOf=c=>byStay()?availKey(c):grp(c);
 const fmtMdy=d=>{const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",month:"2-digit",day:"2-digit",year:"numeric"}).format(d);return p};
 /* Not released yet, with dates picked: when the whole stay can be booked (its last night is released) */
@@ -254,7 +253,7 @@ function buildCampMarkers(){
 }
 function showCamps(list){campLayer.clearLayers();list.forEach(c=>{const m=campMarkers.get(c.id),col=stOf(c)[1];if(m.options.fillColor!==col)m.setStyle({fillColor:col});m.addTo(campLayer)});paintLegend()}
 function paintLegend(){const L=byStay()?AVAIL:Object.fromEntries(Object.entries(STATUS).map(([k,v])=>[k,v[0]]));
-  $("#legend").innerHTML=["open","nyr","fcfs","full","closed","info"].filter(k=>L[k]).map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${L[k]}</span>`).join("")}
+  $("#legend").innerHTML=(byStay()?["open","full","nyr","fcfs","closed","info"]:["open","nyr","fcfs","full","closed","info"]).filter(k=>L[k]).map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${L[k]}</span>`).join("")}
 function hot(id,on){const m=markers.get(id);m&&m.getElement()&&m.getElement().firstElementChild.classList.toggle("hot",on);
   const row=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);row&&row.classList.toggle("hot",on)}
 let ring=null;
@@ -302,7 +301,7 @@ function pfClick(t,f){const d=t.dataset;
   else if(d.pmore)f.more=!f.more;
   else if(d.ps){f.s=d.ps==="all"?[]:f.s.includes(d.ps)?f.s.filter(x=>x!==d.ps):[...f.s,d.ps]}}
 const CAMP_CHIPS=[["all","All"],["open","Sites open"],["nyr","Not released"],["fcfs","First come"],["full","Booked up"],["closed","Closed"],["info","No info"]];
-const STAY_CHIPS={all:"All",open:"Available",nyr:"Not released",fcfs:"Walk-in",closed:"Closed",info:"No info"};
+const STAY_CHIPS={all:"All",open:"Available",full:"Not available",nyr:"Not released",fcfs:"Walk-in",closed:"Closed",info:"No info"};
 /* Bookable now (the card's Yes / No): a filter row on the Camping map */
 const BKROW=[["all","All"],["Yes","Yes"],["No","No"]];   // No = not bookable now for any reason (incl. no information)
 const F={bk:store.get("atlas.bk","all"),parks:pfLoad("atlas.pf","np"),camps:store.get("atlas.cf","all"),mgr:store.get("atlas.mgr","all"),q:"",cq:""};
@@ -313,9 +312,6 @@ F.arr="";F.n=+store.get("atlas.nights",2)||2;let nightsP=null;
 const rgOf=c=>String(c.rg||(window.RECGOV_MATCH||{})[c.id]||(/^rg-\d+$/.test(c.id)?c.id:"")).replace(/^rg-/,"");
 const loadNights=()=>nightsP||(nightsP=new Promise(ok=>{if(window.OPEN_NIGHTS)return ok();addScript("../availability/data/open-nights.js",ok)}));
 const dayIdx=iso=>Math.round((Date.parse(iso+"T12:00:00Z")-Date.parse((window.OPEN_NIGHTS_FROM||iso)+"T12:00:00Z"))/864e5);
-function fitsDates(c){const runs=(window.OPEN_NIGHTS||{})[rgOf(c)];if(!runs)return false;const a=dayIdx(F.arr);return runs.some(([s,l])=>s<=a&&s+l>=a+F.n)}
-function stayNote(){const from=window.BOOKABLE_CHECKED||window.OPEN_NIGHTS_FROM||"";
-  return `${F.n} night${F.n>1?"s":""} from ${CF.isoMdy(F.arr)}. Available means open for reservations on those nights (sites may already be taken). Booking calendars as of ${from?CF.isoMdy(from):"today"}.`}
 function syncDates(){$("#dClr").setAttribute("aria-pressed",String(!F.arr));$("#dNote").textContent=""}
 const MGR=[["all","All"],["nps","National parks"],["sp","State parks"],["usfs","Forest Service"],["blm","BLM"],["water","Army Corps & Reclamation"]];
 const parkMatch=(p,q)=>!q||(p.full+" "+p.d+" "+p.states.join(" ")+" "+p.hl+" "+p.city+" "+p.icon).toLowerCase().includes(q);
@@ -347,7 +343,7 @@ function renderSide(){
   $("#q").value=isC?F.cq:F.q;
   $("#chips").classList.toggle("rows",isC);
   if(isC){const base=campBase(),cnt={all:base.length};base.forEach(c=>{const k=keyOf(c);cnt[k]=(cnt[k]||0)+1});
-    $("#chips").innerHTML=`<h3 class="rowh">${byStay()?"For your dates":"Status today"}</h3>`+(byStay()?`<p class="rownote">${esc(stayNote())}</p>`:"")+`<div class="bubs">`+CAMP_CHIPS.filter(([k])=>!byStay()||(STAY_CHIPS[k]&&(k!=="info"||cnt.info))).map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k===F.camps}">${k!=="all"?`<i style="--s:${STATUS[k][1]}"></i>`:""}${byStay()?STAY_CHIPS[k]:l} <small>${(cnt[k]||0).toLocaleString()}</small></button>`).join("")+`</div>`}
+    $("#chips").innerHTML=`<h3 class="rowh">${byStay()?"For your dates":"Status today"}</h3>`+`<div class="bubs">`+(byStay()?["all","open","full","nyr","fcfs","closed","info"].map(k=>CAMP_CHIPS.find(c=>c[0]===k)):CAMP_CHIPS).filter(([k])=>!byStay()||(STAY_CHIPS[k]&&(k!=="info"||cnt.info))).map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k===F.camps}">${k!=="all"?`<i style="--s:${STATUS[k][1]}"></i>`:""}${byStay()?STAY_CHIPS[k]:l} <small>${(cnt[k]||0).toLocaleString()}</small></button>`).join("")+`</div>`}
   else $("#chips").innerHTML=pfChips(F.parks,"side");
   $("#datebar").hidden=!isC;if(isC){$("#dN").value=String(F.n);syncDates()}
   const bk=$("#bkrow");bk.hidden=!isC;if(isC){const n={all:0,Yes:0,No:0};camps.forEach(c=>{if((F.mgr==="all"||mgrOf(c)===F.mgr)){n.all++;n[c.yn==="Yes"?"Yes":"No"]++}});

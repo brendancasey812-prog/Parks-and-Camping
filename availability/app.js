@@ -402,12 +402,12 @@ const shortRule = s => { const r = s.rule, k = r.kind, pl = (n, w) => n + " " + 
     : k === "block" ? (r.season ? "Whole season at once" : "In blocks") : k === "lottery" ? "Lottery" : s.system === "fcfs" ? "First-come only" : "Not known";
   return unconf(s) ? "Not published" : t; };
 /* For your dates (availability/stay.js, shared with the Atlas): pick an arrival date and nights above the table */
-const STAY_ORDER = { Available: 0, "Not released yet": 1, "Walk-in": 2, Closed: 3, "No info": 4, "Pick dates": 5 };
-const stayOn = () => !!st.arr && st.arr >= todayPT();
+const STAY_ORDER = { Available: 0, "Not available": 1, "Not released yet": 2, "Walk-in": 3, Closed: 4, "No info": 5, "Pick dates": 6 };
+const stayOn = () => !!st.arr && st.arr >= todayPT() && !!window.OPEN_NIGHTS;   // free-night data loads when dates are picked
 const stayKey = s => stayOn() ? StayFlag.flag(s, st.arr, st.nn || 1) : "";
 const stayLabel = s => { const k = stayKey(s); return k ? StayFlag.LABEL[k] : "Pick dates"; };
 function stayCell(s) { const k = stayKey(s); if (!k) return '<span class="nv">Pick dates</span>';
-  const cls = { open: "bk-yes", nyr: "bk-unk", fcfs: "bk-unk", closed: "bk-no", info: "bk-unk" }[k];
+  const cls = { open: "bk-yes", full: "bk-no", nyr: "bk-unk", fcfs: "bk-unk", closed: "bk-no", info: "bk-unk" }[k];
   let sub = ""; if (k === "nyr") { const at = StayFlag.opensAt(s, st.arr, st.nn || 1); if (at && at > new Date()) sub = '<small class="typ">Opens ' + esc(fmtDOnly(at)) + "</small>"; }
   return '<span class="' + cls + '">' + esc(StayFlag.LABEL[k]) + "</span>" + sub; }
 const bookYN = s => { const b = bookOf(s); if (b.k !== "Yes" && alwaysOpen(s) && (s.system === "fcfs" || b.k === "Not checked" || /first/i.test(b.k))) return "Yes"; return b.k === "Yes" ? "Yes" : b.k === "Likely (not checked)" || b.k === "Not checked" ? "No info" : "No"; };   // three answers: Yes, No, No info
@@ -752,7 +752,9 @@ $("#fUnk").onchange = e => { st.unk = e.target.checked; persist(); render(); };
 { const a = $("#sArr"), n = $("#sN"); if (a) {
   const t = new Date(), iso = d => d.toISOString().slice(0, 10); a.min = iso(t); const mx = new Date(t); mx.setDate(mx.getDate() + 365); a.max = iso(mx);
   if (st.arr && st.arr < todayPT()) st.arr = ""; a.value = st.arr || ""; n.value = String(st.nn || 2);
-  const go = () => { st.arr = a.value || ""; st.nn = +n.value || 1; persist(); render(); };
+  const nights = () => new Promise(ok => { if (window.OPEN_NIGHTS) return ok(); const sc = document.createElement("script"); sc.src = "data/open-nights.js"; sc.onload = ok; sc.onerror = ok; document.body.appendChild(sc); });
+  const go = () => { st.arr = a.value || ""; st.nn = +n.value || 1; persist(); if (st.arr) nights().then(render); else render(); };
+  if (st.arr) nights().then(render);
   a.addEventListener("change", go); n.addEventListener("change", go); } }
 $("#clear").onclick = () => { Object.values(FIELD).concat("q", "kind").forEach(k => st[k] = ""); st.cf = {}; st.arr = ""; if ($("#sArr")) $("#sArr").value = ""; $("#q").value = ""; syncFields(); persist(); render(); };
 $("#year").onchange = e => { st.year = +e.target.value; persist(); paintYear(); render(); };
