@@ -5,6 +5,8 @@
      2. Recreation.gov's own campground record (www.recreation.gov/api/camps/campgrounds/<id>, public):
         - facility_rules.reservationWindow  -> that window;
         - facility_rules.scanAndPay with no reservation window -> first-come ("Scan & Pay": pay on site, no reservations).
+     2b. The campground's own live booking calendar (data/bookable.js, read each morning): when the last released night is
+        exactly 6 or 12 months ahead (to the day, as of the reading) the rolling window is confirmed by the calendar itself.
      3. The agency's published rule, quoted from its own page, when Recreation.gov sets no window of its own:
         Forest Service: "Standard campsites can be reserved up to 6 months in advance." / "Group campgrounds can be
         reserved up to 12 months in advance." (fs.usda.gov Inyo camping page; same rule on Recreation.gov).
@@ -16,7 +18,16 @@ const DAY = process.argv[2] || new Date().toLocaleDateString("en-CA", { timeZone
 const MDY = d => d.slice(5, 7) + "/" + d.slice(8, 10) + "/" + d.slice(0, 4);
 global.window = globalThis;
 ["availability/data/sites.js", "availability/data/roster.js", "availability/data/seasons.js", "availability/data/campgrounds.js",
- "availability/data/federal.js","availability/data/nps-extra.js", "availability/data/oregon.js", "availability/data/windows.js"].forEach(f => require(path.join(ROOT, f)));
+ "availability/data/federal.js","availability/data/nps-extra.js", "availability/data/oregon.js", "availability/data/windows.js",
+ "availability/data/bookable.js"].forEach(f => require(path.join(ROOT, f)));
+const Eng = require(path.join(ROOT, "availability/engine.js"));
+/* 2b: does the live calendar's last released night match a rolling N-month window as of the morning it was read? */
+function calendarMonths(rg) {
+  const B = (window.BOOKABLE || {})[rg], day = window.BOOKABLE_CHECKED; if (!B || !B.t || !day || B.st === "closed") return null;
+  for (const n of [6, 12]) { const thru = Eng.bookableThrough({ kind: "rolling", months: n, time: "07:00" }, new Date(day + "T20:00:00Z"));
+    if (thru && String(thru).slice(0, 10) === B.t) return { n, thru: B.t }; }
+  return null;
+}
 
 const FS_PAGE = "https://www.fs.usda.gov/r05/inyo/recreation/camping-cabins";
 const CHIS = { u: "https://www.nps.gov/chis/planyourvisit/camping.htm", q: "Reservations can be made up to six months in advance on recreation.gov." };
@@ -73,6 +84,10 @@ for (const s of todo) {
       t: "Recreation.gov campground rules: reservation window " + n + " " + w.units.toLowerCase() + " (read " + MDY(DAY) + ")", u: url };
   } else if (fr.scanAndPay && !w) {
     out[s.id] = { system: "fcfs", t: "Recreation.gov: \u201cScan & Pay\u201d only (pay on site with the Recreation.gov app; no reservations) (read " + MDY(DAY) + ")", u: url };
+  } else if (calendarMonths(rg)) {
+    const m = calendarMonths(rg);
+    out[s.id] = { rule: { kind: "rolling", months: m.n, time: "07:00" },
+      t: "Recreation.gov booking calendar: released through " + MDY(m.thru) + ", exactly " + m.n + " months ahead (read " + MDY(window.BOOKABLE_CHECKED) + ")", u: url };
   } else if (s.agency === "USFS") {
     const group = /\bgroup\b/i.test(s.name + " " + (c.facility_name || "")) || !!fr.groupReservationWindow;
     out[s.id] = { rule: { kind: "rolling", months: group ? 12 : 6, time: "07:00" },
