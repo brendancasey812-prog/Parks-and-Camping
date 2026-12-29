@@ -18,7 +18,7 @@ const todayPT = () => { const n = Date.now(); if (n - tdC.t < 1000) return tdC.v
 const saved = store.get("cc-state", {});
 const st = Object.assign({ year: 0, tz: "pt", q: "", kind: "", sys: "", region: "", avail: "", season: "", month: "", peak: "", walk: "", conf: "", saved: "", unk: true, sort: "name", dir: 1, des: "", csort: "name", cdir: 1, cq: "", cmode: "all", cf: {}, ccf: { park: "", f: {} } }, saved);
 delete st.target;
-Object.keys(st.cf || {}).forEach(k => { if (!["name", "camp", "done", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites", "notes", "upd"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
+Object.keys(st.cf || {}).forEach(k => { if (!["name", "camp", "done", "des", "city", "region", "first", "book", "stay", "thru", "ndate", "ntime", "last", "rule", "sys", "sites", "notes", "upd"].includes(k)) delete st.cf[k]; });   // filters on columns no longer shown   // no trip date any more: the Year picker sets which season the opening columns are for
 const persist = () => store.set("cc-state", st);
 function fmtAt(date, withTime = true) {
   const o = { weekday: "short", month: "2-digit", day: "2-digit", year: "numeric" };
@@ -290,7 +290,7 @@ function opensCell(s, c) {
 const NV = '<span class="nv">Not researched</span>', NF = '<span class="nv">Not found</span>';
 // ---------- column filters (Google Sheets style): per column, the values you untick are hidden ----------
 function opensBucket(c) { if (c.at) { if (c.status === "open") return "Open now"; const h = hoursUntil(c.at); return h <= 168 ? "Opens within 7 days" : h <= 720 ? "Opens within 30 days" : "Opens later"; } return STATUS_TEXT[c.status] || ""; }
-const PCOL_SHOWN = new Set(["name", "camp", "done", "des", "city", "region", "first", "book", "thru", "ndate", "ntime", "last", "rule", "sys", "sites", "notes", "upd"]);
+const PCOL_SHOWN = new Set(["name", "camp", "done", "des", "city", "region", "first", "book", "stay", "thru", "ndate", "ntime", "last", "rule", "sys", "sites", "notes", "upd"]);
 // ---------- bookable today: read each morning from the campground's live Recreation.gov calendar (data/bookable.js) ----------
 const BK = window.BOOKABLE || {}, BK_DAY = window.BOOKABLE_CHECKED || "";
 function bookOf(s) {
@@ -401,9 +401,18 @@ const shortRule = s => { const r = s.rule, k = r.kind, pl = (n, w) => n + " " + 
   const t = k === "rolling" ? pl(r.months, "month") + " ahead, daily" : k === "days" ? pl(r.days, "day") + " ahead, daily" : k === "monthly" ? "Monthly on the " + r.blockStart + ((n => n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th")(r.blockStart)) + ", " + pl(r.monthsAhead, "month") + " ahead"
     : k === "block" ? (r.season ? "Whole season at once" : "In blocks") : k === "lottery" ? "Lottery" : s.system === "fcfs" ? "First-come only" : "Not known";
   return unconf(s) ? "Not published" : t; };
+/* For your dates (availability/stay.js, shared with the Atlas): pick an arrival date and nights above the table */
+const STAY_ORDER = { Available: 0, "Not available": 1, "Not released yet": 2, "Walk-in": 3, Closed: 4, "No info": 5, "Pick dates": 6 };
+const stayOn = () => !!st.arr && st.arr >= todayPT() && !!window.OPEN_NIGHTS;   // free-night data loads when dates are picked
+const stayKey = s => stayOn() ? StayFlag.flag(s, st.arr, st.nn || 1) : "";
+const stayLabel = s => { const k = stayKey(s); return k ? StayFlag.LABEL[k] : "Pick dates"; };
+function stayCell(s) { const k = stayKey(s); if (!k) return '<span class="nv">Pick dates</span>';
+  const cls = { open: "bk-yes", full: "bk-no", nyr: "bk-unk", fcfs: "bk-unk", closed: "bk-no", info: "bk-unk" }[k];
+  let sub = ""; if (k === "nyr") { const at = StayFlag.opensAt(s, st.arr, st.nn || 1); if (at && at > new Date()) sub = '<small class="typ">Opens ' + esc(fmtDOnly(at)) + "</small>"; }
+  return '<span class="' + cls + '">' + esc(StayFlag.LABEL[k]) + "</span>" + sub; }
 const bookYN = s => { const b = bookOf(s); if (b.k !== "Yes" && alwaysOpen(s) && (s.system === "fcfs" || b.k === "Not checked" || /first/i.test(b.k))) return "Yes"; return b.k === "Yes" ? "Yes" : b.k === "Likely (not checked)" || b.k === "Not checked" ? "No info" : "No"; };   // three answers: Yes, No, No info
 const monYr = v => v === "Year-round" || v === "Always open" ? v : v.replace(/^At least /, "").replace(/^(\d\d)\/\d\d\/(\d{4})$/, (q, mm, yy) => MON3[+mm - 1] + " " + yy);
-const PCOL = { notes: x => noteTxt(x.r) ? "Has notes" : "No notes", upd: x => updMdy(x.r), done: x => CampDone.has(x.r.id) ? "Yes" : "No", book: x => bookYN(x.r), first: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.first) : "Not found"; }, last: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.last) : "Not found"; }, ndate: x => { const r = nextRel(x.r); return r.at ? opensBucket({ at: r.at, status: "later" }) : r.t; }, ntime: x => { const r = nextRel(x.r); return r.at && x.r.rule.time ? fmtTime(r.at) : "—"; }, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => shortRule(x.r),
+const PCOL = { notes: x => noteTxt(x.r) ? "Has notes" : "No notes", upd: x => updMdy(x.r), done: x => CampDone.has(x.r.id) ? "Yes" : "No", book: x => bookYN(x.r) === "Yes" ? "Yes" : "No", stay: x => stayLabel(x.r), first: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.first) : "Not found"; }, last: x => { const e = seasonEdges(x.r, st.year); return e ? monYr(e.last) : "Not found"; }, ndate: x => { const r = nextRel(x.r); return r.at ? opensBucket({ at: r.at, status: "later" }) : r.t; }, ntime: x => { const r = nextRel(x.r); return r.at && x.r.rule.time ? fmtTime(r.at) : "—"; }, name: x => splitName(x.p.name).name, camp: x => x.r.name, city: x => x.r.city || "Not found", thru: x => thruOf(x.r).t, next: x => { const n = nextOf(x.r); return n ? isoMdy(n.from) : "—"; }, des: x => splitName(x.p.name).des || "—", region: x => x.p.region, sys: x => x.sys, rule: x => shortRule(x.r),
   days: x => opensBucket((x.first || x.calcs[0]).c), wday: x => x.first ? fmtWd(x.first.c.at) : "—", date: x => x.first ? fmtDOnly(x.first.c.at) : "—", time: x => x.first ? fmtTime(x.first.c.at) : "—",
   openD: x => x.openD || (calSeason(x.r) ? "From the booking calendar" : "Not found"), peakD: x => x.peakD ? peakDatesTxt(x.peakD) : "Not found", sites: x => x.sites == null ? "Not found" : String(x.sites),
   walk: x => x.walk || "Not researched", conf: x => confLabel(x.r) };
@@ -474,6 +483,7 @@ const SORTP = {
   ndate: (a, b) => { const k = x => { const r = nextRel(x.r); return r.at ? r.at.getTime() : Infinity; }; return k(a) - k(b) || a.r.name.localeCompare(b.r.name); },
   ntime: (a, b) => { const k = x => { const r = nextRel(x.r); return r.at ? (x.r.rule.time ? "1" + timeKey(r.at) : "2") : "3"; }, ka = k(a), kb = k(b); return (ka < kb ? -1 : ka > kb ? 1 : 0) || a.r.name.localeCompare(b.r.name); },
   book: (a, b) => { const o = { Yes: 0, No: 1, "No info": 2 }; return o[bookYN(a.r)] - o[bookYN(b.r)] || a.r.name.localeCompare(b.r.name); },
+  stay: (a, b) => STAY_ORDER[stayLabel(a.r)] - STAY_ORDER[stayLabel(b.r)] || a.r.name.localeCompare(b.r.name),
   next: (a, b) => { const k = x => { const n = nextOf(x.r); return n ? n.at.getTime() : Infinity; }; return k(a) - k(b) || a.r.name.localeCompare(b.r.name); },
   thru: (a, b) => { const k = x => { const t = thruOf(x.r); return t.k === "date" ? t.d : "~"; }; return k(b).localeCompare(k(a)) || a.r.name.localeCompare(b.r.name); },
   name: (a, b) => splitName(a.p.name).name.localeCompare(splitName(b.p.name).name) || a.r.name.localeCompare(b.r.name), camp: (a, b) => a.r.name.localeCompare(b.r.name) || a.p.name.localeCompare(b.p.name), city: (a, b) => (a.r.city || "~").localeCompare(b.r.city || "~") || a.r.name.localeCompare(b.r.name), des: (a, b) => desOf(a.p.name).localeCompare(desOf(b.p.name)) || a.p.name.localeCompare(b.p.name),
@@ -525,7 +535,7 @@ const stdFields = x => { const nm = splitName(x.p.name); return [
   ["done", "Completed", doneHtml(x.r)],
   ["des", "Type", nm.des ? '<abbr class="des" title="' + esc(DES_FULL[nm.des] || "Statewide") + '">' + esc(nm.des) + "</abbr>" : ""],
   ["city", "City", x.r.city ? esc(x.r.city) : NF], ["region", "Region", esc(x.p.region)],
-  ["first", "First date of season", edgeCell(x.r, "first")], ["book", "Bookable", bookCell(x.r)], ["thru", "Released through", thruCell(x.r)],
+  ["first", "First date of season", edgeCell(x.r, "first")], ["book", "Bookable", bookCell(x.r)], ["stay", "For your dates", stayCell(x.r)], ["thru", "Released through", thruCell(x.r)],
   ["ndate", "Next release date", nextRelCell(x.r, "date")], ["ntime", "Next release time", nextRelCell(x.r, "time")],
   ["last", "Last date of season", edgeCell(x.r, "last")], ["rule", "How it opens", esc(shortRule(x.r))], ["sys", "Booking site", esc(x.sys)], ["sites", "Number of sites", sitesHtml(x)], ["notes", "Notes", noteTxt(x.r) ? esc(noteTxt(x.r)) : "—"], ["upd", "Last updated", esc(updMdy(x.r))]]; };
 function stdRow(x, withPark) {
@@ -638,7 +648,7 @@ function renderPanel(x) {
   const src = [...((window.ALERTS || {})[s.id] || []).map(a => ({ u: a.u, t: "Notes: " + a.u.replace(/^https?:\/\/(www\.)?/, "").split(/[/?]/)[0] + " (checked " + isoMdy(window.ALERTS_CHECKED || todayPT()) + ")" })), ...s.sources].map(r => '<li><a href="' + esc(r.u) + '" target="_blank" rel="noopener">' + esc(r.t) + "</a></li>").join("");
   const verify = s.check.length ? esc(s.check.join(", ")) : "";
   const sx = Object.assign(sumOf(s), { s, c });
-  const dl = [["Park", esc(s.park)], ...stdFields(sx).map(([k, l, h]) => [l, h]),
+  const dl = [["Park", esc(s.park)], ...stdFields(sx).filter(f => f[0] !== "stay" || stayOn()).map(([k, l, h]) => [l, h]),
     ["Saved", starHtml(s).replace("data-star", 'data-star data-sid="' + esc(s.id) + '"') + (window.Saved && Saved.isCamp(s.id) ? "On your saved list (dashboard)" : "Star to add to your saved list")],
     ["Season", openTxt(s) ? openCell(openTxt(s)) + (s.openNote ? "<small>" + esc(s.openNote) + "</small>" : "") : NV],
     ["Peak season", peakTxt(s) ? peakCell(peakTxt(s)) + (s.peakNote ? "<small>" + esc(s.peakNote) + "</small>" : "") : NV],
@@ -738,7 +748,15 @@ Object.keys(FIELD).forEach(id => { $("#" + id).onchange = e => { st[FIELD[id]] =
 $("#kindTabs").addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (!b) return; st.kind = b.dataset.kind; persist(); render(); });
 $("#fName").addEventListener("input", e => { st.q = e.target.value; $("#q").value = st.q; persist(); render(); });
 $("#fUnk").onchange = e => { st.unk = e.target.checked; persist(); render(); };
-$("#clear").onclick = () => { Object.values(FIELD).concat("q", "kind").forEach(k => st[k] = ""); st.cf = {}; $("#q").value = ""; syncFields(); persist(); render(); };
+// your dates: arrival + nights; the "For your dates" column flags each campground for that stay
+{ const a = $("#sArr"), n = $("#sN"); if (a) {
+  const t = new Date(), iso = d => d.toISOString().slice(0, 10); a.min = iso(t); const mx = new Date(t); mx.setDate(mx.getDate() + 365); a.max = iso(mx);
+  if (st.arr && st.arr < todayPT()) st.arr = ""; a.value = st.arr || ""; n.value = String(st.nn || 2);
+  const nights = () => new Promise(ok => { if (window.OPEN_NIGHTS) return ok(); const sc = document.createElement("script"); sc.src = "data/open-nights.js"; sc.onload = ok; sc.onerror = ok; document.body.appendChild(sc); });
+  const go = () => { st.arr = a.value || ""; st.nn = +n.value || 1; persist(); if (st.arr) nights().then(render); else render(); };
+  if (st.arr) nights().then(render);
+  a.addEventListener("change", go); n.addEventListener("change", go); } }
+$("#clear").onclick = () => { Object.values(FIELD).concat("q", "kind").forEach(k => st[k] = ""); st.cf = {}; st.arr = ""; if ($("#sArr")) $("#sArr").value = ""; $("#q").value = ""; syncFields(); persist(); render(); };
 $("#year").onchange = e => { st.year = +e.target.value; persist(); paintYear(); render(); };
 $("#tz").onchange = e => { st.tz = e.target.value; persist(); render(); };
 $$("#parksTable thead th[data-k] button").forEach(b => b.onclick = () => { const k = b.closest("th").dataset.k; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = 1; } persist(); render(); });
@@ -879,7 +897,7 @@ $("#campBody").addEventListener("keydown", e => { const td = e.target.closest("t
 // ---------- setup and render ----------
 function syncFields() { Object.keys(FIELD).forEach(id => $("#" + id).value = st[FIELD[id]] || ""); $("#fName").value = st.q; $("#fUnk").checked = st.unk !== false; $("#q").value = st.q; }
 // filters: every filter box gets a clear (x) button while it is set, and on phones the column filters fold behind a "Column filters" button
-const FXSEL = ".frow select, .frow input, #filters select, #fsheet select:not(#tz):not(#year), #cq";
+const FXSEL = ".frow select, .frow input, #filters select, #fsheet select:not(#tz):not(#year):not(#sN), #cq";   // Nights always has a value: no clear (x)
 function decorateFilters() {
   $$(FXSEL).forEach(el => {
     let x = el.nextElementSibling; if (!x || !x.classList.contains("fx")) {
@@ -962,7 +980,7 @@ window.CampAPI = {
   list: () => rows().map(r => ({ id: r.id, name: r.name, park: r.park, city: r.city || "" })),
   info(id) { const r = rows().find(x => x.id === id); if (!r) return null;
     const tmp = document.createElement("div"), x = sumOf(r);
-    const fields = stdFields(x).filter(f => f[0] !== "done").map(([k, l, h]) => { tmp.innerHTML = h; tmp.querySelectorAll("small").forEach(e => e.prepend(" · ")); return [k, l, tmp.textContent.replace(/\s+/g, " ").trim()]; });
+    const fields = stdFields(x).filter(f => f[0] !== "done" && (f[0] !== "stay" || stayOn())).map(([k, l, h]) => { tmp.innerHTML = h; tmp.querySelectorAll("small").forEach(e => e.prepend(" · ")); return [k, l, tmp.textContent.replace(/\s+/g, " ").trim()]; });
     const n = nextRel(r);
     return { id: r.id, name: r.name, park: r.park, key: slug(r.park), fields, next: n.at ? +n.at : null, nextNote: n.n || n.t || "", nextTime: n.at && r.rule.time ? fmtTime(n.at) : "" }; }
 };

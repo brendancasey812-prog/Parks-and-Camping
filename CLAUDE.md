@@ -24,10 +24,15 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 
 ## Display decisions
 - Campground status on the map and lists: Sites open, Not released yet, First come, Booked up, Closed, No info (never "Likely" or "Not checked").
-- Camping map rows (top to bottom): dates (Arrive + Nights), status, "Bookable now" (Any / Yes / No, the card's answer),
-  "Managed by". Without dates the status row is today's status; with dates it becomes "For your dates": Available (a campsite
-  free every night), Booked up, Not released, Walk-in, Closed, No info, with the same colours on the dots and legend.
-- Camping map has a second filter row, "Managed by": Everyone, National parks, State parks, Forest Service, BLM, Army Corps & Reclamation. Campgrounds cover every state (national parks, Forest Service and BLM nationwide; every Recreation.gov campground in California).
+- Camping map rows (top to bottom): dates (Arrive + Nights), status, "Bookable now" (All / Yes / No: Yes when the card says
+  Yes, No for any other reason), "Managed by". Without dates the status row is today's status; with dates it becomes "For
+  your dates": Available (at least one campsite free every night, from the daily calendar read in open-nights.js), Not
+  available (released, but no campsite free for all those nights), Not released, Walk-in, Closed; "No info" where there is
+  no live calendar to check (e.g. state parks). No explanatory note under the header. Same colours on the dots and legend.
+  Not released yet shows "Opens MM/DD/YYYY" (when the stay's last night is released) and the card offers "Remind me when
+  <date> opens". The Camping table has the same "For your dates" column (Arrive + Nights in the header / Settings sheet)
+  and its Bookable filter is Yes / No. Both pages use `availability/stay.js`, so they always agree.
+- Each Camping map row is a bold header with its bubbles underneath (the "For your dates" note sits between); the first bubble of every row says "All". "Managed by": All, National parks, State parks, Forest Service, BLM, Army Corps & Reclamation. Campgrounds cover every state (national parks, Forest Service and BLM nationwide; every Recreation.gov campground in California).
 - Park filters are multi-select bubbles; picking more widens the list. Types (Map and Parks page): All, National Parks,
   All NPS units, All CA parks, then Monuments & Preserves, History, Water, Trails, Other NPS, CA State Parks, CA Beaches,
   CA Historic Parks, CA Rec Areas (the Map hides these behind "More types"); Saved / Visited / Not yet narrow the list.
