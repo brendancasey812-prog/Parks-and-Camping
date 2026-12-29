@@ -14,7 +14,8 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 ## How the owner likes to work
 - Push to `main` only after the tests pass. Commit as Brendan Casey with a Co-Authored-By trailer.
 - GitHub: `gh api` REST only (no `gh pr`, no GraphQL).
-- Merge data-update pull requests only when the owner says so.
+- Data-update pull requests merge automatically when every check passes (owner, 12/29/2026): the daily integrity check
+  merges a "Campsite data update" PR only when every test passes on its branch and its Site checks are green.
 - Keep replies short: a few bold headers, 1-3 short bullets each, key facts only (no long explanations or lists of
   every detail). Put any approval question in its own final paragraph.
 - Dates are MM/DD/YYYY. Text quoted from official pages keeps its original wording.
@@ -74,6 +75,9 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/atlas.cjs` (a few seconds): the Atlas must match the
   Camping table on all campgrounds and load every camping data file. The daily job runs it too.
 
+- Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/layout.cjs [screenshot-dir]` (about a minute): 7 pages on
+  iPhone, iPad and desktop: no script errors, no sideways scrolling, the right controls shown on each page, 44 px touch
+  targets. With a folder it saves a screenshot of each, which the daily check looks at.
 - Repo root: `node tests/integrity.cjs` (seconds, no network): every campground card complete, clean (no internal
   wording), dates MM/DD/YYYY, Book and source links official (no homepages, no dead Recreation.gov pages).
 - GitHub runs all of these on every push and pull request (`.github/workflows/checks.yml`), then confirms the live
@@ -89,5 +93,6 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Weekly Atlas map data (Sundays 3:41 AM PT): follows `atlas/tools/README.md`, opens "Atlas map data update YYYY-MM-DD".
 - Daily site integrity check (10:17 AM PT): runs every test on main and on the day's data pull request, re-checks booking
   rules and links against official sources, confirms the live site is current, comments a verdict on the data PR
-  ("Safe to merge" / "Do not merge yet") and sends the owner a short report. It never changes or pushes anything.
-- The data jobs only change data files and never merge their pull requests.
+  ("Safe to merge" / "Do not merge yet"), merges the data PR when it is safe, and sends the owner a short report. It
+  never changes data or code.
+- The data jobs only change data files; their pull requests merge through the integrity check above.

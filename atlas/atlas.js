@@ -218,10 +218,13 @@ function initYose(){const sync=()=>{const on=map.getZoom()>=9.8&&map.getBounds()
 function buildYose(){const G=window.YOSE_GIS||{},grp=L.layerGroup(),r=L.canvas({padding:.3});
   const KIND={campground:["Campground","#34d399"],horse:["Horse camp","#d49a5c"],backpackers:["Backpackers camp","#60a5fa"],wilderness:["Wilderness camp","#a5b4c4"]};
   const norm=t=>String(t).toLowerCase().replace(/campground|backpackers?'? camp|camp/g,"").replace(/[^a-z]/g,"");
-  (G.camps||[]).forEach(c=>{const [lab,col]=KIND[c.kind]||KIND.campground;const m=L.circleMarker(c.ll,{renderer:r,radius:7,weight:2,color:"#0b1411",fillColor:col,fillOpacity:1});
-    m.bindTooltip(`<b>${esc(c.name)}</b><br>${lab} · Yosemite GIS`,{direction:"top",offset:[0,-6],className:"tip"});
-    const match=camps.find(x=>/yosemite/i.test(x.park)&&norm(x.name)&&norm(x.name)===norm(c.name));if(match)m.on("click",()=>select(match.id,{fly:false}));grp.addLayer(m)});
-  (G.trailheads||[]).forEach(t=>{const m=L.circleMarker(t.ll,{renderer:r,radius:4.5,weight:1.5,color:"#0b1411",fillColor:"#f5d98a",fillOpacity:1});
+  // the park's own points never use the status colours: a campground already on the map is left to its status dot; the rest
+  // (backpacker and wilderness camps) are hollow dashed rings, trailheads small dark dots with a white edge
+  (G.camps||[]).forEach(c=>{const [lab]=KIND[c.kind]||KIND.campground;
+    const match=camps.find(x=>/yosemite/i.test(x.park)&&norm(x.name)&&norm(x.name)===norm(c.name));if(match)return;
+    const m=L.circleMarker(c.ll,{renderer:r,radius:6,weight:2,color:"#e8efe9",dashArray:"3 3",fill:true,fillColor:"#0b1411",fillOpacity:.35});
+    m.bindTooltip(`<b>${esc(c.name)}</b><br>${lab} · Yosemite GIS`,{direction:"top",offset:[0,-6],className:"tip"});grp.addLayer(m)});
+  (G.trailheads||[]).forEach(t=>{const m=L.circleMarker(t.ll,{renderer:r,radius:3.5,weight:1.5,color:"#e8efe9",fillColor:"#0b1411",fillOpacity:1});
     m.bindTooltip(`<b>${esc(t.name)}</b><br>Trailhead · Yosemite GIS`,{direction:"top",offset:[0,-5],className:"tip"});grp.addLayer(m)});
   yoseLayer=grp;yoseLoading=false;if(map.getZoom()>=9.8&&map.getBounds().intersects(YOSE_BOX))grp.addTo(map)}
 function pinIcon(p){const [a,b]=theme(p.icon);return L.divIcon({className:"pinwrap",iconSize:[0,0],
