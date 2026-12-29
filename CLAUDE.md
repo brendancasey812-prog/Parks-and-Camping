@@ -1,9 +1,8 @@
 # Parks & Camping: working notes
 
 Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github.io/Parks-and-Camping/
-- The home address (`index.html`) opens the Parks Atlas. The old "classic" site was retired 12/29/2026 (owner): its page
-  is now `classic.html` (`app.js`, `dashboard.js`, `trips.js`, `saved.js`, `style.css`), linked from nowhere and kept only
-  while `tests/regression.cjs` still covers it. Don't add links back to it.
+- The home address (`index.html`) opens the Parks Atlas. The old "classic" site was retired and its code deleted
+  12/29/2026 (owner); don't bring it back. `saved.js` at the root stays: the Camping table uses it for saved stars.
 - Camping and permits app: `availability/` (embedded in the main site with `?embed=1`).
 - Parks Atlas: `atlas/` (its own page at `/atlas/`). It reads the same data files as the Camping table and must
   agree with it on every campground (next release, nights opening, bookable through, season, status).
@@ -77,8 +76,6 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 
 ## Tests (run before any push to main)
 - `availability/`: `node tests/engine.test.cjs` and `NODE_PATH=/opt/node-tools/node_modules node tests/ui.cjs`
-- Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/regression.cjs` (about a minute; `--only=<blocks>`).
-  (The old "List" flake was a real bug, fixed 12/23/2026: a redraw while loading dropped text being typed.)
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/atlas.cjs` (a few seconds): the Atlas must match the
   Camping table on all campgrounds and load every camping data file. The daily job runs it too.
 
@@ -92,7 +89,7 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 
 ## Map tiles
 - `tiles/<level>/<x>/<y>.webp`, 512 px, level = map zoom - 1. Levels 0-7 cover the West; 8-10 cover California and
-  Oregon only (the DETAIL box in `atlas/topomap.js` and `app.js`). Tiles live in their own service-worker cache that
+  Oregon only (the DETAIL box in `atlas/topomap.js`). Tiles live in their own service-worker cache that
   survives updates. Past zoom 11.25 on Terrain the Atlas lays USGS Topo over it (setting "Switch to Topo up close").
 
 ## Scheduled jobs
