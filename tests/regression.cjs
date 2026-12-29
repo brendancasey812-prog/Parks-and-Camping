@@ -35,7 +35,7 @@ const runBlocks=async()=>{const q=BLOCKS.filter(x=>!SEL||SEL.has(x.name));if(SEL
   await Promise.all(Array.from({length:Math.min(JOBS,q.length)},run));q.push(...solo);await run()};   // timing-sensitive blocks run alone, after the rest
 const results=[];const check=async(g,n,fn)=>{if(bailed)throw new Error('stopped after the first failure');let ok=false,err='';try{ok=!!(await fn())}catch(e){err=e.message.split('\n')[0]}results.push({g,n,ok,err});console.log((ok?'PASS':'FAIL')+' | '+g.padEnd(9)+'| '+n+(err?' | '+err:''));if(!ok&&BAIL)bailed=true};
 (async()=>{
-  await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL_=`http://127.0.0.1:${srv.address().port}/`;
+  await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL_=`http://127.0.0.1:${srv.address().port}/classic.html`;   // the retired classic site, still tested while its code is in the repo
   const b=await chromium.launch();
   const open=async(opt={},seed)=>{const ctx=await b.newContext({viewport:{width:1280,height:800},acceptDownloads:true,...opt});
     await ctx.route('**/mapservices.nps.gov/**',r=>r.abort());

@@ -56,7 +56,7 @@ jobs:
           done
           echo "repo: $WANT  live: $GOT"; [ "$GOT" = "$WANT" ] || { echo "Live site did not update"; exit 1; }
           fail=0
-          for f in index.html atlas/index.html atlas/atlas.js atlas/campfacts.js availability/index.html availability/app.js availability/data/links.js availability/data/sites.js; do
+          for f in index.html classic.html atlas/index.html atlas/atlas.js atlas/campfacts.js availability/index.html availability/app.js availability/data/links.js availability/data/sites.js; do
             a=$(sha1sum < "$f"); b=$(curl -s "$BASE/$f?$(date +%s)" | sha1sum)
             if [ "$a" = "$b" ]; then echo "ok   $f"; else echo "DIFF $f"; fail=1; fi
           done

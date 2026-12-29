@@ -20,7 +20,7 @@ const PAGES = [
   ["Atlas parks", "/atlas/#parks", null, ["#gchips", "#themes", "#gallery [data-park]"], []],
   ["Atlas camping", "/atlas/#camping", "__campsReady", ["#datebar", "#chips .rowh", "#bkrow .rowh", "#mgr .rowh", "#rows .row"], []],
   ["Atlas passes", "/atlas/#passes", null, [], ["#datebar"]],
-  ["Main site", "/", null, [], []],
+  ["Home address", "/", "__campsReady", [".lede"], []],   // the home address opens the Atlas
   ["Camping table", "/availability/", null, ["#parksBody tr"], []]
 ];
 (async () => {

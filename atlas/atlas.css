@@ -37,8 +37,6 @@ em{font-style:italic;font-family:var(--serif);font-weight:400;background:linear-
 .nav a{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--mut);font-weight:550;font-size:14px;transition:color .2s,background .2s}
 .nav a:hover{color:var(--tx);background:rgba(255,255,255,.05)}
 .nav a[aria-current=page]{color:#0b1411;background:var(--acc);box-shadow:0 4px 18px rgba(198,243,107,.3)}
-.classic{font-size:13px;color:var(--mut);text-decoration:none;padding:8px 12px;border:1px solid var(--line2);border-radius:999px;white-space:nowrap}
-.classic:hover{color:var(--tx);border-color:var(--mut)}
 
 .view{display:none}
 .view.active{display:block;animation:viewIn .5s var(--ease)}
@@ -302,7 +300,7 @@ h1 em{font-weight:300}
 @media (max-width:1060px){
   .side{width:340px}
   .stats,.jump,.cards{grid-template-columns:repeat(2,1fr)}
-  .classic{display:none}
+
   .passpanel{grid-template-columns:1fr}
   .pp-info{position:static}
 }
@@ -661,3 +659,8 @@ h1 em{font-weight:300}
 .rownote{margin:0 0 8px;font-size:12px;line-height:1.4;color:var(--mut)}
 .bubs{display:flex;gap:6px;flex-wrap:wrap}
 @media (max-width:760px){.bubs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}}
+/* your dates inside a park page (Camping nearby) */
+.staypick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:2px 0 10px}
+.staypick label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+.staypick input,.staypick select{font:inherit;font-size:14px;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 8px;min-height:36px;color-scheme:dark}
+@media (pointer:coarse){.staypick input,.staypick select{min-height:44px;font-size:16px}}

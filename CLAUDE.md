@@ -1,7 +1,9 @@
 # Parks & Camping: working notes
 
 Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github.io/Parks-and-Camping/
-- Main site: `index.html`, `app.js`, `dashboard.js`, `trips.js`, `saved.js`, `style.css`.
+- The home address (`index.html`) opens the Parks Atlas. The old "classic" site was retired 12/29/2026 (owner): its page
+  is now `classic.html` (`app.js`, `dashboard.js`, `trips.js`, `saved.js`, `style.css`), linked from nowhere and kept only
+  while `tests/regression.cjs` still covers it. Don't add links back to it.
 - Camping and permits app: `availability/` (embedded in the main site with `?embed=1`).
 - Parks Atlas: `atlas/` (its own page at `/atlas/`). It reads the same data files as the Camping table and must
   agree with it on every campground (next release, nights opening, bookable through, season, status).
@@ -34,6 +36,9 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   <date> opens". The Camping table has the same "For your dates" column (Arrive + Nights in the header / Settings sheet)
   and its Bookable filter is Yes / No. Both pages use `availability/stay.js`, so they always agree.
 - Each Camping map row is a bold header with its bubbles underneath (the "For your dates" note sits between); the first bubble of every row says "All". "Managed by": All, National parks, State parks, Forest Service, BLM, Army Corps & Reclamation. Campgrounds cover every state (national parks, Forest Service and BLM nationwide; every Recreation.gov campground in California).
+- Sort row (Map and Camping lists): A–Z or "Near me" (distance from your location, or from the map's centre when location
+  is off; rows then show the distance in miles). Park pages' "Camping nearby" has the same Arrive + Nights and shows each
+  campground's flag for those dates.
 - Park filters are multi-select bubbles; picking more widens the list. Types (Map and Parks page): All, National Parks,
   All NPS units, All CA parks, then Monuments & Preserves, History, Water, Trails, Other NPS, CA State Parks, CA Beaches,
   CA Historic Parks, CA Rec Areas (the Map hides these behind "More types"); Saved / Visited / Not yet narrow the list.

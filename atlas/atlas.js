@@ -86,7 +86,7 @@ const stayOpens=c=>{const at=StayFlag.opensAt(c,F.arr,F.n);return at&&at>new Dat
 const stOf=c=>{const k=keyOf(c);if(!byStay())return [STATUS[k][0],STATUS[k][1]];
   const at=k==="nyr"&&stayOpens(c);return [at?"Opens "+fmtMdy(at):AVAIL[k],STATUS[k][1]]};
 
-/* ---------- saved state (shared with the classic site) ---------- */
+/* ---------- saved state (kept in this browser) ---------- */
 const visited=new Set(store.get("checked",[]));
 const favs=new Set(store.get("favorites",[]));
 let mine=store.get("myPasses",{});
@@ -121,13 +121,19 @@ const sec=(title,body,cls="")=>`<section class="dsec ${cls}"><h3>${title}</h3>${
 const heroTop=(inMap)=>inMap?`<button class="iconbtn back" type="button" data-act="back" aria-label="Back to the list">${ico("back")}</button>`:`<button class="iconbtn back" type="button" data-act="close" aria-label="Close">${ico("close")}</button>`;
 const passCell=st=>{if(!st)return ["none","Not on this pass's list"];const k=st==="yes"?"yes":/^limited/.test(st)?"lim":"no";
   return [k,k==="yes"?"Accepted":k==="lim"?"Limited: "+st.replace(/^limited:?\s*/,""):"Not accepted"+(st.replace(/^no:?\s*/,"")?": "+st.replace(/^no:?\s*/,""):"")]};
-function campMini(c,d){const f=factsOf(c);return `<li><button type="button" data-camp="${esc(c.id)}"><i style="--s:${stOf(c)[1]}"></i><span>${esc(c.name)}<small>${esc(stOf(c)[0])} · ${f.next.when?"Next release "+esc(f.next.when.replace(/ at .*/,"")):esc(f.next.none)} · ${Math.round(d*0.621)} mi</small></span></button></li>`}
+function campMini(c,d){const f=factsOf(c),[lab,col]=stOf(c);
+  const mid=byStay()?"":` · ${f.next.when?"Next release "+esc(f.next.when.replace(/ at .*/,"")):esc(f.next.none)}`;   // with dates picked, the flag says it all
+  return `<li><button type="button" data-camp="${esc(c.id)}"><i style="--s:${col}"></i><span>${esc(c.name)}<small>${esc(lab)}${mid} · ${Math.round(d*0.621)} mi</small></span></button></li>`}
+/* your dates inside a park page: the same Arrive + Nights as the Camping map */
+const stayPick=()=>`<div class="staypick"><label>Arrive <input type="date" data-stay-arr value="${esc(F.arr)}" min="${new Date().toISOString().slice(0,10)}"></label>
+  <label>Nights <select data-stay-n>${Array.from({length:14},(_,i)=>`<option value="${i+1}" ${i+1===F.n?"selected":""}>${i+1}</option>`).join("")}</select></label>
+  ${F.arr?`<button type="button" class="chip" data-stay-clear>Any dates</button>`:""}</div>`;
 
 function parkDetail(p,{inMap}){
   const on=visited.has(p.id),fav=favs.has(p.id),near=nearbyCamps(p),[a,b]=theme(p.icon);
   const passes=p.kind==="ca"?`<ul class="passlist">${PASSES.map(ps=>{const [k,t]=passCell(ps.parks[p.key]);return `<li class="${k}"><b>${esc(ps.name)}</b><span>${esc(t)}</span>${mine[ps.id]&&mine[ps.id].own?`<em>You hold this</em>`:""}</li>`}).join("")}</ul>`
     :"";
-  return `<article class="dt" style="--a:${a};--b:${b}">
+  return `<article class="dt" data-park="${esc(p.id)}" style="--a:${a};--b:${b}">
   <div class="dt-hero">${heroTop(inMap)}
     ${p.np&&BADGES.has(p.code)?`<span class="dt-badge">${BADGES.svg(p.code)}</span>`:`<span class="dt-glyph">${ico(p.icon)}</span>`}
     <p class="eyebrow">${esc(p.d)} · ${esc(stateLine(p))}</p>
@@ -143,7 +149,7 @@ function parkDetail(p,{inMap}){
     </div>
     ${sec("About",`<dl class="facts">${row("Don't miss",esc(p.hl||"Not listed"))}${row("Designation",esc(p.d))}${row(p.states.length>1?"States":"State",esc(p.states.join(", ")))}${row("Nearest town",esc(p.city||"Not listed"))}${row("Map point",p.approx?"Approximate: this unit spans many sites":"Park location")}</dl>`)}
     ${p.kind==="ca"?sec("Passes",passes):""}
-    ${sec("Camping nearby",near.length?`<ul class="mini">${near.map(({c,d})=>campMini(c,d)).join("")}</ul>`:`<p class="dnote">No campgrounds within 28 miles in our data. Camping data covers California and southern Oregon.</p>`)}
+    ${sec("Camping nearby",near.length?stayPick()+`<ul class="mini">${near.map(({c,d})=>campMini(c,d)).join("")}</ul>`:`<p class="dnote">No campgrounds within 28 miles in our data.</p>`)}
     ${sec("Your trip",`<dl class="facts">${row("Visited",on?"Yes":"Not yet")}${row("Saved",fav?"Yes":"No")}</dl>`)}
     <p class="dfoot"><a href="${esc(p.url)}" target="_blank" rel="noopener">${p.kind==="nps"?"Official NPS page":/parks\.ca\.gov/.test(p.url)?"Official park page":"Search for the official page"} ${ico("ext")}</a></p>
   </div></article>`}
@@ -320,9 +326,17 @@ const MGR=[["all","All"],["nps","National parks"],["sp","State parks"],["usfs","
 const parkMatch=(p,q)=>!q||(p.full+" "+p.d+" "+p.states.join(" ")+" "+p.hl+" "+p.city+" "+p.icon).toLowerCase().includes(q);
 const campMatch=(c,q)=>!q||(c.name+" "+c.park+" "+c.region+" "+c.agency+" "+(c.city||"")).toLowerCase().includes(q);
 function parkList(){const q=F.q.trim().toLowerCase();
-  return parks.filter(p=>pfOk(F.parks,p,false)&&parkMatch(p,q)).sort((a,b)=>(b.np-a.np)||a.name.localeCompare(b.name))}
+  return parks.filter(p=>pfOk(F.parks,p,false)&&parkMatch(p,q)).sort((a,b)=>bySort(a,b,(x,y)=>(y.np-x.np)||x.name.localeCompare(y.name)))}
+/* Sort: A–Z, or nearest to you (your location; the map's centre if location is off) */
+F.sort="az";F.me=null;
+const distTo=x=>F.me?km(F.me.lat,F.me.lng,x.lat,x.lng):0;
+const bySort=(a,b,name)=>F.sort==="near"&&F.me?distTo(a)-distTo(b):name(a,b);
+function nearMe(){const done=(lat,lng,how)=>{F.me={lat,lng,how};F.sort="near";renderSide()};
+  const centre=msg=>{const c=map.getCenter();toast(msg);done(c.lat,c.lng,"map")};
+  if(!navigator.geolocation)return centre("Location isn't available here: sorted by distance from the map's centre");
+  navigator.geolocation.getCurrentPosition(p=>done(p.coords.latitude,p.coords.longitude,"you"),()=>centre("Location is off: sorted by distance from the map's centre"),{timeout:8000,maximumAge:600000})}
 const campBase=()=>{const q=F.cq.trim().toLowerCase();return camps.filter(c=>(F.mgr==="all"||mgrOf(c)===F.mgr)&&(F.bk==="all"||(F.bk==="Yes")===(c.yn==="Yes"))&&campMatch(c,q))};
-function campList(){return campBase().filter(c=>F.camps==="all"||keyOf(c)===F.camps).sort((a,b)=>a.name.localeCompare(b.name))}
+function campList(){return campBase().filter(c=>F.camps==="all"||keyOf(c)===F.camps).sort((a,b)=>bySort(a,b,(x,y)=>x.name.localeCompare(y.name)))}
 
 /* view settings: Icons or List, and how many per line ("auto" fits the screen) */
 const VIEW={gal:{mode:"icons",cols:"auto",...store.get("atlas.gview",{})},side:{mode:"list",cols:"2",...store.get("atlas.sview",{})}};
@@ -351,6 +365,7 @@ function renderSide(){
   $("#datebar").hidden=!isC;if(isC){$("#dN").value=String(F.n);syncDates()}
   const bk=$("#bkrow");bk.hidden=!isC;if(isC){const n={all:0,Yes:0,No:0};camps.forEach(c=>{if((F.mgr==="all"||mgrOf(c)===F.mgr)){n.all++;n[c.yn==="Yes"?"Yes":"No"]++}});
     bk.innerHTML=`<h3 class="rowh">Bookable now</h3><div class="bubs">`+BKROW.map(([k,l])=>`<button type="button" class="chip" data-bk="${k}" aria-pressed="${k===F.bk}">${k!=="all"?`<i style="--s:${k==="Yes"?"#34d399":"#f87171"}"></i>`:""}${l} <small>${n[k].toLocaleString()}</small></button>`).join("")+`</div>`}
+  $("#sortrow").innerHTML=`<h3 class="rowh">Sort</h3><div class="bubs"><button type="button" class="chip" data-sort="az" aria-pressed="${F.sort==="az"}">A–Z</button><button type="button" class="chip" data-sort="near" aria-pressed="${F.sort==="near"}">${ico("pin")}Near me</button></div>`;
   const mg=$("#mgr");mg.hidden=!isC;if(isC)mg.innerHTML=`<h3 class="rowh">Managed by</h3><div class="bubs">`+MGR.map(([k,l])=>`<button type="button" class="chip" data-mgr="${k}" aria-pressed="${k===F.mgr}">${l}</button>`).join("")+`</div>`;
   $("#sideView").innerHTML=viewCtl("side");const ul=$("#rows");ul.className="rows "+(VIEW.side.mode==="icons"?"tiles":"lines")+" c"+VIEW.side.cols;ul.innerHTML="";appendRows();
   if(isC){showCamps(list);$("#legend").hidden=false}else{buildParkMarkers(list);$("#legend").hidden=true}
@@ -359,9 +374,9 @@ function tileArt(x){return x.kind==="camp"?`<span class="cdot" style="--s:${stOf
 function rowHTML(x){
   if(VIEW.side.mode==="icons")return `<li><button class="row tile ${visited.has(x.id)?"vis":""}" type="button" data-id="${esc(x.id)}"><span class="tart">${tileArt(x)}</span><span class="tn">${esc(x.short||x.name)}</span>${x.kind==="camp"?`<small style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</small>`:visited.has(x.id)?`<span class="tick" title="Visited">${ico("check")}</span>`:""}</button></li>`;
   if(x.kind==="camp")return `<li><button class="row" type="button" data-id="${esc(x.id)}"><span class="cdot" style="--s:${stOf(x)[1]}">${ico("tent")}</span>
-    <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.park||x.region||"")}</small></span><span class="rs" style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</span></button></li>`;
+    <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.park||x.region||"")}${F.me&&F.sort==="near"?" · "+Math.round(distTo(x)*0.621)+" mi":""}</small></span><span class="rs" style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</span></button></li>`;
   return `<li><button class="row ${visited.has(x.id)?"vis":""}" type="button" data-id="${esc(x.id)}">${badge(x)}
-    <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.np?"National Park":x.d)} · ${esc(stateLine(x))}</small></span>
+    <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.np?"National Park":x.d)} · ${esc(stateLine(x))}${F.me&&F.sort==="near"?" · "+Math.round(distTo(x)*0.621)+" mi":""}</small></span>
     ${visited.has(x.id)?`<span class="tick" title="Visited">${ico("check")}</span>`:favs.has(x.id)?`<span class="tick fav" title="Saved">${ico("heart")}</span>`:""}</button></li>`}
 function appendRows(){const ul=$("#rows"),next=rowsData.slice(rowsShown,rowsShown+CHUNK);rowsShown+=next.length;
   ul.insertAdjacentHTML("beforeend",next.map(rowHTML).join("")||(!rowsShown?`<li class="empty">Nothing matches. Try another filter.</li>`:""));
@@ -575,6 +590,8 @@ document.addEventListener("click",e=>{
   if(t.dataset.camp){const id=t.dataset.camp;if(view==="map"){select(id)}else{sheet.close();location.hash="camping";setTimeout(()=>select(id),120)}return}
   if(t.dataset.parkGo){select(t.dataset.parkGo);return}
   if(t.classList.contains("row")){select(t.dataset.id);return}
+  if(t.dataset.sort){if(t.dataset.sort==="near")nearMe();else{F.sort="az";renderSide()}return}
+  if("stayClear" in t.dataset){F.arr="";$("#dArr").value="";F.camps="all";refreshStay();return}
   if(t.dataset.bk){F.bk=t.dataset.bk;store.set("atlas.bk",F.bk);renderSide();return}
   if(t.dataset.mgr){F.mgr=t.dataset.mgr;store.set("atlas.mgr",F.mgr);renderSide();return}
   if(t.dataset.chip){F.camps=t.dataset.chip;store.set("atlas.cf",F.camps);renderSide();return}
@@ -603,7 +620,6 @@ document.addEventListener("mouseout",e=>{const r=e.target.closest&&e.target.clos
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&view!=="home"&&!sheet.open&&selected)closeSideDetail()});
 
 paintLegend();
-if(APP_LIVE){const a=document.querySelector(".classic");if(a){a.href=APP_LIVE;a.target="_blank";a.rel="noopener"}}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("../sw.js").catch(()=>{});
 /* new version check: the site's release number lives in sw.js; when it changes while the Atlas is open, offer a one-tap update */
 {const getV=()=>fetch("../sw.js",{cache:"no-store"}).then(r=>r.text()).then(t=>(t.match(/const V="([^"]+)"/)||[])[1]||null).catch(()=>null);
@@ -618,6 +634,13 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
   const t=new Date(),iso=d=>d.toISOString().slice(0,10);arr.min=iso(t);const mx=new Date(t);mx.setDate(mx.getDate()+365);arr.max=iso(mx);
   const go=()=>{const had=!!F.arr;F.arr=arr.value||"";F.n=+n.value||1;if(F.arr&&!had)F.camps="open";if(!F.arr&&had)F.camps="all";store.set("atlas.nights",F.n);syncDates();if(F.arr)loadNights().then(()=>{syncDates();renderSide()});else renderSide()};
   arr.addEventListener("change",go);n.addEventListener("change",go);clr.addEventListener("click",()=>{arr.value="";go()})})();
+/* dates picked inside a park page: same state as the Camping map; redraw the open park page */
+function refreshStay(){syncDates();const go=()=>{renderSide();if(selected&&byId.has(selected)&&!$("#sideDetail").hidden)openSideDetail(parkDetail(byId.get(selected),{inMap:true}));
+  const sh=$(".sheet[open] .dt");if(sh&&sh.dataset.park&&byId.has(sh.dataset.park))openSheet(parkDetail(byId.get(sh.dataset.park),{inMap:false}))};
+  if(F.arr)loadNights().then(go);else go()}
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.matches("[data-stay-arr]")){const had=!!F.arr;F.arr=t.value||"";$("#dArr").value=F.arr;if(F.arr&&!had)F.camps="open";if(!F.arr)F.camps="all";refreshStay()}
+  else if(t.matches("[data-stay-n]")){F.n=+t.value||1;$("#dN").value=String(F.n);store.set("atlas.nights",F.n);refreshStay()}});
 route();
 requestAnimationFrame(()=>setTimeout(loadCamps,0));
 })();
