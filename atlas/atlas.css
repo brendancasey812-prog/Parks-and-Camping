@@ -664,3 +664,4 @@ h1 em{font-weight:300}
 .staypick label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
 .staypick input,.staypick select{font:inherit;font-size:14px;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 8px;min-height:36px;color-scheme:dark}
 @media (pointer:coarse){.staypick input,.staypick select{min-height:44px;font-size:16px}}
+#sheetIn,#sideDetail{overscroll-behavior-y:contain}   /* a downward swipe closes the card instead of pulling the page */

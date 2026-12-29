@@ -466,6 +466,22 @@ function openSheet(html,from){
   else show();
 }
 sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.close()});
+/* one swipe down closes a card: the campground / park card in the side panel or bottom sheet, and every pop-up sheet.
+   Only when the card is scrolled to its top; it follows the finger and snaps back on a short or sideways swipe. */
+function swipeDown(el,scroller,dismiss){let y0=null,x0=0,t0=0,dy=0,on=false;
+  const reset=anim=>{el.style.transition=anim?"transform .22s ease":"";el.style.transform="";setTimeout(()=>{el.style.transition=""},240)};
+  el.addEventListener("touchstart",e=>{if(e.touches.length!==1||scroller().scrollTop>2||e.target.closest("input,select,textarea,.leaflet-container")){y0=null;return}
+    y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now();dy=0;on=false},{passive:true});
+  el.addEventListener("touchmove",e=>{if(y0==null)return;const t=e.touches[0],d=t.clientY-y0,dx=t.clientX-x0;
+    if(!on){if(Math.abs(dx)>Math.abs(d)||d<6){if(d<-6||Math.abs(dx)>12)y0=null;return}on=true}
+    dy=Math.max(0,d);el.style.transition="none";el.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
+  el.addEventListener("touchend",()=>{if(y0==null)return;y0=null;if(!on)return;const v=dy/Math.max(1,Date.now()-t0);
+    if(dy>90||(dy>40&&v>.5)){el.style.transition="transform .2s ease, opacity .2s ease";el.style.transform=`translateY(${Math.max(dy,el.offsetHeight*.6)}px)`;el.style.opacity="0";
+      setTimeout(()=>{dismiss();el.style.transition="";el.style.transform="";el.style.opacity=""},190)}
+    else reset(true)});
+  el.addEventListener("touchcancel",()=>{y0=null;reset(true)})}
+swipeDown($("#sheetIn"),()=>$("#sheetIn"),()=>sheet.close());
+swipeDown($("#sideDetail"),()=>$("#sideDetail"),()=>closeSideDetail());
 sheet.addEventListener("close",()=>{if(/^#parks\//.test(location.hash))setHash("parks")});
 
 /* ---------- home ---------- */

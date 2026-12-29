@@ -39,6 +39,8 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Sort row (Map and Camping lists): A–Z or "Near me" (distance from your location, or from the map's centre when location
   is off; rows then show the distance in miles). Park pages' "Camping nearby" has the same Arrive + Nights and shows each
   campground's flag for those dates.
+- Touch: one swipe down closes any card (campground or park card in the side panel / bottom sheet, and every pop-up sheet)
+  when it is scrolled to its top (`swipeDown` in atlas.js); a short or sideways swipe snaps back.
 - Park filters are multi-select bubbles; picking more widens the list. Types (Map and Parks page): All, National Parks,
   All NPS units, All CA parks, then Monuments & Preserves, History, Water, Trails, Other NPS, CA State Parks, CA Beaches,
   CA Historic Parks, CA Rec Areas (the Map hides these behind "More types"); Saved / Visited / Not yet narrow the list.
