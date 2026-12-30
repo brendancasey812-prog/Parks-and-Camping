@@ -218,6 +218,9 @@ for (const p of new Set(S.filter(s => s.system === "rc").map(s => s.park))) {
   const a = [...r.body.replace(/\s+/g, " ").matchAll(/<a [^>]*href="https?:\/\/(?:www\.)?reservecalifornia\.com\/park\/(\d+)[^"]*"[^>]*>(.*?)<\/a>/gi)].map(m => ({ id: m[1], t: m[2].replace(/<[^>]+>/g, " ") }));
   const hit = a.find(x => /opens in new tab/i.test(x.t)) || a[0];
   if (hit) rc[p] = "https://www.reservecalifornia.com/park/" + hit.id;
+  /* the park page stopped linking its ReserveCalifornia page: keep the last link read from it (park numbers don't
+     change) rather than fall back to the ReserveCalifornia homepage, and list it for a re-check */
+  else if (old.RC_PARKS && old.RC_PARKS[p]) { rc[p] = old.RC_PARKS[p]; problems.push(p + ": its parks.ca.gov page no longer links its ReserveCalifornia page; kept " + rc[p]); }
 }
 const missing = [...new Set(S.filter(s => (s.sources || []).some(x => /^https:\/\/www\.(parks\.ca\.gov|nps\.gov)\/?$/.test(x.u))).map(s => s.park))].filter(p => !pages[p]);
 missing.forEach(p => problems.push("No own page found for " + p + " (still links to the agency homepage)"));
