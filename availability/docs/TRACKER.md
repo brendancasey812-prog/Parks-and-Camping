@@ -1,6 +1,6 @@
 # Internal data tracker
 
-Built 12/29/2026 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
+Built 12/30/2026 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
 
 | Section | Campgrounds |
 |---|---|
@@ -9,7 +9,7 @@ Built 12/29/2026 by `availability/tools/build_tracker.cjs` from the same data as
 | No official page to link (no Book button) | 4 |
 | Live booking calendar not read | 0 |
 | Booking rule not verified or not known | 17 |
-| Booking rule or release time assumed | 225 |
+| Booking rule or release time assumed | 123 |
 | Notes that still need confirming | 31 |
 | Season not published | 1444 |
 | Campsite count missing or sources disagree | 781 |
@@ -81,54 +81,34 @@ None.
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | Booking rule not known |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
 
-## Booking rule or release time assumed (225)
+## Booking rule or release time assumed (123)
 
 | Campground | Park | Detail |
 |---|---|---|
 | Rohrbach Group (`rg-251263`) | Antietam National Battlefield | Recreation.gov: booking window not published |
-| Devils Garden (`rg-234059`) | Arches National Park | Recreation.gov: booking window not published |
-| Assateague Island National Seashore (`rg-232507`) | Assateague Island National Seashore | Recreation.gov: booking window not published |
 | San Joaquin River Gorge Camping (`rg-10393446`) | Bakersfield Field Office (BLM) | Recreation.gov: booking window not published |
-| Chisos Basin (Big Bend, Tx) (`rg-234038`) | Big Bend National Park | Recreation.gov: booking window not published |
 | Chisos Basin Group (Big Bend, Tx) (`rg-234013`) | Big Bend National Park | Recreation.gov: booking window not published |
 | Burns Lake (`rg-246890`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
 | Gator Head (`rg-10215924`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
 | Mitchell Landing (`rg-10214609`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
 | Pinecrest Group (`rg-246895`) | Big Cypress National Preserve | Recreation.gov: booking window not published |
-| Black Canyon of the Gunnison South Rim (`rg-234052`) | Black Canyon of the Gunnison National Park | Recreation.gov: booking window not published |
 | Basin Cove Backcountry Camping (`rg-10323814`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
-| Doughton Park (`rg-233369`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
 | Johns River Road Backcountry Camping (`rg-10323780`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
 | Julian Price (`rg-234037`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
-| Linville Falls (`rg-234036`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
 | Mount Pisgah (`rg-234182`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
 | Rock Castle Gorge Backcountry Camping (`rg-10323805`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
-| Rocky Knob (`rg-233324`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
-| North (`rg-234058`) | Bryce Canyon National Park | Recreation.gov: booking window not published |
-| Buffalo Point (`rg-234043`) | Buffalo National River | Recreation.gov: booking window not published |
-| Erbie (`rg-10341416`) | Buffalo National River | Recreation.gov: booking window not published |
-| Ozark (`rg-233120`) | Buffalo National River | Recreation.gov: booking window not published |
-| Tyler Bend (`rg-233119`) | Buffalo National River | Recreation.gov: booking window not published |
 | San Rafael Swinging Bridge (`rg-202133`) | Bureau of Land Management | Recreation.gov: booking window not published |
 | Sharps Creek Recreation Site (`rg-273311`) | Bureau of Land Management | Recreation.gov: booking window not published |
 | Hatch Point (`rg-10362409`) | Canyon Rims (BLM) | Recreation.gov: booking window not published |
 | Windwhistle (`rg-10362485`) | Canyon Rims (BLM) | Recreation.gov: booking window not published |
-| Canyonlands National Park Needles District (`rg-251535`) | Canyonlands National Park | Recreation.gov: booking window not published |
 | Frisco (`rg-251430`) | Cape Hatteras National Seashore | Recreation.gov: booking window not published |
 | Ocracoke (`rg-232504`) | Cape Hatteras National Seashore | Recreation.gov: booking window not published |
-| Capitol Reef Group (`rg-251709`) | Capitol Reef National Park | Recreation.gov: booking window not published |
-| Fruita (`rg-272245`) | Capitol Reef National Park | Recreation.gov: booking window not published |
 | Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | No advance booking / rule not known |
 | Camp Greentop (`rg-10386525`) | Catoctin Mountain Park | Recreation.gov: booking window not published |
-| Camp Greentop Dining Hall and Rec Hall (`rg-10394667`) | Catoctin Mountain Park | Recreation.gov: booking window not published |
-| Point Supreme (`rg-233392`) | Cedar Breaks National Monument | Recreation.gov: booking window not published |
 | Holter Dam (`rg-10180083`) | Chain of Lakes (BLM) | Recreation.gov: booking window not published |
 | Holter Lake (`rg-261696`) | Chain of Lakes (BLM) | Recreation.gov: booking window not published |
 | Log Gulch (`rg-10005349`) | Chain of Lakes (BLM) | Recreation.gov: booking window not published |
-| Central Group Camp (`rg-234050`) | Chickasaw National Recreation Area | Recreation.gov: booking window not published |
 | Huckleberry (`rg-273785`) | Coeur D'Alene Lake (BLM) | Recreation.gov: booking window not published |
-| Cumberland Island National Seashore Camping Permits (`rg-253730`) | Cumberland Island National Seashore | Recreation.gov: booking window not published |
-| East Elk Creek Group Campsite (`rg-234057`) | Curecanti National Recreation Area | Recreation.gov: booking window not published |
 | Red Creek Group Site (`rg-234056`) | Curecanti National Recreation Area | Recreation.gov: booking window not published |
 | Galbraith Lake (`rg-10322643`) | Dalton Highway (BLM) | Recreation.gov: booking window not published |
 | Middle Delaware National Scenic & Recreational River Primitive Campsites (`rg-10174884`) | Delaware Water Gap National Recreation Area | Recreation.gov: booking window not published |
@@ -137,58 +117,29 @@ None.
 | Swasey's Beach (`rg-10282572`) | Desolation Canyon (BLM) | Recreation.gov: booking window not published |
 | Red Mountain (`rg-261804`) | Dillion (BLM) | Recreation.gov: booking window not published |
 | Trapper Springs (`rg-261802`) | Dillion (BLM) | Recreation.gov: booking window not published |
-| Split Mountain Group (`rg-234751`) | Dinosaur National Monument | Recreation.gov: booking window not published |
 | The Bayberry Dunes House (`rg-10149034`) | Fire Island National Seashore | Recreation.gov: booking window not published |
 | The Cottage at Sailors Haven (`rg-10168556`) | Fire Island National Seashore | Recreation.gov: booking window not published |
 | Watch Hill Bayview House (`rg-10355922`) | Fire Island National Seashore | Recreation.gov: booking window not published |
 | Camp Gateway - Sandy Hook (`rg-234714`) | Gateway National Recreation Area | Recreation.gov: booking window not published |
 | Camp Gateway - Staten Island (`rg-234715`) | Gateway National Recreation Area | Recreation.gov: booking window not published |
 | Camp Gateway- Brooklyn Ny (`rg-233309`) | Gateway National Recreation Area | Recreation.gov: booking window not published |
-| Apgar (`rg-10171274`) | Glacier National Park | Recreation.gov: booking window not published |
-| Apgar Group Sites (`rg-234669`) | Glacier National Park | Recreation.gov: booking window not published |
 | Avalanche (`rg-258796`) | Glacier National Park | Recreation.gov: booking window not published |
-| Fish Creek (`rg-232493`) | Glacier National Park | Recreation.gov: booking window not published |
-| Many Glacier (`rg-251869`) | Glacier National Park | Recreation.gov: booking window not published |
 | Rising Sun (`rg-10363618`) | Glacier National Park | Recreation.gov: booking window not published |
-| Sprague Creek (`rg-258795`) | Glacier National Park | Recreation.gov: booking window not published |
 | St. Mary (`rg-232492`) | Glacier National Park | Recreation.gov: booking window not published |
-| Two Medicine (`rg-258799`) | Glacier National Park | Recreation.gov: booking window not published |
-| Desert View (`rg-258825`) | Grand Canyon National Park | Recreation.gov: booking window not published |
 | Mather (`rg-232490`) | Grand Canyon National Park | Recreation.gov: booking window not published |
 | North Rim (`rg-232489`) | Grand Canyon National Park | Recreation.gov: booking window not published |
-| Colter Bay (`rg-258830`) | Grand Teton National Park | Recreation.gov: booking window not published |
-| Colter Bay Marina End Ties (`rg-10246274`) | Grand Teton National Park | Recreation.gov: booking window not published |
-| Colter Bay RV Park (`rg-258831`) | Grand Teton National Park | Recreation.gov: booking window not published |
-| Colter Bay Tent Village (`rg-10099575`) | Grand Teton National Park | Recreation.gov: booking window not published |
-| Gros Ventre (`rg-247661`) | Grand Teton National Park | Recreation.gov: booking window not published |
-| Headwaters Campground at Flagg Ranch (`rg-258832`) | Grand Teton National Park | Recreation.gov: booking window not published |
-| Jenny Lake (`rg-247664`) | Grand Teton National Park | Recreation.gov: booking window not published |
-| Lizard Creek (`rg-247785`) | Grand Teton National Park | Recreation.gov: booking window not published |
-| Signal Mountain (`rg-247663`) | Grand Teton National Park | Recreation.gov: booking window not published |
-| Upper Lehman Creek (`rg-10101374`) | Great Basin National Park | Recreation.gov: booking window not published |
-| Balsam Mountain (`rg-273848`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
 | Big Creek Group Camp (`rg-232437`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
-| Cades Cove (`rg-232488`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
 | Cades Cove Group (Gatlinburg) (`rg-232440`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
-| Cataloochee (`rg-233284`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
 | Cataloochee Group Camp (`rg-232434`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
 | Cosby Group Camp (`rg-232438`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
-| Deep Creek (Bryson City) #10041304 (`rg-10041304`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
 | Deep Creek Group Camp (`rg-232478`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
-| Elkmont (`rg-232487`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
 | Elkmont Group Camp (`rg-232436`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
-| Look Rock (`rg-10207636`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
-| Round Bottom Horse Camp (`rg-232483`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
-| Smokemont (`rg-232486`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
 | Smokemont Group Camp (`rg-232441`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
 | The Gate (`rg-10393338`) | Gunnison (BLM) | Recreation.gov: booking window not published |
 | Devil's Elbow (`rg-272276`) | Hauser Lake (BLM) | Recreation.gov: booking window not published |
 | White Sandy (`rg-261822`) | Hauser Lake (BLM) | Recreation.gov: booking window not published |
-| Gulpha Gorge (`rg-247559`) | Hot Springs National Park | Recreation.gov: booking window not published |
 | Hyatt Lake Recreation Area (`rg-250031`) | Hyatt Reservoir (BLM) | Recreation.gov: booking window not published |
 | Indian Creek (`rg-272246`) | Indian Creek Recreation Area (BLM) | Recreation.gov: booking window not published |
-| Dunbar Group Site (`rg-10177496`) | Indiana Dunes National Park | Recreation.gov: booking window not published |
-| Dunewood (`rg-258887`) | Indiana Dunes National Park | Recreation.gov: booking window not published |
 | John Day River Basin Developed (`rg-10317439`) | John Day Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Fure's Cabin (`rg-232469`) | Katmai National Park & Preserve | Recreation.gov: booking window not published |
 | Chilkoot Trail Camping Permits (`rg-10382456`) | Klondike Gold Rush National Historical Park | Recreation.gov: booking window not published |
@@ -197,17 +148,6 @@ None.
 | Joe Thompson Cabin (`rg-10006208`) | Lake Clark National Park & Preserve | Recreation.gov: booking window not published |
 | Priest Rock Cabin (`rg-259345`) | Lake Clark National Park & Preserve | Recreation.gov: booking window not published |
 | Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | No advance booking / rule not known |
-| Evans (`rg-10064643`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
-| Evans Group Camp (`rg-234065`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
-| Fort Spokane (`rg-234062`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
-| Gifford (`rg-10064687`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
-| Gifford Group Site (`rg-234067`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
-| Hunters Group Site (`rg-234068`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
-| Kettle Falls Locust Grove Group Site (`rg-234066`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
-| Kettle River (`rg-275028`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
-| Porcupine Bay (`rg-10064768`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
-| Spring Canyon (`rg-234064`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
-| Spring Canyon Group Site (`rg-234071`) | Lake Roosevelt National Recreation Area | Recreation.gov: booking window not published |
 | Liberty Glen (`rg-233537`) | Lake Sonoma (Army Corps) | Recreation.gov: booking window not published |
 | Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Recreation.gov: booking window not published |
 | Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | Recreation.gov: booking window not published |
@@ -217,7 +157,6 @@ None.
 | Indian Well (`labe-indian-well`) | Lava Beds National Monument | No reservations: first come, first served |
 | Elkhorn Valley Recreation Site (`rg-273354`) | Little North Santiam River (BLM) | Recreation.gov: booking window not published |
 | Loon Lake Recreation Site (`rg-234076`) | Loon Lake Recreation Site (BLM) | Recreation.gov: booking window not published |
-| Mammoth Cave (`rg-232467`) | Mammoth Cave National Park | Recreation.gov: booking window not published |
 | Maple Springs (`rg-232468`) | Mammoth Cave National Park | Recreation.gov: booking window not published |
 | Bushay Recreation Area (`rg-233437`) | Mendocino Lake (Army Corps) | Recreation.gov: booking window not published |
 | Chekaka Recreation Area Lake Mendocino (`rg-233708`) | Mendocino Lake (Army Corps) | Recreation.gov: booking window not published |
@@ -225,26 +164,12 @@ None.
 | Mendocino Woodlands group camps (`sp-mendocino-woodlands-state-park-mendocino-woodlands-group-camps`) | Mendocino Woodlands State Park | No advance booking / rule not known |
 | Kings Bottom Group Site (`rg-10362432`) | Moab Field Office (BLM) | Recreation.gov: booking window not published |
 | Aquila Vista Recreation Site (`rg-262759`) | Molalla (BLM) | Recreation.gov: booking window not published |
-| Cougar Rock (`rg-232466`) | Mount Rainier National Park | Recreation.gov: booking window not published |
-| Cougar Rock Group (`rg-232510`) | Mount Rainier National Park | Recreation.gov: booking window not published |
 | Ohanapecosh (`rg-232465`) | Mount Rainier National Park | Recreation.gov: booking window not published |
 | Ohanapecosh Group (`rg-232509`) | Mount Rainier National Park | Recreation.gov: booking window not published |
 | Edson Creek (Or) (`rg-249989`) | Myrtlewood Field Office (BLM) | Recreation.gov: booking window not published |
 | Elk Bend Recreation Site (`rg-262764`) | Nestucca River Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Deer Flat Boat in (`rg-270421`) | New Hogan Lake (Army Corps) | Recreation.gov: booking window not published |
 | Tuttletown Recreation Area (`rg-234072`) | New Melones Lake (Reclamation) | Recreation.gov: booking window not published |
-| Grandview Playground Shelter (`rg-251783`) | New River Gorge National Park & Preserve | Recreation.gov: booking window not published |
-| Grandview Shelter 1 (`rg-251784`) | New River Gorge National Park & Preserve | Recreation.gov: booking window not published |
-| Grandview Shelter 2 (`rg-251787`) | New River Gorge National Park & Preserve | Recreation.gov: booking window not published |
-| Grandview Shelter 3 (`rg-251786`) | New River Gorge National Park & Preserve | Recreation.gov: booking window not published |
-| Grandview Shelter 4 (`rg-251785`) | New River Gorge National Park & Preserve | Recreation.gov: booking window not published |
-| Colonial Creek North (`rg-246855`) | North Cascades National Park | Recreation.gov: booking window not published |
-| Colonial Creek South (`rg-255201`) | North Cascades National Park | Recreation.gov: booking window not published |
-| Goodell Creek (`rg-246852`) | North Cascades National Park | Recreation.gov: booking window not published |
-| Gorge Lake (`rg-10004932`) | North Cascades National Park | Recreation.gov: booking window not published |
-| Harlequin (`rg-10101324`) | North Cascades National Park | Recreation.gov: booking window not published |
-| Lower Goodell Group (`rg-234088`) | North Cascades National Park | Recreation.gov: booking window not published |
-| Newhalem Creek (`rg-234060`) | North Cascades National Park | Recreation.gov: booking window not published |
 | Upper Goodell Group (`rg-234089`) | North Cascades National Park | Recreation.gov: booking window not published |
 | Eagleview Group (`rg-233153`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Lone Pine Group (`rg-233154`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
@@ -253,26 +178,13 @@ None.
 | Rock Creek Pavilion (`rg-233156`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Susan Creek (`rg-251351`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Tyee Pavilion (`rg-233157`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
-| Fairholme (`rg-259084`) | Olympic National Park | Recreation.gov: booking window not published |
-| Hoh Rainforest (`rg-247592`) | Olympic National Park | Recreation.gov: booking window not published |
-| Kalaloch (`rg-232464`) | Olympic National Park | Recreation.gov: booking window not published |
-| Mora (`rg-247591`) | Olympic National Park | Recreation.gov: booking window not published |
 | Sol Duc Hot Springs Resort (`rg-251906`) | Olympic National Park | Recreation.gov: booking window not published |
-| Staircase (`rg-247586`) | Olympic National Park | Recreation.gov: booking window not published |
 | Taos Junction Group Shelter (`rg-10382453`) | Orilla Verde Recreation Area (BLM) | Recreation.gov: booking window not published |
-| Sinking Creek (`rg-10409982`) | Ozark National Scenic Riverways | Recreation.gov: booking window not published |
 | Crossroads (`rg-274288`) | Parker Strip Recreation Area (BLM) | Recreation.gov: booking window not published |
-| Hurricane River (`rg-247603`) | Pictured Rocks National Lakeshore | Recreation.gov: booking window not published |
-| Pictured Rocks National Lakeshore Backcountry Camping Permit (`rg-256367`) | Pictured Rocks National Lakeshore | Recreation.gov: booking window not published |
-| Twelvemile Beach Campground and Cabin (`rg-247602`) | Pictured Rocks National Lakeshore | Recreation.gov: booking window not published |
 | Placerita Canyon Group Camp (`sp-placerita-canyon-state-park-placerita-canyon-group-camp`) | Placerita Canyon State Park | No advance booking / rule not known |
 | Price Canyon Recreation Area (`rg-10282557`) | Price Canyon Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Cottonwood Canyon (`rg-10283403`) | Price Field Office (BLM) | Recreation.gov: booking window not published |
 | New Joe's (`rg-10283344`) | Price Field Office (BLM) | Recreation.gov: booking window not published |
-| Rocky Mountain National Park Aspenglen (`rg-233187`) | Rocky Mountain National Park | Recreation.gov: booking window not published |
-| Rocky Mountain National Park Glacier Basin (`rg-232462`) | Rocky Mountain National Park | Recreation.gov: booking window not published |
-| Rocky Mountain National Park Longs Peak (`rg-10317461`) | Rocky Mountain National Park | Recreation.gov: booking window not published |
-| Rocky Mountain National Park Timber Creek (`rg-260552`) | Rocky Mountain National Park | Recreation.gov: booking window not published |
 | Tarpons Roost Cabin (`rg-10355855`) | Salmon Field Office (BLM) | Recreation.gov: booking window not published |
 | Clover Springs (`rg-10311487`) | Salt Lake Field Office (BLM) | Recreation.gov: booking window not published |
 | Simpson Springs (`rg-256892`) | Salt Lake Field Office (BLM) | Recreation.gov: booking window not published |
@@ -283,33 +195,19 @@ None.
 | Big Meadows - Shenandoah (`rg-232459`) | Shenandoah National Park | Recreation.gov: booking window not published |
 | Loft Mountain (`rg-232433`) | Shenandoah National Park | Recreation.gov: booking window not published |
 | Mathews Arm (`rg-232432`) | Shenandoah National Park | Recreation.gov: booking window not published |
-| D.H. Day (`rg-259242`) | Sleeping Bear Dunes National Lakeshore | Recreation.gov: booking window not published |
-| D.H. Day Group (`rg-232457`) | Sleeping Bear Dunes National Lakeshore | Recreation.gov: booking window not published |
-| Platte River (`rg-232458`) | Sleeping Bear Dunes National Lakeshore | Recreation.gov: booking window not published |
 | South Manitou Group (`rg-232456`) | Sleeping Bear Dunes National Lakeshore | Recreation.gov: booking window not published |
 | Pines Group Site - Stony Gorge Reservoir (`rg-233183`) | Stony Gorge Reservoir (Reclamation) | Recreation.gov: booking window not published |
-| Cottonwood (`rg-251160`) | Theodore Roosevelt National Park | Recreation.gov: booking window not published |
 | Cottonwood Group Site (`rg-10294670`) | Theodore Roosevelt National Park | Recreation.gov: booking window not published |
-| Juniper (`rg-10386756`) | Theodore Roosevelt National Park | Recreation.gov: booking window not published |
 | Juniper Group Site (`rg-72481`) | Theodore Roosevelt National Park | Recreation.gov: booking window not published |
-| Roundup Group Horse Camp (`rg-251161`) | Theodore Roosevelt National Park | Recreation.gov: booking window not published |
 | Junction City (`rg-10382266`) | Trinity (BLM) | Recreation.gov: booking window not published |
 | Steel Bridge (`rg-10382318`) | Trinity (BLM) | Recreation.gov: booking window not published |
-| Virgin Island National Park Overnight Mooring (`rg-10214380`) | Virgin Islands National Park | Recreation.gov: booking window not published |
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | No advance booking / rule not known |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | No advance booking / rule not known |
 | Cripple Creek (`rg-10325233`) | White Mountains National Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Mount Prindle (`rg-10325252`) | White Mountains National Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Ophir Creek (`rg-10325266`) | White Mountains National Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Esker Stream Cabin (`rg-10075403`) | Wrangell - St Elias National Park & Preserve | Recreation.gov: booking window not published |
-| Bridge Bay (`rg-10399775`) | Yellowstone National Park | Recreation.gov: booking window not published |
-| Canyon (`rg-10400226`) | Yellowstone National Park | Recreation.gov: booking window not published |
-| Fishing Bridge Recreational Vehicle Park (`rg-10400505`) | Yellowstone National Park | Recreation.gov: booking window not published |
 | Grant Village (`rg-10400828`) | Yellowstone National Park | Recreation.gov: booking window not published |
-| Lewis Lake (`rg-259309`) | Yellowstone National Park | Recreation.gov: booking window not published |
-| Madison (`rg-10399482`) | Yellowstone National Park | Recreation.gov: booking window not published |
-| Mammoth (`rg-247571`) | Yellowstone National Park | Recreation.gov: booking window not published |
-| Tower Fall (`rg-259308`) | Yellowstone National Park | Recreation.gov: booking window not published |
 
 ## Notes that still need confirming (31)
 
