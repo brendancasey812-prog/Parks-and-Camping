@@ -665,3 +665,6 @@ h1 em{font-weight:300}
 .staypick input,.staypick select{font:inherit;font-size:14px;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 8px;min-height:36px;color-scheme:dark}
 @media (pointer:coarse){.staypick input,.staypick select{min-height:44px;font-size:16px}}
 #sheetIn,#sideDetail{overscroll-behavior-y:contain}   /* a downward swipe closes the card instead of pulling the page */
+/* New openings: nights that opened up since the last daily calendar read */
+.newtag{display:inline-block;margin-left:.4em;padding:0 .45em;border-radius:999px;font:700 10px/1.6 var(--sans,inherit);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:#062b1d;background:#6ee7b7;vertical-align:.15em}
+.newline{margin:.35rem 0 0;font-size:13px;opacity:.92}.newline .newtag{margin:0 .35em 0 0}
