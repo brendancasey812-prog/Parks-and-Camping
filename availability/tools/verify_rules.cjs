@@ -76,8 +76,8 @@ for (const s of todo) {
   if (out[s.id] && out[s.id].season) { left.push(s.id + " (" + s.agency + "): season recorded; booking window not published"); continue; }
   if (s.system !== "rec" || !rg) { left.push(s.id + ": not on Recreation.gov (" + s.system + ")"); continue; }
   let c = null; try { c = JSON.parse(curl("https://www.recreation.gov/api/camps/campgrounds/" + rg)).campground; } catch (e) {}
-  if (!c) { left.push(s.id + ": Recreation.gov record did not load"); continue; }
-  const fr = c.facility_rules || {}, w = fr.reservationWindow, url = "https://www.recreation.gov/camping/campgrounds/" + rg;
+  /* a record that didn't load (timeout, rate limit) still gets the calendar check and the agency's published rule */
+  const fr = (c && c.facility_rules) || {}, w = fr.reservationWindow, url = "https://www.recreation.gov/camping/campgrounds/" + rg;
   if (w && w.value > 0 && /^(months?|days?)$/i.test(w.units || "")) {
     const months = /^month/i.test(w.units), n = +w.value;
     out[s.id] = { rule: months ? { kind: "rolling", months: n, time: "07:00" } : { kind: "days", days: n, time: "07:00" },
@@ -89,10 +89,11 @@ for (const s of todo) {
     out[s.id] = { rule: { kind: "rolling", months: m.n, time: "07:00" },
       t: "Recreation.gov booking calendar: released through " + MDY(m.thru) + ", exactly " + m.n + " months ahead (read " + MDY(window.BOOKABLE_CHECKED) + ")", u: url };
   } else if (s.agency === "USFS") {
-    const group = /\bgroup\b/i.test(s.name + " " + (c.facility_name || "")) || !!fr.groupReservationWindow;
+    const group = /\bgroup\b/i.test(s.name + " " + ((c && c.facility_name) || "")) || !!fr.groupReservationWindow;
     out[s.id] = { rule: { kind: "rolling", months: group ? 12 : 6, time: "07:00" },
-      t: "Forest Service: \u201c" + (group ? "Group campgrounds can be reserved up to 12 months in advance." : "Standard campsites can be reserved up to 6 months in advance.") + "\u201d (Recreation.gov sets no other window for this campground)", u: FS_PAGE };
-  } else left.push(s.id + " (" + s.agency + "): Recreation.gov sets no window and the agency publishes none; confirm from the park's page or the booking calendar");
+      t: "Forest Service: \u201c" + (group ? "Group campgrounds can be reserved up to 12 months in advance." : "Standard campsites can be reserved up to 6 months in advance.") + "\u201d" + (c ? " (Recreation.gov sets no other window for this campground)" : "") + "", u: FS_PAGE };
+  } else if (!c) left.push(s.id + ": Recreation.gov record did not load");
+  else left.push(s.id + " (" + s.agency + "): Recreation.gov sets no window and the agency publishes none; confirm from the park's page or the booking calendar");
 }
 for (const [id, v] of Object.entries(MANUAL)) if (!out[id] && S.some(s => s.id === id)) out[id] = v;
 /* campsite counts: campgrounds with none get the number of campsites in their Recreation.gov campsite records */

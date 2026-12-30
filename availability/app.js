@@ -436,11 +436,11 @@ function show() {
   { const d = $("#dLink"); if (d) { const on = R.v === "data"; d.href = on ? "#/" : "#/data"; d.textContent = on ? "Back to table" : "Sources"; } } { const pb = $("#pinBtn"); if (pb) pb.hidden = !(R.v === "parks" || R.v === "permits"); } { const mb = $("#mapBtn"); if (mb) mb.hidden = R.v !== "parks"; }
   $$(".nav-i").forEach(a => { const on = a.dataset.nav === (R.v === "park" ? "parks" : R.v); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   $(".ask").style.visibility = R.v === "parks" || R.v === "permits" ? "visible" : "hidden";
-  $("#q").placeholder = R.v === "permits" ? "Search permits, parks or steps" : "Search a park, or ask: walk-up sites in July, Yosemite peak season";
+  $("#q").placeholder = R.v === "permits" ? "Search permits, parks or steps" : (matchMedia("(max-width: 600px)").matches ? "Search" : "Search parks or campgrounds");
   $("#q").value = R.v === "permits" ? (CC.permitQuery ? CC.permitQuery() : "") : st.q;
   closeNav(); render();
   const titles = { parks: "Parks", permits: "Permits and lotteries", data: "Data and edits", park: "" };
-  document.title = (R.v === "park" ? (ALLPARKS.find(p => p.key === R.key) || { name: "Park" }).name : titles[R.v]) + " | Campsite release dates: California, Oregon and U.S. national parks";
+  document.title = (R.v === "park" ? (ALLPARKS.find(p => p.key === R.key) || { name: "Park" }).name : titles[R.v]) + " | Campsite release dates: U.S. parks and forests";
 }
 function nav(hash) { if (location.hash === hash) show(); else location.hash = hash; }
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); $("#content").focus({ preventScroll: true }); });
@@ -562,7 +562,7 @@ function moreRows() {   // a sentinel row at the end of the table: when it nears
 function addRows() { const body = $("#parksBody"), n = +body.dataset.n || 0; if (n >= shownParks.length) return; const old = body.querySelector("tr.more"); if (old) old.remove();
   body.insertAdjacentHTML("beforeend", shownParks.slice(n, n + PAGE).map(x => stdRow(x, true)).join("")); body.dataset.n = Math.min(n + PAGE, shownParks.length); moreRows(); }
 function renderParks() {
-  const list = rows().map(r => ({ r, c: calc(r) })).filter(x => matches(x.r, x.c)).map(x => x.r);
+  const list = rows().filter(r => !/^sys-/.test(r.id)).map(r => ({ r, c: calc(r) })).filter(x => matches(x.r, x.c)).map(x => x.r);   // sys-* are booking-system default rules, not campgrounds
   // one row per campground: a one-campground park summary, so the park columns and menus work unchanged
   let sums = list.map(sumOf);
   const f = SORTP[st.sort] || SORTP.name; sums.sort((a, b) => f(a, b) * st.dir);
@@ -574,7 +574,7 @@ function renderParks() {
   markFiltered("#parksTable", st.cf);
   $$("#parksTable thead th[data-k]").forEach(th => { const on = th.dataset.k === st.sort; if (on) th.setAttribute("aria-sort", st.dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
   $("#parksCount").textContent = sums.length + " campgrounds in " + new Set(sums.map(x => x.p.key)).size + " parks";
-  $("#parksSub").textContent = ALLPARKS.length + " parks and forests with " + BASE.length + " campground listings. Open date and time are for the first night of each campground's " + st.year + " season.";
+  $("#parksSub").textContent = ALLPARKS.filter(p => !(p.rows || []).every(r => /^sys-/.test(r.id))).length + " parks and forests with " + BASE.filter(r => !/^sys-/.test(r.id)).length + " campground listings. Open date and time are for the first night of each campground's " + st.year + " season.";
   renderChips(); renderSugg(); renderSide(); renderKinds();
 }
 window.Saved && Saved.on(() => paintStars());

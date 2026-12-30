@@ -53,5 +53,5 @@ else changed (`git diff` shows only the `*_BUILT` lines), discard the rebuild an
 - Counts should move only a little week to week. Stop and report instead of opening a pull request if any count
   drops by more than 5% or a source fails to download.
 - Run the tests: `node tests/engine.test.cjs` and `NODE_PATH=/opt/node-tools/node_modules node tests/ui.cjs` in
-  `availability/`, and `NODE_PATH=/opt/node-tools/node_modules node tests/regression.cjs` at the repo root.
+  `availability/`, and `NODE_PATH=/opt/node-tools/node_modules node tests/atlas.cjs` and `tests/layout.cjs` at the repo root.
 - Change only `atlas/data/topo.js`, `atlas/data/topo-detail.js` and `atlas/data/boundaries.js`.
