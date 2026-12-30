@@ -356,7 +356,7 @@ function renderSide(){
   if(isC&&!campsReady){$("#sideTitle").textContent="Campgrounds";$("#sideCount").textContent="…";$("#rows").innerHTML=`<li class="loading" role="status">Loading campgrounds…</li>`;return}
   $("#sideTitle").textContent=isC?"Campgrounds":"Parks";
   $("#sideCount").textContent=list.length.toLocaleString();paintFab&&paintFab();
-  $("#q").placeholder=isC?"Search campgrounds, parks, regions":"Search parks, states, highlights";
+  $("#q").placeholder=isC?"Search campgrounds or parks":"Search parks, states, highlights";
   $("#q").value=isC?F.cq:F.q;
   $("#chips").classList.toggle("rows",isC);
   if(isC){const base=campBase(),cnt={all:base.length};base.forEach(c=>{const k=keyOf(c);cnt[k]=(cnt[k]||0)+1});
