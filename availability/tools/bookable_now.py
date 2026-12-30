@@ -97,11 +97,6 @@ with ThreadPoolExecutor(6) as ex:
         res[eid] = o
         if i % 100 == 0: print(i, len(rows), flush=True)
 nights = {eid: o.pop("_runs") for eid, o in res.items() if "_runs" in o}
-# keep yesterday's files to work out which nights opened up since then (tools/new_nights.py -> data/new-nights.js)
-import os, shutil, tempfile, importlib.util
-_tmp = tempfile.mkdtemp(); _po, _pb = os.path.join(_tmp, "open.js"), os.path.join(_tmp, "book.js")
-for a, b in ((out_nights, _po), (out, _pb)):
-    if os.path.exists(a): shutil.copy(a, b)
 with open(out_nights, "w") as f:
     f.write("/* Free nights at each Recreation.gov campground, read from its public booking calendar (tools/bookable_now.py).\n")
     f.write("   OPEN_NIGHTS[id] = runs of consecutive nights one campsite has free: [first night as days after OPEN_NIGHTS_FROM, nights].\n")
@@ -109,11 +104,6 @@ with open(out_nights, "w") as f:
     f.write("window.OPEN_NIGHTS_FROM = " + json.dumps(today.isoformat()) + ";\n")
     f.write("window.OPEN_NIGHTS = " + json.dumps(nights, separators=(",", ":"), sort_keys=True) + ";\n")
 print("open nights:", len(nights), "campgrounds with free stays")
-_spec = importlib.util.spec_from_file_location("new_nights", os.path.join(os.path.dirname(os.path.abspath(__file__)), "new_nights.py"))
-_nn = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_nn)
-_since, _new = _nn.build(_po, _pb, out_nights)
-_nn.write(os.path.join(os.path.dirname(out_nights), "new-nights.js"), _since, _new)
-print("new openings:", len(_new), "campgrounds since", _since)
 cnt = {}
 for o in res.values(): cnt[o["st"]] = cnt.get(o["st"], 0) + 1
 print(cnt)

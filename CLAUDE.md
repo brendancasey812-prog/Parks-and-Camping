@@ -34,9 +34,6 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   Not released yet shows "Opens MM/DD/YYYY" (when the stay's last night is released) and the card offers "Remind me when
   <date> opens". The Camping table has the same "For your dates" column (Arrive + Nights in the header / Settings sheet)
   and its Bookable filter is Yes / No. Both pages use `availability/stay.js`, so they always agree.
-- "New openings" (4th bubble on the Bookable now row): campgrounds where nights opened up since the previous daily
-  calendar read (cancellations, not first releases), from `availability/data/new-nights.js` (`tools/new_nights.py`, run by
-  `bookable_now.py`). Rows and the card header show a green "New" tag; the card says how many nights and since when.
 - Each Camping map row is a bold header with its bubbles underneath (the "For your dates" note sits between); the first bubble of every row says "All". "Managed by": All, National parks, State parks, Forest Service, BLM, Army Corps & Reclamation. Campgrounds cover every state (national parks, Forest Service and BLM nationwide; every Recreation.gov campground in California).
 - Sort row (Map and Camping lists): A–Z or "Near me" (distance from your location, or from the map's centre when location
   is off; rows then show the distance in miles). Park pages' "Camping nearby" has the same Arrive + Nights and shows each
@@ -72,7 +69,7 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   `availability/data/nps-extra.js` (`tools/build_nps_extra.cjs` from `tools/sources/nps-campgrounds.tsv`): national park
   campgrounds Recreation.gov doesn't list (first-come, or booked through a concessioner), read from each park's nps.gov
   pages; pins are approximate (on the named lake/creek inside the park boundary, or the park).
-  `availability/data/open-nights.js` and `new-nights.js` (written by `tools/bookable_now.py` with `bookable.js`, daily): free-night runs per
+  `availability/data/open-nights.js` (written by `tools/bookable_now.py` with `bookable.js`, daily): free-night runs per
   Recreation.gov campground for the Atlas date search (Arrive + Nights on the Camping map; a campground shows when one
   campsite is free every night). Loaded only when someone picks a date.
   Guide, blog and news sites are never a source; `links.js` drops them and the tracker lists the rows to re-confirm.

@@ -59,7 +59,7 @@ function campsLoaded(){GEO=window.CAMP_GEO||{};BOOK=window.BOOKABLE||{};SYS=wind
   const src=CF.prep(window.SITES||[]),out=[];let i=0;
   const step=()=>{const end=Math.min(i+400,src.length);
     for(;i<end;i++){const s=src[i],g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
-      if(isFinite(lat)&&isFinite(lng))out.push(Object.assign(s,{lat,lng,st:CF.statusKey(s),yn:CF.ynOf(s),nw:newOf(s),kind:"camp"}))}
+      if(isFinite(lat)&&isFinite(lng))out.push(Object.assign(s,{lat,lng,st:CF.statusKey(s),yn:CF.ynOf(s),kind:"camp"}))}
     if(i<src.length)return setTimeout(step,0);camps=out;campsDone()};
   step()}
 function campsDone(){
@@ -167,7 +167,7 @@ function campDetail(c,{inMap}){
   <div class="dt-hero slim">${heroTop(inMap)}
     <span class="dt-glyph">${ico("tent")}</span>
     <p class="eyebrow">Campground</p>
-    <h2>${esc(c.name)}</h2>${c.nw?`<p class="newline"><em class="newtag">New</em> ${c.nw[0]} night${c.nw[0]>1?"s":""} opened up since ${newSince()} (first night ${fmtISO(c.nw[1])})</p>`:""}
+    <h2>${esc(c.name)}</h2>
   </div>
   <div class="dt-body">
     <section class="dsec2"><h3>About this campground</h3><dl class="dlist">
@@ -312,12 +312,8 @@ function pfClick(t,f){const d=t.dataset;
 const CAMP_CHIPS=[["all","All"],["open","Sites open"],["nyr","Not released"],["fcfs","First come"],["full","Booked up"],["closed","Closed"],["info","No info"]];
 const STAY_CHIPS={all:"All",open:"Available",full:"Not available",nyr:"Not released",fcfs:"Walk-in",closed:"Closed",info:"No info"};
 /* Bookable now (the card's Yes / No): a filter row on the Camping map */
-const BKROW=[["all","All"],["Yes","Yes"],["No","No"],["new","New openings"]];   // No = not bookable now for any reason (incl. no information)
-/* New openings: nights that opened up since the previous daily calendar read (cancellations), from data/new-nights.js */
-function newOf(s){const k=String(s.rg||(window.RECGOV_MATCH||{})[s.id]||(/^rg-\d+$/.test(s.id)?s.id:"")).replace(/^rg-/,"");return (window.NEW_NIGHTS||{})[k]||null}
-const newSince=()=>window.NEW_NIGHTS_SINCE?fmtISO(window.NEW_NIGHTS_SINCE):"";
-const newTag=c=>c.nw?`<em class="newtag" title="${c.nw[0]} night${c.nw[0]>1?"s":""} opened up since ${newSince()}">New</em>`:"";
-const F={bk:store.get("atlas.bk","all"),parks:pfLoad("atlas.pf","np"),camps:store.get("atlas.cf","all"),mgr:store.get("atlas.mgr","all"),q:"",cq:""};
+const BKROW=[["all","All"],["Yes","Yes"],["No","No"]];   // No = not bookable now for any reason (incl. no information)
+const F={bk:["all","Yes","No"].includes(store.get("atlas.bk","all"))?store.get("atlas.bk","all"):"all",parks:pfLoad("atlas.pf","np"),camps:store.get("atlas.cf","all"),mgr:store.get("atlas.mgr","all"),q:"",cq:""};
 /* who runs the campground: a second filter row on the Camping map */
 const mgrOf=c=>c.agency==="NPS"?"nps":/State Parks/.test(c.agency||"")?"sp":c.agency==="USFS"?"usfs":c.agency==="BLM"?"blm":/^(USACE|BOR)$/.test(c.agency||"")?"water":"other";
 /* date search: one campsite free for every night of the stay (data/open-nights.js, read from the booking calendars each morning) */
@@ -339,7 +335,7 @@ function nearMe(){const done=(lat,lng,how)=>{F.me={lat,lng,how};F.sort="near";re
   const centre=msg=>{const c=map.getCenter();toast(msg);done(c.lat,c.lng,"map")};
   if(!navigator.geolocation)return centre("Location isn't available here: sorted by distance from the map's centre");
   navigator.geolocation.getCurrentPosition(p=>done(p.coords.latitude,p.coords.longitude,"you"),()=>centre("Location is off: sorted by distance from the map's centre"),{timeout:8000,maximumAge:600000})}
-const campBase=()=>{const q=F.cq.trim().toLowerCase();return camps.filter(c=>(F.mgr==="all"||mgrOf(c)===F.mgr)&&(F.bk==="all"||(F.bk==="new"?!!c.nw:(F.bk==="Yes")===(c.yn==="Yes")))&&campMatch(c,q))};
+const campBase=()=>{const q=F.cq.trim().toLowerCase();return camps.filter(c=>(F.mgr==="all"||mgrOf(c)===F.mgr)&&(F.bk==="all"||(F.bk==="Yes")===(c.yn==="Yes"))&&campMatch(c,q))};
 function campList(){return campBase().filter(c=>F.camps==="all"||keyOf(c)===F.camps).sort((a,b)=>bySort(a,b,(x,y)=>x.name.localeCompare(y.name)))}
 
 /* view settings: Icons or List, and how many per line ("auto" fits the screen) */
@@ -367,8 +363,8 @@ function renderSide(){
     $("#chips").innerHTML=`<h3 class="rowh">${byStay()?"For your dates":"Status today"}</h3>`+`<div class="bubs">`+(byStay()?["all","open","full","nyr","fcfs","closed","info"].map(k=>CAMP_CHIPS.find(c=>c[0]===k)):CAMP_CHIPS).filter(([k])=>!byStay()||(STAY_CHIPS[k]&&(k!=="info"||cnt.info))).map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k===F.camps}">${k!=="all"?`<i style="--s:${STATUS[k][1]}"></i>`:""}${byStay()?STAY_CHIPS[k]:l} <small>${(cnt[k]||0).toLocaleString()}</small></button>`).join("")+`</div>`}
   else $("#chips").innerHTML=pfChips(F.parks,"side");
   $("#datebar").hidden=!isC;if(isC){$("#dN").value=String(F.n);syncDates()}
-  const bk=$("#bkrow");bk.hidden=!isC;if(isC){const n={all:0,Yes:0,No:0,new:0};camps.forEach(c=>{if((F.mgr==="all"||mgrOf(c)===F.mgr)){n.all++;n[c.yn==="Yes"?"Yes":"No"]++;if(c.nw)n.new++}});
-    bk.innerHTML=`<h3 class="rowh">Bookable now</h3><div class="bubs">`+BKROW.map(([k,l])=>`<button type="button" class="chip" data-bk="${k}" aria-pressed="${k===F.bk}">${k!=="all"?`<i style="--s:${k==="new"?"#6ee7b7":k==="Yes"?"#34d399":"#f87171"}"></i>`:""}${l} <small>${n[k].toLocaleString()}</small></button>`).join("")+`</div>`}
+  const bk=$("#bkrow");bk.hidden=!isC;if(isC){const n={all:0,Yes:0,No:0};camps.forEach(c=>{if((F.mgr==="all"||mgrOf(c)===F.mgr)){n.all++;n[c.yn==="Yes"?"Yes":"No"]++}});
+    bk.innerHTML=`<h3 class="rowh">Bookable now</h3><div class="bubs">`+BKROW.map(([k,l])=>`<button type="button" class="chip" data-bk="${k}" aria-pressed="${k===F.bk}">${k!=="all"?`<i style="--s:${k==="Yes"?"#34d399":"#f87171"}"></i>`:""}${l} <small>${n[k].toLocaleString()}</small></button>`).join("")+`</div>`}
   $("#sortrow").innerHTML=`<h3 class="rowh">Sort</h3><div class="bubs"><button type="button" class="chip" data-sort="az" aria-pressed="${F.sort==="az"}">A–Z</button><button type="button" class="chip" data-sort="near" aria-pressed="${F.sort==="near"}">${ico("pin")}Near me</button></div>`;
   const mg=$("#mgr");mg.hidden=!isC;if(isC)mg.innerHTML=`<h3 class="rowh">Managed by</h3><div class="bubs">`+MGR.map(([k,l])=>`<button type="button" class="chip" data-mgr="${k}" aria-pressed="${k===F.mgr}">${l}</button>`).join("")+`</div>`;
   $("#sideView").innerHTML=viewCtl("side");const ul=$("#rows");ul.className="rows "+(VIEW.side.mode==="icons"?"tiles":"lines")+" c"+VIEW.side.cols;ul.innerHTML="";appendRows();
@@ -378,7 +374,7 @@ function tileArt(x){return x.kind==="camp"?`<span class="cdot" style="--s:${stOf
 function rowHTML(x){
   if(VIEW.side.mode==="icons")return `<li><button class="row tile ${visited.has(x.id)?"vis":""}" type="button" data-id="${esc(x.id)}"><span class="tart">${tileArt(x)}</span><span class="tn">${esc(x.short||x.name)}</span>${x.kind==="camp"?`<small style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</small>`:visited.has(x.id)?`<span class="tick" title="Visited">${ico("check")}</span>`:""}</button></li>`;
   if(x.kind==="camp")return `<li><button class="row" type="button" data-id="${esc(x.id)}"><span class="cdot" style="--s:${stOf(x)[1]}">${ico("tent")}</span>
-    <span class="rt"><b>${esc(x.name)}${newTag(x)}</b><small>${esc(x.park||x.region||"")}${F.me&&F.sort==="near"?" · "+Math.round(distTo(x)*0.621)+" mi":""}</small></span><span class="rs" style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</span></button></li>`;
+    <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.park||x.region||"")}${F.me&&F.sort==="near"?" · "+Math.round(distTo(x)*0.621)+" mi":""}</small></span><span class="rs" style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</span></button></li>`;
   return `<li><button class="row ${visited.has(x.id)?"vis":""}" type="button" data-id="${esc(x.id)}">${badge(x)}
     <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.np?"National Park":x.d)} · ${esc(stateLine(x))}${F.me&&F.sort==="near"?" · "+Math.round(distTo(x)*0.621)+" mi":""}</small></span>
     ${visited.has(x.id)?`<span class="tick" title="Visited">${ico("check")}</span>`:favs.has(x.id)?`<span class="tick fav" title="Saved">${ico("heart")}</span>`:""}</button></li>`}
