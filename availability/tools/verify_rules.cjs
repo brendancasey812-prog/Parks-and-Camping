@@ -132,5 +132,14 @@ window.VERIFIED = ${JSON.stringify(out, null, 0).replace(/\},"/g, '},\n"')};
   });
 })();
 `;
+/* safety: never replace the file with one that has far fewer confirmed entries (a partial or mis-loaded run) */
+const confirmed = o => Object.values(o).filter(v => v.rule || v.system || v.closed).length;
+const before = (() => { try { const w = {}; new Function("window", fs.readFileSync(OUT, "utf8").replace(/\(function \(\) \{[\s\S]*$/, ""))(w); return w.VERIFIED || {}; } catch (e) { return {}; } })();
+console.log("loaded " + S.length + " campgrounds; " + todo.length + " with an unconfirmed rule; confirmed now " + confirmed(out) + " (file had " + confirmed(before) + ")");
+if (confirmed(out) < 0.8 * confirmed(before) && !process.env.VERIFY_FORCE) {
+  console.error("NOT WRITTEN: this run confirmed " + confirmed(out) + " rules, the current file has " + confirmed(before) +
+    ". Check the data files loaded above (run from the repo's own checkout, after the day's data files are in place). VERIFY_FORCE=1 overrides.");
+  process.exit(2);
+}
 fs.writeFileSync(OUT, js);
 console.log(`verified: ${todo.length} assumed rules checked, ${Object.values(out).filter(v => v.rule || v.system || v.closed).length} confirmed from official sources, ${left.length} left` + (left.length ? "\n" + left.map(x => "  - " + x).join("\n") : ""));
