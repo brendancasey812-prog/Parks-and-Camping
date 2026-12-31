@@ -1,6 +1,6 @@
 # Internal data tracker
 
-Built 12/30/2026 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
+Built 12/31/2026 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
 
 | Section | Campgrounds |
 |---|---|
@@ -9,7 +9,7 @@ Built 12/30/2026 by `availability/tools/build_tracker.cjs` from the same data as
 | No official page to link (no Book button) | 4 |
 | Live booking calendar not read | 0 |
 | Booking rule not verified or not known | 17 |
-| Booking rule or release time assumed | 123 |
+| Booking rule or release time assumed | 122 |
 | Notes that still need confirming | 31 |
 | Season not published | 1444 |
 | Campsite count missing or sources disagree | 781 |
@@ -81,7 +81,7 @@ None.
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | Booking rule not known |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
 
-## Booking rule or release time assumed (123)
+## Booking rule or release time assumed (122)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -126,7 +126,6 @@ None.
 | Avalanche (`rg-258796`) | Glacier National Park | Recreation.gov: booking window not published |
 | Rising Sun (`rg-10363618`) | Glacier National Park | Recreation.gov: booking window not published |
 | St. Mary (`rg-232492`) | Glacier National Park | Recreation.gov: booking window not published |
-| Mather (`rg-232490`) | Grand Canyon National Park | Recreation.gov: booking window not published |
 | North Rim (`rg-232489`) | Grand Canyon National Park | Recreation.gov: booking window not published |
 | Big Creek Group Camp (`rg-232437`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
 | Cades Cove Group (Gatlinburg) (`rg-232440`) | Great Smoky Mountains National Park | Recreation.gov: booking window not published |
