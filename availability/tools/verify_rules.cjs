@@ -96,6 +96,15 @@ for (const s of todo) {
   else left.push(s.id + " (" + s.agency + "): Recreation.gov sets no window and the agency publishes none; confirm from the park's page or the booking calendar");
 }
 for (const [id, v] of Object.entries(MANUAL)) if (!out[id] && S.some(s => s.id === id)) out[id] = v;
+/* keep earlier confirmations: a campground whose rule the day's data now supplies (calendar-measured windows,
+   release rules) is no longer "unconfirmed", but its confirmed rule and quoted source stay in this file */
+const before = (() => { try { const w = {}; new Function("window", fs.readFileSync(OUT, "utf8").replace(/\(function \(\) \{[\s\S]*$/, ""))(w); return w.VERIFIED || {}; } catch (e) { return {}; } })();
+const todoIds = new Set(todo.map(s => s.id)), onSite = new Set(S.map(s => s.id));
+let kept = 0;
+for (const [id, v] of Object.entries(before)) {
+  if (!onSite.has(id) || out[id] || todoIds.has(id)) continue;
+  out[id] = v; kept++;
+}
 /* campsite counts: campgrounds with none get the number of campsites in their Recreation.gov campsite records */
 const SE0 = window.SEASONS || {};
 let counted = 0;
@@ -108,6 +117,8 @@ for (const s of S) {
   const n = d && (d.total || (d.campsites || []).length);
   if (n > 0) { out[s.id] = Object.assign(out[s.id] || {}, { sites: n, sitesSrc: { t: "Recreation.gov campsite list: " + n + " campsites (read " + MDY(DAY) + ")", u: "https://www.recreation.gov/camping/campgrounds/" + rg } }); counted++; }
 }
+for (const [id, v] of Object.entries(before)) if (v.sites && onSite.has(id) && !(out[id] && out[id].sites))
+  out[id] = Object.assign(out[id] || {}, { sites: v.sites, sitesSrc: v.sitesSrc, ...(v.sitesOverride ? { sitesOverride: true } : {}) });
 for (const [id, [n, t, u]] of Object.entries(SITES_MANUAL)) out[id] = Object.assign(out[id] || {}, { sites: n, sitesOverride: true, sitesSrc: { t, u } });
 console.log("campsite counts filled from Recreation.gov: " + counted + "; read by hand: " + Object.keys(SITES_MANUAL).length);
 const js = `/* Booking rules confirmed from official sources (built ${DAY} by availability/tools/verify_rules.cjs; edit MANUAL there,
@@ -134,8 +145,7 @@ window.VERIFIED = ${JSON.stringify(out, null, 0).replace(/\},"/g, '},\n"')};
 `;
 /* safety: never replace the file with one that has far fewer confirmed entries (a partial or mis-loaded run) */
 const confirmed = o => Object.values(o).filter(v => v.rule || v.system || v.closed).length;
-const before = (() => { try { const w = {}; new Function("window", fs.readFileSync(OUT, "utf8").replace(/\(function \(\) \{[\s\S]*$/, ""))(w); return w.VERIFIED || {}; } catch (e) { return {}; } })();
-console.log("loaded " + S.length + " campgrounds; " + todo.length + " with an unconfirmed rule; confirmed now " + confirmed(out) + " (file had " + confirmed(before) + ")");
+console.log("loaded " + S.length + " campgrounds; " + todo.length + " with an unconfirmed rule; kept " + kept + " earlier confirmations; confirmed now " + confirmed(out) + " (file had " + confirmed(before) + ")");
 if (confirmed(out) < 0.8 * confirmed(before) && !process.env.VERIFY_FORCE) {
   console.error("NOT WRITTEN: this run confirmed " + confirmed(out) + " rules, the current file has " + confirmed(before) +
     ". Check the data files loaded above (run from the repo's own checkout, after the day's data files are in place). VERIFY_FORCE=1 overrides.");
