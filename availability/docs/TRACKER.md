@@ -9,7 +9,7 @@ Built 12/31/2026 by `availability/tools/build_tracker.cjs` from the same data as
 | No official page to link (no Book button) | 4 |
 | Live booking calendar not read | 0 |
 | Booking rule not verified or not known | 17 |
-| Booking rule or release time assumed | 122 |
+| Booking rule or release time assumed | 127 |
 | Notes that still need confirming | 31 |
 | Season not published | 1444 |
 | Campsite count missing or sources disagree | 781 |
@@ -81,7 +81,7 @@ None.
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | Booking rule not known |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
 
-## Booking rule or release time assumed (122)
+## Booking rule or release time assumed (127)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -96,6 +96,7 @@ None.
 | Johns River Road Backcountry Camping (`rg-10323780`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
 | Julian Price (`rg-234037`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
 | Mount Pisgah (`rg-234182`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
+| Peaks of Otter (`rg-233403`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
 | Rock Castle Gorge Backcountry Camping (`rg-10323805`) | Blue Ridge Parkway | Recreation.gov: booking window not published |
 | San Rafael Swinging Bridge (`rg-202133`) | Bureau of Land Management | Recreation.gov: booking window not published |
 | Sharps Creek Recreation Site (`rg-273311`) | Bureau of Land Management | Recreation.gov: booking window not published |
@@ -105,6 +106,7 @@ None.
 | Ocracoke (`rg-232504`) | Cape Hatteras National Seashore | Recreation.gov: booking window not published |
 | Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | No advance booking / rule not known |
 | Camp Greentop (`rg-10386525`) | Catoctin Mountain Park | Recreation.gov: booking window not published |
+| Pyramid Ridge (`rg-10168044`) | Cedar City Field Office (BLM) | Recreation.gov: booking window not published |
 | Holter Dam (`rg-10180083`) | Chain of Lakes (BLM) | Recreation.gov: booking window not published |
 | Holter Lake (`rg-261696`) | Chain of Lakes (BLM) | Recreation.gov: booking window not published |
 | Log Gulch (`rg-10005349`) | Chain of Lakes (BLM) | Recreation.gov: booking window not published |
@@ -170,12 +172,14 @@ None.
 | Deer Flat Boat in (`rg-270421`) | New Hogan Lake (Army Corps) | Recreation.gov: booking window not published |
 | Tuttletown Recreation Area (`rg-234072`) | New Melones Lake (Reclamation) | Recreation.gov: booking window not published |
 | Upper Goodell Group (`rg-234089`) | North Cascades National Park | Recreation.gov: booking window not published |
+| Cavitt Creek Falls Recreation Site (`rg-10060948`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Eagleview Group (`rg-233153`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Lone Pine Group (`rg-233154`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Millpond Pavilion (`rg-233155`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Millpond Recreation Site (`rg-262702`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Rock Creek Pavilion (`rg-233156`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Susan Creek (`rg-251351`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
+| Tyee - Umpqua River (`rg-251353`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Tyee Pavilion (`rg-233157`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Sol Duc Hot Springs Resort (`rg-251906`) | Olympic National Park | Recreation.gov: booking window not published |
 | Taos Junction Group Shelter (`rg-10382453`) | Orilla Verde Recreation Area (BLM) | Recreation.gov: booking window not published |
@@ -184,9 +188,9 @@ None.
 | Price Canyon Recreation Area (`rg-10282557`) | Price Canyon Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Cottonwood Canyon (`rg-10283403`) | Price Field Office (BLM) | Recreation.gov: booking window not published |
 | New Joe's (`rg-10283344`) | Price Field Office (BLM) | Recreation.gov: booking window not published |
+| Camp Pleasant (`rg-10374926`) | Prince William Forest Park | Recreation.gov: booking window not published |
 | Tarpons Roost Cabin (`rg-10355855`) | Salmon Field Office (BLM) | Recreation.gov: booking window not published |
 | Clover Springs (`rg-10311487`) | Salt Lake Field Office (BLM) | Recreation.gov: booking window not published |
-| Simpson Springs (`rg-256892`) | Salt Lake Field Office (BLM) | Recreation.gov: booking window not published |
 | Buckhorn Draw (`rg-10283369`) | San Rafael Swell Recreation Area (BLM) | Recreation.gov: booking window not published |
 | South Temple Wash (`rg-10283414`) | San Rafael Swell Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Temple Mountain Townsite (`rg-10283358`) | San Rafael Swell Recreation Area (BLM) | Recreation.gov: booking window not published |
@@ -206,6 +210,7 @@ None.
 | Mount Prindle (`rg-10325252`) | White Mountains National Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Ophir Creek (`rg-10325266`) | White Mountains National Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Esker Stream Cabin (`rg-10075403`) | Wrangell - St Elias National Park & Preserve | Recreation.gov: booking window not published |
+| Big Pines (`rg-250985`) | Yakima River Canyon (BLM) | Recreation.gov: booking window not published |
 | Grant Village (`rg-10400828`) | Yellowstone National Park | Recreation.gov: booking window not published |
 
 ## Notes that still need confirming (31)
