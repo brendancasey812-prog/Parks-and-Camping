@@ -68,6 +68,9 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   `availability/data/towns.js` (`tools/build_towns.cjs`: nearest town from USGS GNIS), `availability/data/links.js`,
   `availability/data/fs-open.js` (`tools/build_fs_open.cjs`: Forest Service seasons and campsite counts from the Forest
   Service's own recreation data at apps.fs.usda.gov, since www.fs.usda.gov refuses automated reads; fills gaps only, quoted).
+  `availability/data/page-facts.js` (`tools/build_page_facts.cjs`: seasons and campsite counts stated on each BLM campground's
+  own blm.gov page, from `tools/sources/page-facts-urls.json`; strict, gaps only, quoted). nps.gov campground pages load
+  their details from the NPS API, so national parks need a valid NPS key (developer.nps.gov network secret).
   `availability/data/nps-extra.js` (`tools/build_nps_extra.cjs` from `tools/sources/nps-campgrounds.tsv`): national park
   campgrounds Recreation.gov doesn't list (first-come, or booked through a concessioner), read from each park's nps.gov
   pages; pins are approximate (on the named lake/creek inside the park boundary, or the park).
