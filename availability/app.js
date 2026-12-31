@@ -110,7 +110,7 @@ function splitName(park) {
   const m = park.match(/^(.*?)\s*(\([^)]*\))?$/), base = m[1], extra = m[2] ? " " + m[2] : "";
   for (const [full, ab] of DES) if (base.endsWith(" " + full)) return { name: base.slice(0, -full.length - 1) + extra, des: ab };
   for (const [rx, ab] of AGENCY_DES) if (rx.test(park)) return { name: park.replace(/\s*\((?:BLM|Army Corps|Reclamation|Oregon State Parks)\)$/, ""), des: ab };
-  if (/Management Unit$/.test(park)) return { name: park, des: "NF" };
+  if (/Management Unit$|National Grasslands?$|National Tallgrass Prairie$|National Scenic Area$| NFs?\b| Ng$|^USFS$/i.test(park)) return { name: park, des: "NF" };   // Forest Service units that aren't named "Forest"
   return { name: park, des: /forest/i.test(park) ? "NF" : /state park/i.test(park) ? "SP" : park.startsWith("All ") ? "All" : "" };   // statewide "All …" rows
 }
 const desOf = park => splitName(park).des;

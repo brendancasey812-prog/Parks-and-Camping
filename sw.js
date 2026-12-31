@@ -1,5 +1,5 @@
 // Offline-first cache so the map and app load instantly on repeat visits (and with no connection).
-const V="parks-v129";
+const V="parks-v130";
 // map tiles never change between versions: they live in their own caches, which an update keeps
 const TILES="parks-tiles-v1",USGS="parks-usgs-v1",USGS_MAX=4000;
 const CORE=["./","index.html","saved.js","data/parks.js","data/details.js","data/passes.js","data/geo.js","vendor/leaflet.js","vendor/leaflet.css","vendor/topojson-client.min.js",

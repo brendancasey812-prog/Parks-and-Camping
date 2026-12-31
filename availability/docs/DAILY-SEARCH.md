@@ -141,6 +141,8 @@ and run python3 -I tools/yose_history.py tools/sources/yosemite/Campgrounds.csv 
 The site uses it for the usual season (median and range) until NPS posts a year's dates on campgrounds.htm, then the posted dates win.
 
 ## Bookable today (Recreation.gov), refreshed every run
+Forest Service seasons and campsite counts: `node availability/tools/build_fs_open.cjs <today>` (repo root, about a minute) re-reads the Forest Service's own recreation data (apps.fs.usda.gov) and rewrites `data/fs-open.js` for Forest Service campgrounds that have no season or count. Commit it daily.
+
 After the release readings: `python3 -I tools/bookable_now.py tools/readings/<today>.jsonl data/bookable.js <today> data/open-nights.js` (about 30 minutes now that Forest Service and BLM campgrounds are nationwide). It also writes `data/open-nights.js` (free nights per campground, for the Atlas date search): commit it with `bookable.js` every day.
 Then record each campground's season as its calendar shows it: `python3 -I tools/observed_seasons.py data/bookable.js data/observed.js <today>`.
 - It keeps, per campground and calendar year (2027, 2028 and on), the first and last nights open for reservations. Ranges only widen; nothing is removed.

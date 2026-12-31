@@ -65,7 +65,9 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 
 - Data overlays (generated; edit the tool, not the file): `availability/data/verified.js` (`tools/verify_rules.cjs`:
   booking rules, closures and campsite counts confirmed from official pages, each with its quoted sentence),
-  `availability/data/towns.js` (`tools/build_towns.cjs`: nearest town from USGS GNIS), `availability/data/links.js`.
+  `availability/data/towns.js` (`tools/build_towns.cjs`: nearest town from USGS GNIS), `availability/data/links.js`,
+  `availability/data/fs-open.js` (`tools/build_fs_open.cjs`: Forest Service seasons and campsite counts from the Forest
+  Service's own recreation data at apps.fs.usda.gov, since www.fs.usda.gov refuses automated reads; fills gaps only, quoted).
   `availability/data/nps-extra.js` (`tools/build_nps_extra.cjs` from `tools/sources/nps-campgrounds.tsv`): national park
   campgrounds Recreation.gov doesn't list (first-come, or booked through a concessioner), read from each park's nps.gov
   pages; pins are approximate (on the named lake/creek inside the park boundary, or the park).
