@@ -1,25 +1,29 @@
 # Internal data tracker
 
-Built 12/31/2026 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
+Built 01/01/2027 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
 
 | Section | Campgrounds |
 |---|---|
 | Map location doesn't match the row | 0 |
-| Alerts that have ended | 0 |
+| Alerts that have ended | 3 |
 | No official page to link (no Book button) | 4 |
-| Live booking calendar not read | 0 |
+| Live booking calendar not read | 1 |
 | Booking rule not verified or not known | 17 |
-| Booking rule or release time assumed | 127 |
+| Booking rule or release time assumed | 125 |
 | Notes that still need confirming | 31 |
-| Season not published | 1444 |
-| Campsite count missing or sources disagree | 781 |
+| Season not published | 1233 |
+| Campsite count missing or sources disagree | 662 |
 | Nearest town missing or generic | 32 |
 
-## Work these first (17)
+## Work these first (21)
 Wrong locations, ended alerts and unread calendars, then assumed rules at campgrounds with a release in the next 60 days.
 
 | Campground | Park | Issue |
 |---|---|---|
+| Buckeye Flat (`nps-sequoia-kings-canyon-national-parks-buckeye-flat`) | Sequoia & Kings Canyon National Parks | Construction 01/01/2026 – 12/31/2026 has ended: "Reopening Date To Be Determined Due to Past Storm Damage (01/01/2026 – 12/31/2026): Buckey…" |
+| Cuyler Harbor (`nps-channel-islands-national-park-san-miguel-island-cuyler-harbor`) | Channel Islands National Park (San Miguel Island) | Construction 01/01/2026 – 12/31/2026 has ended: "San Miguel Island Closure (01/01/2026 – 12/31/2026): All trails and facilities on San Migu…" |
+| Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | Construction 01/01/2026 – 12/31/2026 has ended: "2026 Campground Closure (01/01/2026 – 12/31/2026): Juniper Lake Campground will remain clo…" |
+| Pyramid Lake - Los Alamos (`rg-233283`) | Angeles National Forest | Calendar read failed |
 | Azalea (`seki-azalea`) | Sequoia & Kings Canyon National Parks | Summer is reservation-only; release rule not verified. |
 | Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
@@ -42,9 +46,13 @@ Wrong locations, ended alerts and unread calendars, then assumed rules at campgr
 
 None.
 
-## Alerts that have ended (0)
+## Alerts that have ended (3)
 
-None.
+| Campground | Park | Detail |
+|---|---|---|
+| Cuyler Harbor (`nps-channel-islands-national-park-san-miguel-island-cuyler-harbor`) | Channel Islands National Park (San Miguel Island) | Construction 01/01/2026 – 12/31/2026 has ended: "San Miguel Island Closure (01/01/2026 – 12/31/2026): All trails and facilities on San Migu…" |
+| Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | Construction 01/01/2026 – 12/31/2026 has ended: "2026 Campground Closure (01/01/2026 – 12/31/2026): Juniper Lake Campground will remain clo…" |
+| Buckeye Flat (`nps-sequoia-kings-canyon-national-parks-buckeye-flat`) | Sequoia & Kings Canyon National Parks | Construction 01/01/2026 – 12/31/2026 has ended: "Reopening Date To Be Determined Due to Past Storm Damage (01/01/2026 – 12/31/2026): Buckey…" |
 
 ## No official page to link (no Book button) (4)
 
@@ -55,9 +63,11 @@ None.
 | Temple Moutain Campground West (`rg-257030`) | Bureau of Land Management | No Book button or official page: Recreation.gov page 257030 does not open and RIDB lists no page for it or its area |
 | South Shore Group Sites (`rg-233237`) | Ochoco National Forest & Crooked River National Grassland | No Book button or official page: Recreation.gov page 233237 does not open and RIDB lists no page for it or its area |
 
-## Live booking calendar not read (0)
+## Live booking calendar not read (1)
 
-None.
+| Campground | Park | Detail |
+|---|---|---|
+| Pyramid Lake - Los Alamos (`rg-233283`) | Angeles National Forest | Calendar read failed |
 
 ## Booking rule not verified or not known (17)
 
@@ -81,7 +91,7 @@ None.
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | Booking rule not known |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
 
-## Booking rule or release time assumed (127)
+## Booking rule or release time assumed (125)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -102,7 +112,6 @@ None.
 | Sharps Creek Recreation Site (`rg-273311`) | Bureau of Land Management | Recreation.gov: booking window not published |
 | Hatch Point (`rg-10362409`) | Canyon Rims (BLM) | Recreation.gov: booking window not published |
 | Windwhistle (`rg-10362485`) | Canyon Rims (BLM) | Recreation.gov: booking window not published |
-| Frisco (`rg-251430`) | Cape Hatteras National Seashore | Recreation.gov: booking window not published |
 | Ocracoke (`rg-232504`) | Cape Hatteras National Seashore | Recreation.gov: booking window not published |
 | Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | No advance booking / rule not known |
 | Camp Greentop (`rg-10386525`) | Catoctin Mountain Park | Recreation.gov: booking window not published |
@@ -114,8 +123,6 @@ None.
 | Red Creek Group Site (`rg-234056`) | Curecanti National Recreation Area | Recreation.gov: booking window not published |
 | Galbraith Lake (`rg-10322643`) | Dalton Highway (BLM) | Recreation.gov: booking window not published |
 | Middle Delaware National Scenic & Recreational River Primitive Campsites (`rg-10174884`) | Delaware Water Gap National Recreation Area | Recreation.gov: booking window not published |
-| Rivers Bend Group (`rg-258706`) | Delaware Water Gap National Recreation Area | Recreation.gov: booking window not published |
-| Valley View Group (`rg-274471`) | Delaware Water Gap National Recreation Area | Recreation.gov: booking window not published |
 | Swasey's Beach (`rg-10282572`) | Desolation Canyon (BLM) | Recreation.gov: booking window not published |
 | Red Mountain (`rg-261804`) | Dillion (BLM) | Recreation.gov: booking window not published |
 | Trapper Springs (`rg-261802`) | Dillion (BLM) | Recreation.gov: booking window not published |
@@ -140,9 +147,9 @@ None.
 | Devil's Elbow (`rg-272276`) | Hauser Lake (BLM) | Recreation.gov: booking window not published |
 | White Sandy (`rg-261822`) | Hauser Lake (BLM) | Recreation.gov: booking window not published |
 | Hyatt Lake Recreation Area (`rg-250031`) | Hyatt Reservoir (BLM) | Recreation.gov: booking window not published |
-| Indian Creek (`rg-272246`) | Indian Creek Recreation Area (BLM) | Recreation.gov: booking window not published |
 | John Day River Basin Developed (`rg-10317439`) | John Day Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Fure's Cabin (`rg-232469`) | Katmai National Park & Preserve | Recreation.gov: booking window not published |
+| Burro Creek (`rg-10000305`) | Kingman Field Office (BLM) | Recreation.gov: booking window not published |
 | Chilkoot Trail Camping Permits (`rg-10382456`) | Klondike Gold Rush National Historical Park | Recreation.gov: booking window not published |
 | Pumphouse Recreation Area (`rg-261786`) | Kremmling Recreation Management Area (BLM) | Recreation.gov: booking window not published |
 | Radium Recreation Area (`rg-262815`) | Kremmling Recreation Management Area (BLM) | Recreation.gov: booking window not published |
@@ -159,6 +166,7 @@ None.
 | Elkhorn Valley Recreation Site (`rg-273354`) | Little North Santiam River (BLM) | Recreation.gov: booking window not published |
 | Loon Lake Recreation Site (`rg-234076`) | Loon Lake Recreation Site (BLM) | Recreation.gov: booking window not published |
 | Maple Springs (`rg-232468`) | Mammoth Cave National Park | Recreation.gov: booking window not published |
+| Rabbit Valley (`rg-10227416`) | McInnis Canyons National Conservation Area (BLM) | Recreation.gov: booking window not published |
 | Bushay Recreation Area (`rg-233437`) | Mendocino Lake (Army Corps) | Recreation.gov: booking window not published |
 | Chekaka Recreation Area Lake Mendocino (`rg-233708`) | Mendocino Lake (Army Corps) | Recreation.gov: booking window not published |
 | Kyen Campground and Oak Grove Day Use Area (`rg-233532`) | Mendocino Lake (Army Corps) | Recreation.gov: booking window not published |
@@ -170,7 +178,6 @@ None.
 | Edson Creek (Or) (`rg-249989`) | Myrtlewood Field Office (BLM) | Recreation.gov: booking window not published |
 | Elk Bend Recreation Site (`rg-262764`) | Nestucca River Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Deer Flat Boat in (`rg-270421`) | New Hogan Lake (Army Corps) | Recreation.gov: booking window not published |
-| Tuttletown Recreation Area (`rg-234072`) | New Melones Lake (Reclamation) | Recreation.gov: booking window not published |
 | Upper Goodell Group (`rg-234089`) | North Cascades National Park | Recreation.gov: booking window not published |
 | Cavitt Creek Falls Recreation Site (`rg-10060948`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
 | Eagleview Group (`rg-233153`) | North Umpqua Wild and Scenic River (BLM) | Recreation.gov: booking window not published |
@@ -184,6 +191,7 @@ None.
 | Sol Duc Hot Springs Resort (`rg-251906`) | Olympic National Park | Recreation.gov: booking window not published |
 | Taos Junction Group Shelter (`rg-10382453`) | Orilla Verde Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Crossroads (`rg-274288`) | Parker Strip Recreation Area (BLM) | Recreation.gov: booking window not published |
+| Penitente Canyon (`rg-261713`) | Penitente Canyon (BLM) | Recreation.gov: booking window not published |
 | Placerita Canyon Group Camp (`sp-placerita-canyon-state-park-placerita-canyon-group-camp`) | Placerita Canyon State Park | No advance booking / rule not known |
 | Price Canyon Recreation Area (`rg-10282557`) | Price Canyon Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Cottonwood Canyon (`rg-10283403`) | Price Field Office (BLM) | Recreation.gov: booking window not published |
@@ -191,11 +199,11 @@ None.
 | Camp Pleasant (`rg-10374926`) | Prince William Forest Park | Recreation.gov: booking window not published |
 | Tarpons Roost Cabin (`rg-10355855`) | Salmon Field Office (BLM) | Recreation.gov: booking window not published |
 | Clover Springs (`rg-10311487`) | Salt Lake Field Office (BLM) | Recreation.gov: booking window not published |
+| Simpson Springs (`rg-256892`) | Salt Lake Field Office (BLM) | Recreation.gov: booking window not published |
 | Buckhorn Draw (`rg-10283369`) | San Rafael Swell Recreation Area (BLM) | Recreation.gov: booking window not published |
 | South Temple Wash (`rg-10283414`) | San Rafael Swell Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Temple Mountain Townsite (`rg-10283358`) | San Rafael Swell Recreation Area (BLM) | Recreation.gov: booking window not published |
 | Circle X Ranch group camp (`nps-santa-monica-mountains-national-recreation-area-circle-x-ranch-group-camp`) | Santa Monica Mountains National Recreation Area | Recreation.gov: booking window not published |
-| Big Meadows - Shenandoah (`rg-232459`) | Shenandoah National Park | Recreation.gov: booking window not published |
 | Loft Mountain (`rg-232433`) | Shenandoah National Park | Recreation.gov: booking window not published |
 | Mathews Arm (`rg-232432`) | Shenandoah National Park | Recreation.gov: booking window not published |
 | South Manitou Group (`rg-232456`) | Sleeping Bear Dunes National Lakeshore | Recreation.gov: booking window not published |
@@ -249,22 +257,16 @@ None.
 | Upper Pines (`yose-upper-pines`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 | Wawona (`yose-wawona`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 
-## Season not published (1444)
+## Season not published (1233)
 
 | Campground | Park | Detail |
 |---|---|---|
 | Wildwood Stables (`npsx-acad-wildwood-stables`) | Acadia National Park | No season for 2027 |
 | Crowley Lake (`rg-10007462`) | Alabama Hills (BLM) | No season for 2027 |
 | Pleasant Valley Pit (`rg-14902`) | Alabama Hills (BLM) | No season for 2027 |
-| Handsome Lake Boat Access (`rg-10165350`) | Allegheny National Forest | No season for 2027 |
-| Hooks Brook Boat Access (`rg-10165365`) | Allegheny National Forest | No season for 2027 |
-| Hopewell Boat Access (`rg-10165370`) | Allegheny National Forest | No season for 2027 |
-| Kelly Pines (`rg-261792`) | Allegheny National Forest | No season for 2027 |
-| Minister Creek Campground and Trailhead (`rg-10165465`) | Allegheny National Forest | No season for 2027 |
-| Morrison Boat Access (`rg-10165475`) | Allegheny National Forest | No season for 2027 |
-| Pine Grove Boat Access (`rg-10165540`) | Allegheny National Forest | No season for 2027 |
 | Twin Lakes (`rg-232128`) | Allegheny National Forest | No season for 2027 |
 | Chilao - Manzanita Loop (`rg-10370456`) | Angeles National Forest | No season for 2027 |
+| Pyramid Lake - Los Alamos (`rg-233283`) | Angeles National Forest | No season for 2027 |
 | Sawmill (`rg-270841`) | Angeles National Forest | No season for 2027 |
 | Southfork (`rg-243249`) | Angeles National Forest | No season for 2027 |
 | Streamside (`rg-243255`) | Angeles National Forest | No season for 2027 |
@@ -312,7 +314,6 @@ None.
 | Miners Gulch (`rg-234230`) | Ashley National Forest | No season for 2027 |
 | Navajo Cliffs (`rg-234122`) | Ashley National Forest | No season for 2027 |
 | Oaks Park (`rg-236578`) | Ashley National Forest | No season for 2027 |
-| Stateline Cove (`rg-236561`) | Ashley National Forest | No season for 2027 |
 | Willows (`rg-236563`) | Ashley National Forest | No season for 2027 |
 | Sage Creek (`rg-258630`) | Badlands National Park | No season for 2027 |
 | San Joaquin River Gorge Camping (`rg-10393446`) | Bakersfield Field Office (BLM) | No season for 2027 |
@@ -324,10 +325,8 @@ None.
 | Doney Cabin (`rg-234376`) | Beaverhead-Deerlodge National Forest | No season for 2027 |
 | East Fork (`rg-10250524`) | Beaverhead-Deerlodge National Forest | No season for 2027 |
 | Hilltop (`rg-10169615`) | Beaverhead-Deerlodge National Forest | No season for 2027 |
-| Racetrack (`rg-10250629`) | Beaverhead-Deerlodge National Forest | No season for 2027 |
 | Riverview (`rg-10169617`) | Beaverhead-Deerlodge National Forest | No season for 2027 |
 | Spillway (`rg-10250684`) | Beaverhead-Deerlodge National Forest | No season for 2027 |
-| Stony Creek (`rg-10250694`) | Beaverhead-Deerlodge National Forest | No season for 2027 |
 | Toll Mountain (`rg-234917`) | Beaverhead-Deerlodge National Forest | No season for 2027 |
 | West Fork Madison (`rg-10169448`) | Beaverhead-Deerlodge National Forest | No season for 2027 |
 | Dayboard 9 (`rg-10094054`) | Bighorn Canyon National Recreation Area | No season for 2027 |
@@ -369,7 +368,6 @@ None.
 | Big Roaring River Lake (`rg-238051`) | Boise National Forest | No season for 2027 |
 | Grayback Campground and Group Sites - Reserve (`rg-251141`) | Boise National Forest | No season for 2027 |
 | Kirkham (`rg-232313`) | Boise National Forest | No season for 2027 |
-| Ninemeyer (`rg-238082`) | Boise National Forest | No season for 2027 |
 | Pine Campground Boat Ramp (`rg-251026`) | Boise National Forest | No season for 2027 |
 | Rainbow Point (`rg-232087`) | Boise National Forest | No season for 2027 |
 | Sawtooth National Forest - Grandjean (`rg-238084`) | Boise National Forest | No season for 2027 |
@@ -386,7 +384,6 @@ None.
 | Agency Creek (`rg-202101`) | Bureau of Land Management | No season for 2027 |
 | Aguirre Spring Recreation Area and (`rg-210613`) | Bureau of Land Management | No season for 2027 |
 | Aholul Group (`rg-14807`) | Bureau of Land Management | No season for 2027 |
-| Atlantic City (Lander) #14702 (`rg-14702`) | Bureau of Land Management | No season for 2027 |
 | Bennett Creek (`rg-14703`) | Bureau of Land Management | No season for 2027 |
 | Big Cottonwood (`rg-15050`) | Bureau of Land Management | No season for 2027 |
 | Birch Creek (Leadore) (`rg-202102`) | Bureau of Land Management | No season for 2027 |
@@ -403,7 +400,6 @@ None.
 | Corral Creek (`rg-14704`) | Bureau of Land Management | No season for 2027 |
 | Cottonwood Creek (`rg-14640`) | Bureau of Land Management | No season for 2027 |
 | Cowboy Camp (`rg-255279`) | Bureau of Land Management | No season for 2027 |
-| Datil Well Recreation Area (`rg-1838`) | Bureau of Land Management | No season for 2027 |
 | Deer Creek (`rg-202205`) | Bureau of Land Management | No season for 2027 |
 | Dewey Bridge (`rg-202146`) | Bureau of Land Management | No season for 2027 |
 | Divide Bridge (`rg-261818`) | Bureau of Land Management | No season for 2027 |
@@ -412,7 +408,6 @@ None.
 | Dugway (`rg-202231`) | Bureau of Land Management | No season for 2027 |
 | Dutch Joe (`rg-262640`) | Bureau of Land Management | No season for 2027 |
 | Eagle (`rg-14534`) | Bureau of Land Management | No season for 2027 |
-| Egin Lakes Campground/Day Use Area (`rg-15045`) | Bureau of Land Management | No season for 2027 |
 | Equestrian (Clovis) (`rg-14808`) | Bureau of Land Management | No season for 2027 |
 | Equestrian (Green River) (`rg-256945`) | Bureau of Land Management | No season for 2027 |
 | Five Mile (`rg-14536`) | Bureau of Land Management | No season for 2027 |
@@ -463,7 +458,6 @@ None.
 | Slate Creek (`rg-14716`) | Bureau of Land Management | No season for 2027 |
 | Small Vehicle (`rg-261706`) | Bureau of Land Management | No season for 2027 |
 | Sourdough Creek (`rg-14550`) | Bureau of Land Management | No season for 2027 |
-| Starr Spring (`rg-257158`) | Bureau of Land Management | No season for 2027 |
 | Stateline (`rg-261735`) | Bureau of Land Management | No season for 2027 |
 | Sweetwater Guard Station (`rg-272295`) | Bureau of Land Management | No season for 2027 |
 | T.K. Jones Campground and Boat Launch (`rg-201883`) | Bureau of Land Management | No season for 2027 |
@@ -498,7 +492,6 @@ None.
 | Long Point Cabin Camp (`rg-233333`) | Cape Lookout National Seashore | No season for 2027 |
 | North Core Banks - Beach Camping (`rg-10318296`) | Cape Lookout National Seashore | No season for 2027 |
 | South Core Banks -- Beach Camping (`rg-10121051`) | Cape Lookout National Seashore | No season for 2027 |
-| Al Taylor Cabin (`rg-250038`) | Caribou-Targhee National Forest | No season for 2027 |
 | Big Springs Grp. Area - Island Park (`rg-234576`) | Caribou-Targhee National Forest | No season for 2027 |
 | Blowout (`rg-238999`) | Caribou-Targhee National Forest | No season for 2027 |
 | Box Canyon (`rg-239002`) | Caribou-Targhee National Forest | No season for 2027 |
@@ -520,35 +513,16 @@ None.
 | Lake Sinclair (`rg-10322686`) | Chattahoochee-Oconee National Forest | No season for 2027 |
 | Lake Winfield Scott Recreation Area (`rg-234469`) | Chattahoochee-Oconee National Forest | No season for 2027 |
 | Oconee River (`rg-10322742`) | Chattahoochee-Oconee National Forest | No season for 2027 |
-| Emily Lake Recreation Area (`rg-249582`) | Chequamegon-Nicolet NF | No season for 2027 |
 | Horseshoe Lake (`rg-10341430`) | Chequamegon-Nicolet NF | No season for 2027 |
 | Lake Three (`rg-234095`) | Chequamegon-Nicolet NF | No season for 2027 |
 | Mineral Lake (`rg-234093`) | Chequamegon-Nicolet NF | No season for 2027 |
 | North Twin Lake Recreation Area (`rg-249587`) | Chequamegon-Nicolet NF | No season for 2027 |
-| Perch Lake Recreation Area (`rg-249604`) | Chequamegon-Nicolet NF | No season for 2027 |
-| Smith Rapids (`rg-233773`) | Chequamegon-Nicolet NF | No season for 2027 |
-| Smith Rapids Pavilion (`rg-233922`) | Chequamegon-Nicolet NF | No season for 2027 |
-| Stevens Lake (`rg-10238157`) | Chequamegon-Nicolet NF | No season for 2027 |
-| West Point Recreation Area (`rg-249596`) | Chequamegon-Nicolet NF | No season for 2027 |
-| Big Oak Cove (`rg-10158643`) | Cherokee National Forest | No season for 2027 |
-| Birch Branch (`rg-10158648`) | Cherokee National Forest | No season for 2027 |
 | Dam Creek Walk-In Campground and Picnic Area (`rg-240629`) | Cherokee National Forest | No season for 2027 |
-| Davis Branch (`rg-10158708`) | Cherokee National Forest | No season for 2027 |
 | Donley Cabin (`rg-234139`) | Cherokee National Forest | No season for 2027 |
-| Holder Cove (`rg-10158728`) | Cherokee National Forest | No season for 2027 |
-| Holly Flats (`rg-10158733`) | Cherokee National Forest | No season for 2027 |
 | Houston Valley (`rg-122991`) | Cherokee National Forest | No season for 2027 |
-| Jacobs Creek (`rg-10128487`) | Cherokee National Forest | No season for 2027 |
-| Jake Best (`rg-10158748`) | Cherokee National Forest | No season for 2027 |
 | Lost Corral Horse Camp (`rg-10158773`) | Cherokee National Forest | No season for 2027 |
 | McNabb Creek Group (`rg-232216`) | Cherokee National Forest | No season for 2027 |
 | North River (`rg-10158793`) | Cherokee National Forest | No season for 2027 |
-| Old Forge (`rg-10158798`) | Cherokee National Forest | No season for 2027 |
-| Rough Ridge (`rg-10158837`) | Cherokee National Forest | No season for 2027 |
-| Round Mountain (`rg-10158842`) | Cherokee National Forest | No season for 2027 |
-| Spivey Cove (`rg-10158862`) | Cherokee National Forest | No season for 2027 |
-| State Line (`rg-10158872`) | Cherokee National Forest | No season for 2027 |
-| Thunder Rock (`rg-251938`) | Cherokee National Forest | No season for 2027 |
 | Bald Eagle Island Hiker-Biker Campsite (`rg-251585`) | Chesapeake & Ohio Canal National Historical Park | No season for 2027 |
 | Big Woods Hiker-Biker Overnight (Hbo) Campsite (`rg-251584`) | Chesapeake & Ohio Canal National Historical Park | No season for 2027 |
 | Cacapon Junction Hiker-Biker Overnight (Hbo) Campsite (`rg-251586`) | Chesapeake & Ohio Canal National Historical Park | No season for 2027 |
@@ -583,8 +557,6 @@ None.
 | Buckhorn Campground Loop a (`rg-10071707`) | Chickasaw National Recreation Area | No season for 2027 |
 | Buckhorn Campground Loop B (`rg-10151807`) | Chickasaw National Recreation Area | No season for 2027 |
 | Cass Lake Loop (`rg-233140`) | Chippewa National Forest | No season for 2027 |
-| East Seelye Bay (`rg-10191070`) | Chippewa National Forest | No season for 2027 |
-| Stony Point (`rg-231999`) | Chippewa National Forest | No season for 2027 |
 | Tamarack Point (`rg-249536`) | Chippewa National Forest | No season for 2027 |
 | Webster Lake (`rg-10191115`) | Chippewa National Forest | No season for 2027 |
 | Bertha Creek (Hope) (`rg-10165135`) | Chugach National Forest | No season for 2027 |
@@ -597,24 +569,19 @@ None.
 | Primrose (`rg-10165561`) | Chugach National Forest | No season for 2027 |
 | Black Kettle (`rg-253589`) | Cibola National Forest and Grasslands | No season for 2027 |
 | Bosque (`rg-253603`) | Cibola National Forest and Grasslands | No season for 2027 |
-| Coal Mine (`rg-231886`) | Cibola National Forest and Grasslands | No season for 2027 |
 | East Bluff #1 - Lake McClellan (`rg-253635`) | Cibola National Forest and Grasslands | No season for 2027 |
 | Fourth of July (Recreation.gov 253557) (`rg-253557`) | Cibola National Forest and Grasslands | No season for 2027 |
 | McDowell (`rg-253578`) | Cibola National Forest and Grasslands | No season for 2027 |
-| McGaffey (`rg-253529`) | Cibola National Forest and Grasslands | No season for 2027 |
 | Mills Canyon (`rg-10409886`) | Cibola National Forest and Grasslands | No season for 2027 |
 | Mills Canyon Rim (`rg-253552`) | Cibola National Forest and Grasslands | No season for 2027 |
 | Mills Rim (`rg-10409899`) | Cibola National Forest and Grasslands | No season for 2027 |
-| New Canyon (`rg-253563`) | Cibola National Forest and Grasslands | No season for 2027 |
 | Red Cloud (`rg-253634`) | Cibola National Forest and Grasslands | No season for 2027 |
 | Spring Creek (`rg-253592`) | Cibola National Forest and Grasslands | No season for 2027 |
 | Water Canyon Group (`rg-253610`) | Cibola National Forest and Grasslands | No season for 2027 |
 | City of Rocks (`rg-258595`) | City of Rocks National Reserve | No season for 2027 |
 | White Sands (`rg-249962`) | Clearwater National Forest | No season for 2027 |
-| Bobcat Meadow (Recreation.gov 242461) (`rg-242461`) | Cleveland National Forest | No season for 2027 |
 | Boulder Oaks Eqst (`rg-231948`) | Cleveland National Forest | No season for 2027 |
 | Cibbets Flat (`rg-242464`) | Cleveland National Forest | No season for 2027 |
-| Corral Canyon (Recreation.gov 242467) (`rg-242467`) | Cleveland National Forest | No season for 2027 |
 | Falcon Group (`rg-231947`) | Cleveland National Forest | No season for 2027 |
 | Indian Flats (`rg-242482`) | Cleveland National Forest | No season for 2027 |
 | Wildomar (`rg-242500`) | Cleveland National Forest | No season for 2027 |
@@ -622,7 +589,6 @@ None.
 | Chavez Crossing (`rg-232143`) | Coconino National Forest Recreation | No season for 2027 |
 | Double Springs (`rg-264779`) | Coconino National Forest Recreation | No season for 2027 |
 | Forked Pine (Recreation.gov 264732) (`rg-264732`) | Coconino National Forest Recreation | No season for 2027 |
-| Knoll Lake (`rg-264724`) | Coconino National Forest Recreation | No season for 2027 |
 | Lockett Meadow (`rg-264749`) | Coconino National Forest Recreation | No season for 2027 |
 | Pinegrove (`rg-232147`) | Coconino National Forest Recreation | No season for 2027 |
 | Colusa-Sacramento River (`sp-colusa-sacramento-river-state-recreation-area-colusa-sacramento-river`) | Colusa-Sacramento River State Recreation Area | No season for 2027 |
@@ -630,28 +596,21 @@ None.
 | Beth Lake (`rg-10364846`) | Colville National Forest | No season for 2027 |
 | Big Meadow (`rg-10381020`) | Colville National Forest | No season for 2027 |
 | Canyon Creek (`rg-10381037`) | Colville National Forest | No season for 2027 |
-| Crawfish Lake (`rg-10373422`) | Colville National Forest | No season for 2027 |
 | Crescent Lake (`rg-10405307`) | Colville National Forest | No season for 2027 |
 | Davis Lake (`rg-10405311`) | Colville National Forest | No season for 2027 |
-| Deer Creek Forest Camp (`rg-10378377`) | Colville National Forest | No season for 2027 |
-| Ferry Lake (`rg-10378385`) | Colville National Forest | No season for 2027 |
 | Kerr (`rg-10364920`) | Colville National Forest | No season for 2027 |
 | Lake Ellen East (`rg-10381056`) | Colville National Forest | No season for 2027 |
 | Lake Ellen West (`rg-10381068`) | Colville National Forest | No season for 2027 |
 | Little Twin Lakes (`rg-10381074`) | Colville National Forest | No season for 2027 |
-| Long Lake (`rg-10378395`) | Colville National Forest | No season for 2027 |
 | Lost Lake (`rg-10364954`) | Colville National Forest | No season for 2027 |
-| Oriole (`rg-10364992`) | Colville National Forest | No season for 2027 |
 | Pierre Lake (`rg-10405323`) | Colville National Forest | No season for 2027 |
 | Salmon Meadows (`rg-10365011`) | Colville National Forest | No season for 2027 |
 | Sherman Overlook (`rg-10405359`) | Colville National Forest | No season for 2027 |
 | Sugarloaf (`rg-10365026`) | Colville National Forest | No season for 2027 |
-| Swan Lake (`rg-10378408`) | Colville National Forest | No season for 2027 |
 | Ten Mile (`rg-10378371`) | Colville National Forest | No season for 2027 |
 | Trout Lake (`rg-10381092`) | Colville National Forest | No season for 2027 |
 | Camp Rucker Group Site (`rg-233227`) | Coronado National Forest | No season for 2027 |
 | Peppersauce (`rg-233222`) | Coronado National Forest | No season for 2027 |
-| Upper Hospital Flat Group Site (`rg-233398`) | Coronado National Forest | No season for 2027 |
 | Lost Creek (`rg-258613`) | Crater Lake National Park | No season for 2027 |
 | Lava Flow (`rg-248586`) | Craters of the Moon National Monument & Preserve | No season for 2027 |
 | Cimarron (Recreation.gov 10091415) (`rg-10091415`) | Curecanti National Recreation Area | No season for 2027 |
@@ -661,7 +620,6 @@ None.
 | Ponderosa (`rg-10091427`) | Curecanti National Recreation Area | No season for 2027 |
 | Blackmore (`rg-10346402`) | Custer Gallatin National Forest | No season for 2027 |
 | Blacks Pond (`rg-239886`) | Custer Gallatin National Forest | No season for 2027 |
-| Cherry Creek (`rg-10250499`) | Custer Gallatin National Forest | No season for 2027 |
 | Cow Creek Campground and Picnic Area (`rg-239844`) | Custer Gallatin National Forest | No season for 2027 |
 | East Rosebud (`rg-239849`) | Custer Gallatin National Forest | No season for 2027 |
 | Ekalaka Park (`rg-239839`) | Custer Gallatin National Forest | No season for 2027 |
@@ -673,23 +631,18 @@ None.
 | Lantis Spring (`rg-239837`) | Custer Gallatin National Forest | No season for 2027 |
 | Palisades (`rg-239846`) | Custer Gallatin National Forest | No season for 2027 |
 | Picnic Spring (`rg-239840`) | Custer Gallatin National Forest | No season for 2027 |
-| Pine Grove (`rg-239848`) | Custer Gallatin National Forest | No season for 2027 |
 | Red Shale (`rg-239843`) | Custer Gallatin National Forest | No season for 2027 |
 | Reva Gap (`rg-239838`) | Custer Gallatin National Forest | No season for 2027 |
 | Sage Creek (`rg-239851`) | Custer Gallatin National Forest | No season for 2027 |
 | Sage Creek Cabin (`rg-10346418`) | Custer Gallatin National Forest | No season for 2027 |
-| Soda Butte (`rg-236105`) | Custer Gallatin National Forest | No season for 2027 |
-| Spring Creek Camp Area (`rg-10250689`) | Custer Gallatin National Forest | No season for 2027 |
 | Tom Miner (`rg-236111`) | Custer Gallatin National Forest | No season for 2027 |
 | Wickham Gulch (`rg-239836`) | Custer Gallatin National Forest | No season for 2027 |
 | Yellow Mule Cabin (`rg-234326`) | Custer Gallatin National Forest | No season for 2027 |
 | Hankinson Hills (`rg-10369364`) | Dakota Prairie National Grasslands | No season for 2027 |
 | Jorgen's Hollow (`rg-10369381`) | Dakota Prairie National Grasslands | No season for 2027 |
-| Sather Lake (`rg-10147280`) | Dakota Prairie National Grasslands | No season for 2027 |
 | Arctic Circle (`rg-10276314`) | Dalton Highway (BLM) | No season for 2027 |
 | Galbraith Lake (`rg-10322643`) | Dalton Highway (BLM) | No season for 2027 |
 | Marion Creek (`rg-10191011`) | Dalton Highway (BLM) | No season for 2027 |
-| Claylick Boat-In (`rg-10286341`) | Daniel Boone National Forest | No season for 2027 |
 | S-Tree (`rg-10388467`) | Daniel Boone National Forest | No season for 2027 |
 | Worthington State Forest (`rg-10290301`) | Delaware Water Gap National Recreation Area | No season for 2027 |
 | Tangle Lakes (`rg-14545`) | Delta Wild and Scenic River (BLM) | No season for 2027 |
@@ -704,29 +657,9 @@ None.
 | Garden Key (Homestead) (`rg-258728`) | Dry Tortugas National Park | No season for 2027 |
 | Garden Key (Recreation.gov 10386717) (`rg-10386717`) | Dry Tortugas National Park | No season for 2027 |
 | El Morro (`rg-258737`) | El Morro National Monument | No season for 2027 |
-| Airport Flat (`rg-236537`) | Eldorado National Forest | No season for 2027 |
-| Azalea Cove (`rg-236539`) | Eldorado National Forest | No season for 2027 |
-| Big Meadows (`rg-236532`) | Eldorado National Forest | No season for 2027 |
-| Camino Cove (`rg-236536`) | Eldorado National Forest | No season for 2027 |
 | Caples Lake (`rg-236512`) | Eldorado National Forest | No season for 2027 |
-| China Flat (Recreation.gov 236508) (`rg-236508`) | Eldorado National Forest | No season for 2027 |
-| Hell Hole (`rg-236530`) | Eldorado National Forest | No season for 2027 |
-| Jones Fork (`rg-236538`) | Eldorado National Forest | No season for 2027 |
 | Kirkwood (`rg-236514`) | Eldorado National Forest | No season for 2027 |
-| Lovers Leap (Recreation.gov 236551) (`rg-236551`) | Eldorado National Forest | No season for 2027 |
-| Middle Fork Cosumnes (`rg-236510`) | Eldorado National Forest | No season for 2027 |
-| Mokelumne (Recreation.gov 236516) (`rg-236516`) | Eldorado National Forest | No season for 2027 |
 | Northshore (`rg-236525`) | Eldorado National Forest | No season for 2027 |
-| Northwind (`rg-236520`) | Eldorado National Forest | No season for 2027 |
-| Pardoes Point (Recreation.gov 236547) (`rg-236547`) | Eldorado National Forest | No season for 2027 |
-| Pleasant (`rg-236526`) | Eldorado National Forest | No season for 2027 |
-| Sand Flat (Recreation.gov 236545) (`rg-236545`) | Eldorado National Forest | No season for 2027 |
-| Silver Fork (Recreation.gov 236509) (`rg-236509`) | Eldorado National Forest | No season for 2027 |
-| Strawberry Point (`rg-236521`) | Eldorado National Forest | No season for 2027 |
-| Sugar Pine Point (Recreation.gov 236511) (`rg-236511`) | Eldorado National Forest | No season for 2027 |
-| Upper Hole (`rg-236531`) | Eldorado National Forest | No season for 2027 |
-| Wentworth Springs (`rg-236519`) | Eldorado National Forest | No season for 2027 |
-| White Azalea (`rg-236550`) | Eldorado National Forest | No season for 2027 |
 | Woods Lake (Recreation.gov 270947) (`rg-270947`) | Eldorado National Forest | No season for 2027 |
 | Wrights Lake Equestrian (`rg-251578`) | Eldorado National Forest | No season for 2027 |
 | Boat-in Campground (`sp-emerald-bay-state-park-eagle-boat-in-campground`) | Emerald Bay State Park | Season shown is from 2026: Summer (closed for the 2026 season) |
@@ -736,11 +669,6 @@ None.
 | Watch Hill (`rg-10127021`) | Fire Island National Seashore | No season for 2027 |
 | Watch Hill Bayview House (`rg-10355922`) | Fire Island National Seashore | No season for 2027 |
 | Anderson Meadow (`rg-234772`) | Fishlake National Forest | No season for 2027 |
-| Kents Lake (`rg-233371`) | Fishlake National Forest | No season for 2027 |
-| Lebaron (`rg-234773`) | Fishlake National Forest | No season for 2027 |
-| Little Cottonwood (`rg-234774`) | Fishlake National Forest | No season for 2027 |
-| Little Reservoir (`rg-235138`) | Fishlake National Forest | No season for 2027 |
-| Little Reservoir Campround (`rg-10352169`) | Fishlake National Forest | No season for 2027 |
 | Mahogany Cove (`rg-234615`) | Fishlake National Forest | No season for 2027 |
 | Paiute (`rg-10234967`) | Fishlake National Forest | No season for 2027 |
 | Tushar Lakeside (`rg-118290`) | Fishlake National Forest | No season for 2027 |
@@ -779,18 +707,12 @@ None.
 | Todd Lake (`rg-10158510`) | George Washington & Jefferson National Forest | No season for 2027 |
 | Wolf Gap (`rg-10158515`) | George Washington & Jefferson National Forest | No season for 2027 |
 | Cat Creek (`rg-10250494`) | Gifford Pinchot National Forest | No season for 2027 |
-| Cody Horsecamp (`rg-10250514`) | Gifford Pinchot National Forest | No season for 2027 |
 | Cultus Creek (Wa) Gifford (`rg-10351695`) | Gifford Pinchot National Forest | No season for 2027 |
 | Forlorn Lakes (Wa) Gifford (`rg-10352092`) | Gifford Pinchot National Forest | No season for 2027 |
 | Goose Lake (`rg-10250549`) | Gifford Pinchot National Forest | No season for 2027 |
 | Government Mineral Springs (`rg-10352127`) | Gifford Pinchot National Forest | No season for 2027 |
-| Horseshoe Lake (`rg-10250554`) | Gifford Pinchot National Forest | No season for 2027 |
-| Iron Creek (`rg-232853`) | Gifford Pinchot National Forest | No season for 2027 |
-| Keenes Horsecamp (`rg-10250574`) | Gifford Pinchot National Forest | No season for 2027 |
-| Killen Creek (`rg-10250579`) | Gifford Pinchot National Forest | No season for 2027 |
 | Lewis River Hc (Wa) Gifford (`rg-10355761`) | Gifford Pinchot National Forest | No season for 2027 |
 | Mt. Adams Hc (Wa) Gifford (`rg-10352178`) | Gifford Pinchot National Forest | No season for 2027 |
-| Olallie Lake (`rg-10250609`) | Gifford Pinchot National Forest | No season for 2027 |
 | Soda Springs (`rg-10250679`) | Gifford Pinchot National Forest | No season for 2027 |
 | Tillicum (`rg-10352191`) | Gifford Pinchot National Forest | No season for 2027 |
 | Trout Lake Creek (Wa) Gifford (`rg-10352186`) | Gifford Pinchot National Forest | No season for 2027 |
@@ -831,10 +753,7 @@ None.
 | Cold Spring (`rg-10165230`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Cottonwood Lake (`rg-10165245`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Crag Crest (`rg-10165250`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
-| Deer Lakes (`rg-10165260`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Erickson Springs (`rg-10165290`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
-| Gothic (`rg-10165315`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
-| Lake Irwin (`rg-232153`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Little Bear (`rg-10165410`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Mosca (`rg-10165480`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | North Bank (`rg-10165500`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
@@ -847,10 +766,8 @@ None.
 | Soap Creek (`rg-10165651`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Spring Creek (`rg-10165666`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Spruce Grove (`rg-10165676`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
-| Sunshine (`rg-10165681`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Ward Lake (`rg-10165726`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Weir and Johnson (`rg-10165731`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
-| Williams Creek (`rg-10165746`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Woods Lake (`rg-10165751`) | Grand Mesa, Uncompahgre and Gunnison National Forest | No season for 2027 |
 | Fort Charlotte Backcountry (`rg-258828`) | Grand Portage National Monument | No season for 2027 |
 | Colter Bay Marina End Ties (`rg-10246274`) | Grand Teton National Park | No season for 2027 |
@@ -862,10 +779,8 @@ None.
 | Cades Cove Group (Townsend) (`rg-258844`) | Great Smoky Mountains National Park | No season for 2027 |
 | Deep Creek (Bryson City) #258842 (`rg-258842`) | Great Smoky Mountains National Park | No season for 2027 |
 | Round Bottom Horse Camp (`rg-232483`) | Great Smoky Mountains National Park | No season for 2027 |
-| Backbone Horse (`rg-249965`) | Green Mountain & Finger Lakes National Forests | No season for 2027 |
 | Blueberry Patch (`rg-10168529`) | Green Mountain & Finger Lakes National Forests | No season for 2027 |
 | Greendale (`rg-10389176`) | Green Mountain & Finger Lakes National Forests | No season for 2027 |
-| Grout Pond (`rg-10040547`) | Green Mountain & Finger Lakes National Forests | No season for 2027 |
 | Hapgood Pond (`rg-232393`) | Green Mountain & Finger Lakes National Forests | No season for 2027 |
 | Greenbelt Park Ranger Station (`rg-258850`) | Greenbelt Park | No season for 2027 |
 | Guadalupe Peak (`rg-10102635`) | Guadalupe Mountains National Park | No season for 2027 |
@@ -881,7 +796,6 @@ None.
 | Aspen Grove (`rg-10379365`) | Helena-Lewis and Clark National Forest | No season for 2027 |
 | Moose Creek (`rg-241893`) | Helena-Lewis and Clark National Forest | No season for 2027 |
 | Van Deriet (`rg-271985`) | Helena-Lewis and Clark National Forest | No season for 2027 |
-| Three Lakes (`rg-234620`) | Hiawatha National Forest | No season for 2027 |
 | Blackwell (`rg-10296923`) | Hoosier National Forest | No season for 2027 |
 | Buzzard Roost (`rg-10296917`) | Hoosier National Forest | No season for 2027 |
 | German Ridge (`rg-10296977`) | Hoosier National Forest | No season for 2027 |
@@ -893,10 +807,7 @@ None.
 | Centerville Flat (`rg-243975`) | Humboldt-Toiyabe National Forest | No season for 2027 |
 | East Creek (`rg-10299322`) | Humboldt-Toiyabe National Forest | No season for 2027 |
 | Lower Virginia Creek Primitive (`rg-243885`) | Humboldt-Toiyabe National Forest | No season for 2027 |
-| Slide Creek (`rg-248581`) | Humboldt-Toiyabe National Forest | No season for 2027 |
 | Hungry Valley (`sp-hungry-valley-state-vehicular-recreation-area-hungry-valley`) | Hungry Valley State Vehicular Recreation Area | No season for 2027 |
-| Meadows Orv (`rg-10218950`) | Huron-Manistee National Forests | No season for 2027 |
-| Round Lake (`rg-234763`) | Huron-Manistee National Forests | No season for 2027 |
 | Reynolds Creek Group Camp (`rg-10038994`) | Idaho Panhandle National Forests | No season for 2027 |
 | Sam Owen (`rg-232202`) | Idaho Panhandle National Forests | No season for 2027 |
 | Gecko (`rg-272108`) | Imperial Sand Dunes (BLM) | No season for 2027 |
@@ -943,7 +854,6 @@ None.
 | Washington Creek (`rg-258924`) | Isle Royale National Park | No season for 2027 |
 | West Chickenbone (`rg-258895`) | Isle Royale National Park | No season for 2027 |
 | Wood Lake (`rg-258925`) | Isle Royale National Park | No season for 2027 |
-| Joe T. Fallini Recreation Site (`rg-10156151`) | Joe T. Fallini Recreation Site (Old) (BLM) | No season for 2027 |
 | Dark Canyon (`rg-10192037`) | John Wayne National Forest | No season for 2027 |
 | Horse Springs (`rg-249746`) | John Wayne National Forest | No season for 2027 |
 | Pinyon Flat (`rg-249725`) | John Wayne National Forest | No season for 2027 |
@@ -1014,21 +924,12 @@ None.
 | Camp Na-Bor-Lee (Non-Profit Operated) (`rg-10379040`) | Lake Roosevelt National Recreation Area | No season for 2027 |
 | Keller Ferry (Concessionaire-Operated) (`rg-10378940`) | Lake Roosevelt National Recreation Area | No season for 2027 |
 | Keller Ferry Group Sites (Concessionaire-Operated) (`rg-10378951`) | Lake Roosevelt National Recreation Area | No season for 2027 |
-| Liberty Glen (`rg-233537`) | Lake Sonoma (Army Corps) | No season for 2027 |
-| Battle Creek (`rg-248929`) | Lassen National Forest | No season for 2027 |
 | Bogard (`rg-249008`) | Lassen National Forest | No season for 2027 |
 | Butte Meadows (`rg-248965`) | Lassen National Forest | No season for 2027 |
 | Domingo Springs (`rg-248959`) | Lassen National Forest | No season for 2027 |
-| Elam (`rg-248925`) | Lassen National Forest | No season for 2027 |
-| High Bridge (`rg-270912`) | Lassen National Forest | No season for 2027 |
-| Hole-In-The-Ground (`rg-248939`) | Lassen National Forest | No season for 2027 |
-| Legacy (`rg-271475`) | Lassen National Forest | No season for 2027 |
-| Potato Patch (`rg-248938`) | Lassen National Forest | No season for 2027 |
 | Rocky Knoll (`rg-248945`) | Lassen National Forest | No season for 2027 |
-| Roxie Peconom (`rg-248955`) | Lassen National Forest | No season for 2027 |
 | Silver Bowl (`rg-248917`) | Lassen National Forest | No season for 2027 |
 | Soldier Meadows (`rg-248991`) | Lassen National Forest | No season for 2027 |
-| Warner Creek (`rg-248923`) | Lassen National Forest | No season for 2027 |
 | Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Season shown is from 2026: Not listed on the NPS Lassen campground page (2026) |
 | Juniper Lake Stock Corral (`rg-233357`) | Lassen Volcanic National Park | No season for 2027 |
 | Cedar Creek (Sam Tobias) (`rg-234460`) | Lincoln National Forest | No season for 2027 |
@@ -1037,7 +938,6 @@ None.
 | Cascade (`rg-10172175`) | Lolo National Forest | No season for 2027 |
 | Trout Creek (`rg-10169446`) | Lolo National Forest | No season for 2027 |
 | Arroyo Seco Group (`rg-252753`) | Los Padres National Forest | No season for 2027 |
-| Rancho Nuevo (`rg-242881`) | Los Padres National Forest | No season for 2027 |
 | Painted Rock Petroglyph (`rg-10041410`) | Lower Sonoran Field Office (BLM) | No season for 2027 |
 | Painted Rock Petroglyph Site and (`rg-202059`) | Lower Sonoran Field Office (BLM) | No season for 2027 |
 | Big Creek (`rg-10372413`) | Malheur National Forest | No season for 2027 |
@@ -1045,7 +945,6 @@ None.
 | Deerhorn (`rg-10372444`) | Malheur National Forest | No season for 2027 |
 | Delintment Lake (`rg-10372450`) | Malheur National Forest | No season for 2027 |
 | Dixie (`rg-10372480`) | Malheur National Forest | No season for 2027 |
-| Fall Mountain Lookout Cabin (`rg-234125`) | Malheur National Forest | No season for 2027 |
 | Falls (`rg-10372490`) | Malheur National Forest | No season for 2027 |
 | Idlewild (Burns) #10372497 (`rg-10372497`) | Malheur National Forest | No season for 2027 |
 | Joaquin Miller Horse Camp (`rg-10372520`) | Malheur National Forest | No season for 2027 |
@@ -1102,16 +1001,11 @@ None.
 | Green Island Primitive Camping (`rg-10074943`) | Missouri National Recreational River | No season for 2027 |
 | Aquila Vista Recreation Site (`rg-262759`) | Molalla (BLM) | No season for 2027 |
 | Bear Heaven (`rg-239752`) | Monongahela National Forest | No season for 2027 |
-| Big Rock (`rg-10351767`) | Monongahela National Forest | No season for 2027 |
 | Bishop Knob (`rg-10351905`) | Monongahela National Forest | No season for 2027 |
 | Cranberry (`rg-10351700`) | Monongahela National Forest | No season for 2027 |
 | Cranberry River Campsites (`rg-10351773`) | Monongahela National Forest | No season for 2027 |
 | Day Run (`rg-10344825`) | Monongahela National Forest | No season for 2027 |
 | Island (`rg-239762`) | Monongahela National Forest | No season for 2027 |
-| Laurel Fork (`rg-239764`) | Monongahela National Forest | No season for 2027 |
-| Pocahontas (`rg-10351729`) | Monongahela National Forest | No season for 2027 |
-| Red Creek (`rg-239774`) | Monongahela National Forest | No season for 2027 |
-| Tea Creek (`rg-10351738`) | Monongahela National Forest | No season for 2027 |
 | Williams River Campsites (`rg-10351788`) | Monongahela National Forest | No season for 2027 |
 | Hazard Canyon Horse Camp (`sp-monta-a-de-oro-state-park-monta-a-de-hazard-canyon-horse-camp`) | Montaña de Oro State Park | No season for 2027 |
 | Ohanapecosh (`rg-232465`) | Mount Rainier National Park | No season for 2027 |
@@ -1119,21 +1013,16 @@ None.
 | White River (`rg-259031`) | Mount Rainier National Park | No season for 2027 |
 | Buck Creek (`rg-233861`) | Mt. Baker-Snoqualmie National Forest | No season for 2027 |
 | Suiattle Guard Station (`rg-234215`) | Mt. Baker-Snoqualmie National Forest | No season for 2027 |
-| Sulphur Creek (`rg-233863`) | Mt. Baker-Snoqualmie National Forest | No season for 2027 |
 | Troublesome Creek (`rg-232315`) | Mt. Baker-Snoqualmie National Forest | No season for 2027 |
 | Armstrong (`rg-232843`) | Mt. Hood National Forest | No season for 2027 |
 | Fish Creek (`rg-232839`) | Mt. Hood National Forest | No season for 2027 |
-| Flag Point Lookout (`rg-10289153`) | Mt. Hood National Forest | No season for 2027 |
-| Kingfisher (`rg-232854`) | Mt. Hood National Forest | No season for 2027 |
 | Lazy Bend (`rg-232841`) | Mt. Hood National Forest | No season for 2027 |
 | Lockaby (`rg-232842`) | Mt. Hood National Forest | No season for 2027 |
 | Raab (`rg-232850`) | Mt. Hood National Forest | No season for 2027 |
-| Rainbow (`rg-232845`) | Mt. Hood National Forest | No season for 2027 |
 | Ripplebrook (`rg-232844`) | Mt. Hood National Forest | No season for 2027 |
 | Riverside (`rg-232840`) | Mt. Hood National Forest | No season for 2027 |
 | Roaring River (`rg-232847`) | Mt. Hood National Forest | No season for 2027 |
 | Sunstrip (`rg-232846`) | Mt. Hood National Forest | No season for 2027 |
-| Wahtum Lake (`rg-252341`) | Mt. Hood National Forest | No season for 2027 |
 | Lodgepole (`rg-272188`) | Muddy Mountain Environmental Education Area (BLM) | No season for 2027 |
 | Rim (`rg-274354`) | Muddy Mountain Environmental Education Area (BLM) | No season for 2027 |
 | Jeff Busby Campground, Milepost 193.1 (`rg-259043`) | Natchez Trace Parkway | No season for 2027 |
@@ -1150,7 +1039,6 @@ None.
 | West Lake Davy Crockett (`rg-10158907`) | National Forests and Grasslands in Texas | No season for 2027 |
 | Houston Recreation Area (`rg-234527`) | National Forests in Alabama | No season for 2027 |
 | Houston Shelter (`rg-231991`) | National Forests in Alabama | No season for 2027 |
-| Turnipseed (`rg-270602`) | National Forests in Alabama | No season for 2027 |
 | Hickory Landing (`rg-10391783`) | National Forests in Florida | No season for 2027 |
 | Mack Landing (`rg-10391795`) | National Forests in Florida | No season for 2027 |
 | Whitehead Landing (`rg-10391812`) | National Forests in Florida | No season for 2027 |
@@ -1159,19 +1047,14 @@ None.
 | Cypress Creek Landing (`rg-10158703`) | National Forests in Mississippi | No season for 2027 |
 | Marathon Lake (`rg-10158783`) | National Forests in Mississippi | No season for 2027 |
 | Shockaloe Trail Bc 1 (`rg-10158847`) | National Forests in Mississippi | No season for 2027 |
-| Art Lilley (`rg-265192`) | National Forests in North Carolina | No season for 2027 |
 | Boone Fork (`rg-265059`) | National Forests in North Carolina | No season for 2027 |
 | Curtis Creek (Old Fort) (`rg-251469`) | National Forests in North Carolina | No season for 2027 |
 | Curtis Creek (Recreation.gov 265043) (`rg-265043`) | National Forests in North Carolina | No season for 2027 |
-| Rattler Ford (`rg-265033`) | National Forests in North Carolina | No season for 2027 |
+| Flanners Beach (`rg-234718`) | National Forests in North Carolina | No season for 2027 |
 | Rocky Bluff (`rg-264886`) | National Forests in North Carolina | No season for 2027 |
 | Sunburst (`rg-10293122`) | National Forests in North Carolina | No season for 2027 |
-| Red Cloud (`rg-10315092`) | Nebraska National Forests and Grasslands | No season for 2027 |
-| Roberts Tract (`rg-10315097`) | Nebraska National Forests and Grasslands | No season for 2027 |
 | Soldier Creek (`rg-10315102`) | Nebraska National Forests and Grasslands | No season for 2027 |
-| Toadstool (`rg-10315107`) | Nebraska National Forests and Grasslands | No season for 2027 |
 | Deer Flat Boat in (`rg-270421`) | New Hogan Lake (Army Corps) | No season for 2027 |
-| Tuttletown Recreation Area (`rg-234072`) | New Melones Lake (Reclamation) | No season for 2027 |
 | Brooklyn (`rg-259061`) | New River Gorge National Park & Preserve | No season for 2027 |
 | Army Camp (`npsx-neri-army-camp`) | New River Gorge National Park and Preserve | No season for 2027 |
 | Glade Creek (`npsx-neri-glade-creek`) | New River Gorge National Park and Preserve | No season for 2027 |
@@ -1181,32 +1064,23 @@ None.
 | Thayer (`npsx-neri-thayer`) | New River Gorge National Park and Preserve | No season for 2027 |
 | War Ridge/Backus Mountain (`npsx-neri-war-ridge-backus-mountain`) | New River Gorge National Park and Preserve | No season for 2027 |
 | Apgar (`rg-251720`) | Nez Perce-Clearwater National Forests | No season for 2027 |
-| Aquarius Campground and Purple Beach Group Site (`rg-240760`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Cedars (`rg-240787`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Cold Springs Peak Cabin (`rg-234482`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Crooked River Campground #4 (`rg-240738`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Dixie Meadow (`rg-240739`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Elk Summit (`rg-248567`) | Nez Perce-Clearwater National Forests | No season for 2027 |
-| Hidden Creek (`rg-240751`) | Nez Perce-Clearwater National Forests | No season for 2027 |
-| Kelly Forks (`rg-240757`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Laird Park (`rg-240762`) | Nez Perce-Clearwater National Forests | No season for 2027 |
-| Little Boulder (`rg-240761`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Liz Butte Cabin (`rg-234408`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Lolo Creek (`rg-248795`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Lookout Butte Lookout (`rg-233128`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Mallard Creek (`rg-240657`) | Nez Perce-Clearwater National Forests | No season for 2027 |
-| Noe Creek (`rg-240748`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | O'Hara Saddle (`rg-240661`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Orogrande Campground #1 and #2 (`rg-240662`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Orogrande Summit (`rg-240664`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Oxbow Campsite (`rg-240665`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Partridge Creek (`rg-240782`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Rainy Day (`rg-240666`) | Nez Perce-Clearwater National Forests | No season for 2027 |
-| Spring Bar (`rg-240698`) | Nez Perce-Clearwater National Forests | No season for 2027 |
-| Washington Creek (`rg-240744`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Wendover (`rg-248568`) | Nez Perce-Clearwater National Forests | No season for 2027 |
-| Whitehouse (`rg-248569`) | Nez Perce-Clearwater National Forests | No season for 2027 |
-| Wild Goose (`rg-249916`) | Nez Perce-Clearwater National Forests | No season for 2027 |
 | Flick Creek (`npsx-noca-flick-creek`) | North Cascades National Park | No season for 2027 |
 | Lakeview (`npsx-noca-lakeview`) | North Cascades National Park | No season for 2027 |
 | Manly Wham (`npsx-noca-manly-wham`) | North Cascades National Park | No season for 2027 |
@@ -1305,46 +1179,26 @@ None.
 | White Pass Lake (Leech Lake) (`rg-274033`) | Okanogan-Wenatchee National Forest | No season for 2027 |
 | Brown Creek (`rg-10355629`) | Olympic National Forest | No season for 2027 |
 | Collins (`rg-10355676`) | Olympic National Forest | No season for 2027 |
-| Dungeness Forks (`rg-10355693`) | Olympic National Forest | No season for 2027 |
-| Falls View (`rg-10355712`) | Olympic National Forest | No season for 2027 |
-| Gatton Creek Campground/Day Use Area (`rg-238889`) | Olympic National Forest | No season for 2027 |
 | Hamma Hamma (`rg-238906`) | Olympic National Forest | No season for 2027 |
-| Klahowya (`rg-238879`) | Olympic National Forest | No season for 2027 |
-| Lebar Horse Camp (`rg-10355766`) | Olympic National Forest | No season for 2027 |
 | Littleton Horse Camp (`rg-10355780`) | Olympic National Forest | No season for 2027 |
 | Satsop (`rg-10363702`) | Olympic National Forest | No season for 2027 |
 | Wynoochee Lake Shore Trailhead - Coho (`rg-238976`) | Olympic National Forest | No season for 2027 |
 | Deer Park (`rg-10300477`) | Olympic National Park | No season for 2027 |
-| Bobcat Lake (`rg-238258`) | Ottawa National Forest | No season for 2027 |
-| Bobcat Lake Camp (`rg-10192012`) | Ottawa National Forest | No season for 2027 |
-| Henry Lake Camp (`rg-10192062`) | Ottawa National Forest | No season for 2027 |
-| Lake Ottawa Pavilion (`rg-273784`) | Ottawa National Forest | No season for 2027 |
 | Langford Lake Boat Launch (`rg-238262`) | Ottawa National Forest | No season for 2027 |
-| Moosehead Lake Camp (`rg-10192097`) | Ottawa National Forest | No season for 2027 |
 | Pomeroy Lake Camp (`rg-10192127`) | Ottawa National Forest | No season for 2027 |
 | Pelican Lake (`rg-10158808`) | Ouray Valley (BLM) | No season for 2027 |
-| Barkshed (`rg-10158633`) | Ozark-St. Francis National Forests | No season for 2027 |
-| Blanchard Springs (`rg-250871`) | Ozark-St. Francis National Forests | No season for 2027 |
-| Gunner Pool (`rg-10158723`) | Ozark-St. Francis National Forests | No season for 2027 |
-| Horsehead Lake Recreation Area (`rg-10158743`) | Ozark-St. Francis National Forests | No season for 2027 |
 | Lake Wedington (`rg-234586`) | Ozark-St. Francis National Forests | No season for 2027 |
-| Long Pool Recreation Area (`rg-10158763`) | Ozark-St. Francis National Forests | No season for 2027 |
-| Moccasin Gap (`rg-10158788`) | Ozark-St. Francis National Forests | No season for 2027 |
-| Ozone (`rg-10158803`) | Ozark-St. Francis National Forests | No season for 2027 |
 | Redding (`rg-10158827`) | Ozark-St. Francis National Forests | No season for 2027 |
-| Richland Creek (`rg-10158832`) | Ozark-St. Francis National Forests | No season for 2027 |
 | Shores Lake Recreation Area (`rg-10158852`) | Ozark-St. Francis National Forests | No season for 2027 |
 | Sorghum Hollow (`rg-10158857`) | Ozark-St. Francis National Forests | No season for 2027 |
 | Spring Lake Recreation Area (`rg-10158867`) | Ozark-St. Francis National Forests | No season for 2027 |
 | Wolf Pen (`rg-10158912`) | Ozark-St. Francis National Forests | No season for 2027 |
 | Bird Island Basin (`rg-259112`) | Padre Island National Seashore | No season for 2027 |
 | Malaquite (`rg-259111`) | Padre Island National Seashore | No season for 2027 |
-| Big Creek (`rg-10176103`) | Payette National Forest | No season for 2027 |
 | Big Flat (`rg-10176108`) | Payette National Forest | No season for 2027 |
 | Brownlee (`rg-10176113`) | Payette National Forest | No season for 2027 |
 | Buckhorn Bar (`rg-10176118`) | Payette National Forest | No season for 2027 |
 | Burgdorf (`rg-10176123`) | Payette National Forest | No season for 2027 |
-| Cabin Creek (`rg-10176128`) | Payette National Forest | No season for 2027 |
 | Camp Creek (`rg-10176133`) | Payette National Forest | No season for 2027 |
 | Four Mile (`rg-10176143`) | Payette National Forest | No season for 2027 |
 | Jeanette (`rg-10176158`) | Payette National Forest | No season for 2027 |
@@ -1388,7 +1242,6 @@ None.
 | Parry Peak (`rg-10165525`) | Pike and San Isabel National Forests & Cimarron and Comanche National Grasslands | No season for 2027 |
 | Platte River (`rg-10165555`) | Pike and San Isabel National Forests & Cimarron and Comanche National Grasslands | No season for 2027 |
 | Selkirk (`rg-10165616`) | Pike and San Isabel National Forests & Cimarron and Comanche National Grasslands | No season for 2027 |
-| Springdale (`rg-10165671`) | Pike and San Isabel National Forests & Cimarron and Comanche National Grasslands | No season for 2027 |
 | Tabor (`rg-10165686`) | Pike and San Isabel National Forests & Cimarron and Comanche National Grasslands | No season for 2027 |
 | The Crags (`rg-10165696`) | Pike and San Isabel National Forests & Cimarron and Comanche National Grasslands | No season for 2027 |
 | Twin Eagle (`rg-10165711`) | Pike and San Isabel National Forests & Cimarron and Comanche National Grasslands | No season for 2027 |
@@ -1410,8 +1263,6 @@ None.
 | Cottonwood Canyon (`rg-10283403`) | Price Field Office (BLM) | No season for 2027 |
 | New Joe's (`rg-10283344`) | Price Field Office (BLM) | No season for 2027 |
 | Bristol Head (`rg-249351`) | Rio Grande National Forest | No season for 2027 |
-| Cathedral (`rg-10405276`) | Rio Grande National Forest | No season for 2027 |
-| Ivy Creek (`rg-10405318`) | Rio Grande National Forest | No season for 2027 |
 | Rock Creek (`rg-10405347`) | Rio Grande National Forest | No season for 2027 |
 | Rocky Mountain National Park Longs Peak (`rg-10317461`) | Rocky Mountain National Park | No season for 2027 |
 | Bolan Lake (`rg-10394651`) | Rogue River-Siskiyou National Forest | No season for 2027 |
@@ -1451,84 +1302,50 @@ None.
 | Banner Creek (`rg-239944`) | Salmon-Challis National Forest | No season for 2027 |
 | Custer #1 (`rg-239947`) | Salmon-Challis National Forest | No season for 2027 |
 | Iron Lake (`rg-239900`) | Salmon-Challis National Forest | No season for 2027 |
-| Phi Kappa (`rg-239909`) | Salmon-Challis National Forest | No season for 2027 |
 | Pole Flat (`rg-239946`) | Salmon-Challis National Forest | No season for 2027 |
 | Thatcher (`rg-239945`) | Salmon-Challis National Forest | No season for 2027 |
 | Wallace Lake (`rg-239935`) | Salmon-Challis National Forest | No season for 2027 |
 | Williams Lake (`rg-239933`) | Salmon-Challis National Forest | No season for 2027 |
 | Madrone Group Camp (`sp-samuel-p-taylor-state-park-samuel-p-madrone-group-camp`) | Samuel P. Taylor State Park | No season for 2027 |
 | Aspen Guard Station (`rg-10388407`) | San Juan National Forest | No season for 2027 |
-| Blanco River Group (`rg-233318`) | San Juan National Forest | No season for 2027 |
 | Bridge (`rg-10165180`) | San Juan National Forest | No season for 2027 |
 | Burro Bridge (`rg-10165190`) | San Juan National Forest | No season for 2027 |
 | Cimarrona (`rg-10165225`) | San Juan National Forest | No season for 2027 |
 | Jersey Jim Fire Tower (`rg-10388459`) | San Juan National Forest | No season for 2027 |
-| Junction Creek (`rg-234475`) | San Juan National Forest | No season for 2027 |
-| Kroeger (`rg-10165400`) | San Juan National Forest | No season for 2027 |
-| Lower Hermosa (`rg-10250659`) | San Juan National Forest | No season for 2027 |
-| Lower Piedra (`rg-10165435`) | San Juan National Forest | No season for 2027 |
-| Middle Mountain (`rg-10165455`) | San Juan National Forest | No season for 2027 |
-| Miller Creek (`rg-10165460`) | San Juan National Forest | No season for 2027 |
-| Pine River (`rg-10165545`) | San Juan National Forest | No season for 2027 |
-| Sig Creek (`rg-10196202`) | San Juan National Forest | No season for 2027 |
-| Snowslide (`rg-10165646`) | San Juan National Forest | No season for 2027 |
 | South Mineral (`rg-10165661`) | San Juan National Forest | No season for 2027 |
-| Teal (`rg-10165691`) | San Juan National Forest | No season for 2027 |
 | Transfer Park (`rg-10165701`) | San Juan National Forest | No season for 2027 |
 | Buckhorn Draw (`rg-10283369`) | San Rafael Swell Recreation Area (BLM) | No season for 2027 |
 | South Temple Wash (`rg-10283414`) | San Rafael Swell Recreation Area (BLM) | No season for 2027 |
 | Temple Mountain Townsite (`rg-10283358`) | San Rafael Swell Recreation Area (BLM) | No season for 2027 |
-| Field Tract (`rg-273758`) | Santa Fe National Forest | No season for 2027 |
 | Holy Ghost Group Area (`rg-231892`) | Santa Fe National Forest | No season for 2027 |
 | Johnson Mesa (`rg-271519`) | Santa Fe National Forest | No season for 2027 |
 | Links Tract (`rg-249174`) | Santa Fe National Forest | No season for 2027 |
-| Redondo (`rg-10311325`) | Santa Fe National Forest | No season for 2027 |
 | Bostetter (`rg-245189`) | Sawtooth National Forest | No season for 2027 |
 | Boundary (`rg-10191060`) | Sawtooth National Forest | No season for 2027 |
 | Bowns (`rg-245159`) | Sawtooth National Forest | No season for 2027 |
-| Caribou (`rg-10165200`) | Sawtooth National Forest | No season for 2027 |
-| Casino Creek (`rg-10165205`) | Sawtooth National Forest | No season for 2027 |
-| Chinook Bay (`rg-10165220`) | Sawtooth National Forest | No season for 2027 |
 | Diamondfield Jack (Murtaugh) (`rg-10191065`) | Sawtooth National Forest | No season for 2027 |
 | Diamondfield Jack (Recreation.gov 245180) (`rg-245180`) | Sawtooth National Forest | No season for 2027 |
-| Easley (`rg-232040`) | Sawtooth National Forest | No season for 2027 |
 | Grandjean (`rg-10165320`) | Sawtooth National Forest | No season for 2027 |
-| Holman Creek (`rg-10165360`) | Sawtooth National Forest | No season for 2027 |
-| Iron Creek (`rg-10165385`) | Sawtooth National Forest | No season for 2027 |
 | Lake Cleveland - West Side (Albion) #10191075 (`rg-10191075`) | Sawtooth National Forest | No season for 2027 |
 | Lake Cleveland - West Side (Albion) #245194 (`rg-245194`) | Sawtooth National Forest | No season for 2027 |
-| Lower O'Brien (`rg-10165430`) | Sawtooth National Forest | No season for 2027 |
-| Mormon Bend (`rg-10165470`) | Sawtooth National Forest | No season for 2027 |
 | Mount Heyburn (`rg-10165485`) | Sawtooth National Forest | No season for 2027 |
-| Mountain View (`rg-10165490`) | Sawtooth National Forest | No season for 2027 |
-| Murdock (`rg-10165495`) | Sawtooth National Forest | No season for 2027 |
-| North Shore (`rg-10165510`) | Sawtooth National Forest | No season for 2027 |
 | Pettit (Murtaugh) (`rg-10191090`) | Sawtooth National Forest | No season for 2027 |
 | Pettit (Recreation.gov 245187) (`rg-245187`) | Sawtooth National Forest | No season for 2027 |
-| Pettit Lake (`rg-10165530`) | Sawtooth National Forest | No season for 2027 |
-| Riverside (`rg-10165581`) | Sawtooth National Forest | No season for 2027 |
-| Salmon River (`rg-10165596`) | Sawtooth National Forest | No season for 2027 |
 | Schipper (`rg-10191095`) | Sawtooth National Forest | No season for 2027 |
-| Smokey Bear (`rg-10165636`) | Sawtooth National Forest | No season for 2027 |
-| Sockeye (`rg-10165656`) | Sawtooth National Forest | No season for 2027 |
 | Steer Basin (`rg-10191100`) | Sawtooth National Forest | No season for 2027 |
 | Twin Lakes (`rg-10191105`) | Sawtooth National Forest | No season for 2027 |
-| Upper O'Brien (`rg-10165721`) | Sawtooth National Forest | No season for 2027 |
 | Upper Penstemon (`rg-10191110`) | Sawtooth National Forest | No season for 2027 |
-| Whiskey Flat (`rg-10165741`) | Sawtooth National Forest | No season for 2027 |
 | Paul Grist State Park (`rg-10130977`) | Selma to Montgomery National Historic Trail | No season for 2027 |
 | Buckeye Flat (`nps-sequoia-kings-canyon-national-parks-buckeye-flat`) | Sequoia & Kings Canyon National Parks | No season for 2027 |
 | Convict Flat (`rg-242732`) | Sequoia National Forest | No season for 2027 |
 | Grouse Valley Cabins (`rg-233325`) | Sequoia National Forest | No season for 2027 |
 | Horse Camp (`rg-242677`) | Sequoia National Forest | No season for 2027 |
-| Horse Meadow (`rg-242611`) | Sequoia National Forest | No season for 2027 |
 | Leavis Flat (`rg-242651`) | Sequoia National Forest | No season for 2027 |
 | Live Oak (`rg-232790`) | Sequoia National Forest | No season for 2027 |
 | Live Oak South (`rg-234323`) | Sequoia National Forest | No season for 2027 |
 | Main Dam (`rg-242626`) | Sequoia National Forest | No season for 2027 |
 | Oak Flat Lookout (`rg-234601`) | Sequoia National Forest | No season for 2027 |
 | Poso Guard Station Cabin (`rg-234224`) | Sequoia National Forest | No season for 2027 |
-| Troy Meadow (`rg-242763`) | Sequoia National Forest | No season for 2027 |
 | Beegum Gorge (`rg-272036`) | Shasta-Trinity National Forest | No season for 2027 |
 | Beehive Dispersed Area (`rg-10157490`) | Shasta-Trinity National Forest | No season for 2027 |
 | Big Slide (`rg-238340`) | Shasta-Trinity National Forest | No season for 2027 |
@@ -1540,10 +1357,7 @@ None.
 | Salt Creek Dispersed Area (`rg-10157438`) | Shasta-Trinity National Forest | No season for 2027 |
 | Slide Creek (`rg-238350`) | Shasta-Trinity National Forest | No season for 2027 |
 | Camp Cadiz (`rg-244060`) | Shawnee National Forest | No season for 2027 |
-| Big Meadows - Shenandoah (`rg-232459`) | Shenandoah National Park | No season for 2027 |
 | Lewis Mountain (`rg-259237`) | Shenandoah National Park | No season for 2027 |
-| Loft Mountain (`rg-232433`) | Shenandoah National Park | No season for 2027 |
-| Mathews Arm (`rg-232432`) | Shenandoah National Park | No season for 2027 |
 | Big Game (`rg-234594`) | Shoshone National Forest | No season for 2027 |
 | Hunter Peak (`rg-234595`) | Shoshone National Forest | No season for 2027 |
 | Island Lake (`rg-240400`) | Shoshone National Forest | No season for 2027 |
@@ -1555,8 +1369,6 @@ None.
 | Worthen Meadow (`rg-240434`) | Shoshone National Forest | No season for 2027 |
 | A Group Group (`rg-243612`) | Sierra National Forest | No season for 2027 |
 | Crane Valley (`rg-232909`) | Sierra National Forest | No season for 2027 |
-| Fish Creek (`rg-232820`) | Sierra National Forest | No season for 2027 |
-| Gigantea (`rg-243573`) | Sierra National Forest | No season for 2027 |
 | Sweetwater (`rg-232877`) | Sierra National Forest | No season for 2027 |
 | Texas Flats (`rg-232879`) | Sierra National Forest | No season for 2027 |
 | Miller Canyon Group Camps (`sp-silverwood-lake-state-recreation-area-silverwood-miller-canyon-group-camps`) | Silverwood Lake State Recreation Area | No season for 2027 |
@@ -1564,10 +1376,7 @@ None.
 | Archie Knowles (`rg-264706`) | Siuslaw National Forest | No season for 2027 |
 | Baker Beach (`rg-264601`) | Siuslaw National Forest | No season for 2027 |
 | Big Elk (`rg-272044`) | Siuslaw National Forest | No season for 2027 |
-| North Fork Siuslaw (`rg-264616`) | Siuslaw National Forest | No season for 2027 |
 | Clay Creek Recreation Site (`rg-273308`) | Siuslaw River Srma (BLM) | No season for 2027 |
-| Bailey Canyon (`rg-239638`) | Six Rivers National Forest | No season for 2027 |
-| E-Ne-Nuck (`rg-239647`) | Six Rivers National Forest | No season for 2027 |
 | Fir Cove (`rg-233218`) | Six Rivers National Forest | Season shown is from 2025: 05/19/2025 – 09/08/2025. Closed during winter months |
 | Grassy Flat (`rg-232245`) | Six Rivers National Forest | Season shown is from 2025: 05/17/2025 – 09/19/2025. Closed for winter months |
 | Mad River (`rg-234650`) | Six Rivers National Forest | Season shown is from 2025: 05/19/2025 – 09/08/2025. Closed during winter months |
@@ -1583,12 +1392,10 @@ None.
 | Sandy Flat - Utica Reservoir (`rg-10357111`) | Stanislaus National Forest | No season for 2027 |
 | South Fork (`rg-245526`) | Stanislaus National Forest | No season for 2027 |
 | Stanislaus River (`rg-245493`) | Stanislaus National Forest | No season for 2027 |
-| Teleli Pulaya (Black Oak) (`rg-245603`) | Stanislaus National Forest | No season for 2027 |
 | Union West - Union Reservoir (`rg-10357087`) | Stanislaus National Forest | No season for 2027 |
 | Waka Lu Hep Yo (`rg-10357105`) | Stanislaus National Forest | No season for 2027 |
 | Page Springs (`rg-255180`) | Steens Mountain Cooperative Management & Protection Area (BLM) | No season for 2027 |
 | Pines Group Site - Stony Gorge Reservoir (`rg-233183`) | Stony Gorge Reservoir (Reclamation) | No season for 2027 |
-| Two Island Lake (`rg-240995`) | Superior National Forest | No season for 2027 |
 | Frenchy Point (`rg-248738`) | Tahoe National Forest | No season for 2027 |
 | Madrone Cove Boat-In (`rg-10040022`) | Tahoe National Forest | No season for 2027 |
 | Meadow Lake Shoreline (`rg-248739`) | Tahoe National Forest | No season for 2027 |
@@ -1598,7 +1405,6 @@ None.
 | Tahoe State Recreation Area (`sp-tahoe-state-recreation-area-tahoe-state-recreation-area`) | Tahoe State Recreation Area | Season shown is from 2026: Summer; closed for the 2026 season |
 | C C C (`rg-10215854`) | Tonto National Forest | No season for 2027 |
 | Horseshoe (`rg-10215884`) | Tonto National Forest | No season for 2027 |
-| Lower Tonto Creek (`rg-10215894`) | Tonto National Forest | No season for 2027 |
 | Mesquite (`rg-10215904`) | Tonto National Forest | No season for 2027 |
 | Riverside (`rg-10215919`) | Tonto National Forest | No season for 2027 |
 | Musch Trail Camp (`sp-topanga-state-park-musch-trail-camp`) | Topanga State Park | Season shown is from 2026: Open (storm closure lifted by 12/03/2026) |
@@ -1659,7 +1465,6 @@ None.
 | Green Gulch Dispersed Camp (`rg-242538`) | Us Forest Service | No season for 2027 |
 | Jellison Place (`rg-242569`) | Us Forest Service | No season for 2027 |
 | Timber Creek Dispersed (`rg-242536`) | Us Forest Service | No season for 2027 |
-| Aikens Creek West (`rg-271900`) | USFS | No season for 2027 |
 | Cave Mountain (`rg-242563`) | USFS | No season for 2027 |
 | Hovey Lake Campsites (`rg-238200`) | USFS | No season for 2027 |
 | Little Bass Lake Campsites (`rg-238177`) | USFS | No season for 2027 |
@@ -1668,7 +1473,6 @@ None.
 | Cinnamon Bay Beach and (`rg-10276956`) | Virgin Islands National Park | No season for 2027 |
 | Virgin Island National Park Overnight Mooring (`rg-10214380`) | Virgin Islands National Park | No season for 2027 |
 | Moss Springs (Cove) (`rg-237807`) | Wallowa Whitman National Forest | No season for 2027 |
-| Yellow Pine (Unity) #237894 (`rg-237894`) | Wallowa Whitman National Forest | No season for 2027 |
 | Russell-Colbath Barn (`rg-234764`) | White Mountain National Forest | No season for 2027 |
 | Wild River (`rg-239405`) | White Mountain National Forest | No season for 2027 |
 | Deep Lake (`rg-10327286`) | White River National Forest | No season for 2027 |
@@ -1680,25 +1484,18 @@ None.
 | Alder Springs (Blue River) #244134 (`rg-244134`) | Willamette National Forest | No season for 2027 |
 | Big Pool (`rg-10165155`) | Willamette National Forest | No season for 2027 |
 | Blair Lake (`rg-10165165`) | Willamette National Forest | No season for 2027 |
-| Blue Pool (Middle Fork Ranger District) (`rg-244193`) | Willamette National Forest | No season for 2027 |
 | Clark Creek Organization Camp (`rg-233820`) | Willamette National Forest | No season for 2027 |
 | Elk Lake (Detroit) #10165285 (`rg-10165285`) | Willamette National Forest | No season for 2027 |
 | Elk Lake (Detroit) #244100 (`rg-244100`) | Willamette National Forest | No season for 2027 |
-| Gold Lake (`rg-10165305`) | Willamette National Forest | No season for 2027 |
-| Indigo Springs (`rg-10165375`) | Willamette National Forest | No season for 2027 |
-| Kiahanie (`rg-10165395`) | Willamette National Forest | No season for 2027 |
-| McKenzie River Trailhead at Paradise (`rg-251130`) | Willamette National Forest | No season for 2027 |
 | North Waldo (`rg-233364`) | Willamette National Forest | No season for 2027 |
 | Piety Island (`rg-10165535`) | Willamette National Forest | No season for 2027 |
-| Salmon Creek Falls (`rg-10165591`) | Willamette National Forest | No season for 2027 |
-| Sand Prairie (`rg-10165601`) | Willamette National Forest | No season for 2027 |
 | Scott Lake (`rg-10165606`) | Willamette National Forest | No season for 2027 |
 | Shady Cove (`rg-10165626`) | Willamette National Forest | No season for 2027 |
 | Skookum Creek (`rg-10165631`) | Willamette National Forest | No season for 2027 |
 | Esker Stream Cabin (`rg-10075403`) | Wrangell - St Elias National Park & Preserve | No season for 2027 |
 | Indian Creek (`rg-259304`) | Yellowstone National Park | No season for 2027 |
 
-## Campsite count missing or sources disagree (781)
+## Campsite count missing or sources disagree (662)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -1727,14 +1524,12 @@ None.
 | Promontory Pit Road (`rg-241560`) | Apache-Sitgreaves National Forest | No campsite count |
 | Bull Mountain (`rg-241240`) | Arapaho & Roosevelt National Forests Pawnee Ng | No campsite count |
 | Grandview (`rg-241113`) | Arapaho & Roosevelt National Forests Pawnee Ng | No campsite count |
-| Long Draw (Bellvue) (`rg-241121`) | Arapaho & Roosevelt National Forests Pawnee Ng | No campsite count |
 | Meeker Park Overflow (Allenspark) (`rg-241175`) | Arapaho & Roosevelt National Forests Pawnee Ng | No campsite count |
 | Rainbow Lakes (Nederland) (`rg-241183`) | Arapaho & Roosevelt National Forests Pawnee Ng | No campsite count |
 | Robbers Roost (`rg-241269`) | Arapaho & Roosevelt National Forests Pawnee Ng | No campsite count |
 | Sunset Point (Granby) (`rg-241282`) | Arapaho & Roosevelt National Forests Pawnee Ng | No campsite count |
 | Kaler Hollow (`rg-236577`) | Ashley National Forest | No campsite count |
 | Miners Gulch (`rg-234230`) | Ashley National Forest | No campsite count |
-| Oaks Park (`rg-236578`) | Ashley National Forest | No campsite count |
 | Stateline Cove (`rg-236561`) | Ashley National Forest | No campsite count |
 | Willows (`rg-236563`) | Ashley National Forest | No campsite count |
 | Lower Lake Clementine Boat-In (`sp-auburn-state-recreation-area-lower-lake-clementine-boat-in`) | Auburn State Recreation Area | No campsite count |
@@ -1754,39 +1549,24 @@ None.
 | Medicine Lodge Lake (`rg-243108`) | Bighorn National Forest | No campsite count |
 | Elliott Key (`npsx-bisc-elliott-key`) | Biscayne National Park | No campsite count |
 | Blodgett (`rg-241823`) | Bitterroot National Forest | No campsite count |
-| Charles Waters (`rg-241826`) | Bitterroot National Forest | No campsite count |
 | Crazy Creek (`rg-241839`) | Bitterroot National Forest | No campsite count |
-| Gold Creek (`rg-241830`) | Bitterroot National Forest | No campsite count |
 | Lake Como (`rg-241802`) | Bitterroot National Forest | No campsite count |
-| Paradise (`rg-241873`) | Bitterroot National Forest | No campsite count |
 | Three Frogs (`rg-241815`) | Bitterroot National Forest | No campsite count |
 | Warm Springs (`rg-241851`) | Bitterroot National Forest | No campsite count |
 | Black Fox (Lead) (`rg-253807`) | Black Hills National Forest | No campsite count |
-| Cutthroat Trout (`rg-202084`) | Blackfoot River (BLM) | No campsite count |
-| Morgans Bridge (`rg-202067`) | Blackfoot River (BLM) | No campsite count |
-| Sage Hen Flats (`rg-202085`) | Blackfoot River (BLM) | No campsite count |
-| Trail Creek Bridge (`rg-202062`) | Blackfoot River (BLM) | No campsite count |
 | Big Roaring River Lake (`rg-238051`) | Boise National Forest | No campsite count |
 | Grayback Campground and Group Sites - Reserve (`rg-251141`) | Boise National Forest | No campsite count |
 | Ninemeyer (`rg-238082`) | Boise National Forest | No campsite count |
-| Pine Campground Boat Ramp (`rg-251026`) | Boise National Forest | No campsite count |
-| Sawtooth National Forest - Grandjean (`rg-238084`) | Boise National Forest | No campsite count |
-| Spillway (`rg-238059`) | Boise National Forest | No campsite count |
 | North Boulder Lake (`rg-261703`) | Boulder Lake Recreation Area (BLM) | No campsite count |
 | Rush (St. Joe) (`rg-258696`) | Buffalo National River | No campsite count |
 | Spring Creek (`rg-258697`) | Buffalo National River | No campsite count |
 | Agency Creek (`rg-202101`) | Bureau of Land Management | No campsite count |
-| Aguirre Spring Recreation Area and (`rg-210613`) | Bureau of Land Management | No campsite count |
 | Aholul Group (`rg-14807`) | Bureau of Land Management | No campsite count |
 | Atlantic City (Lander) #14702 (`rg-14702`) | Bureau of Land Management | No campsite count |
 | Atlantic City (Lander) #202234 (`rg-202234`) | Bureau of Land Management | No campsite count |
-| Bennett Creek (`rg-14703`) | Bureau of Land Management | No campsite count |
-| Bennett Peak (`rg-202226`) | Bureau of Land Management | No campsite count |
 | Big Atlantic Gulch (`rg-202233`) | Bureau of Land Management | No campsite count |
 | Big Cottonwood (`rg-15050`) | Bureau of Land Management | No campsite count |
-| Birch Creek (Leadore) (`rg-202102`) | Bureau of Land Management | No campsite count |
 | Birch Creek (Woodruff) (`rg-202206`) | Bureau of Land Management | No campsite count |
-| Blowout (`rg-202083`) | Bureau of Land Management | No campsite count |
 | Blucher Creek (`rg-272281`) | Bureau of Land Management | No campsite count |
 | Bobcat-Houlihan (`rg-14707`) | Bureau of Land Management | No campsite count |
 | Camp Creek (`rg-262760`) | Bureau of Land Management | No campsite count |
@@ -1794,35 +1574,26 @@ None.
 | Cleve Creek (`rg-202121`) | Bureau of Land Management | No campsite count |
 | Coon Hollow (`rg-15180`) | Bureau of Land Management | No campsite count |
 | Corn Springs (`rg-15179`) | Bureau of Land Management | No campsite count |
-| Corral Creek (`rg-14704`) | Bureau of Land Management | No campsite count |
 | Cottonwood (Lander) (`rg-202232`) | Bureau of Land Management | No campsite count |
 | Cottonwood Creek (`rg-14640`) | Bureau of Land Management | No campsite count |
 | Cowboy Camp (`rg-255279`) | Bureau of Land Management | No campsite count |
 | Datil Well Recreation Area (`rg-1838`) | Bureau of Land Management | No campsite count |
-| Deer Creek (`rg-202205`) | Bureau of Land Management | No campsite count |
 | Dewey Bridge (`rg-202146`) | Bureau of Land Management | No campsite count |
 | Divide Bridge (`rg-261818`) | Bureau of Land Management | No campsite count |
 | Divine Springs (`rg-14768`) | Bureau of Land Management | No campsite count |
 | Dodge Reservoir (`rg-14887`) | Bureau of Land Management | No campsite count |
-| Dugway (`rg-202231`) | Bureau of Land Management | No campsite count |
 | Duncan Reservoir (`rg-262741`) | Bureau of Land Management | No campsite count |
 | Dutch Joe (`rg-262640`) | Bureau of Land Management | No campsite count |
-| Eagle (`rg-14534`) | Bureau of Land Management | No campsite count |
-| Encampment River (`rg-14705`) | Bureau of Land Management | No campsite count |
 | Equestrian (Clovis) (`rg-14808`) | Bureau of Land Management | No campsite count |
 | Equestrian (Green River) (`rg-256945`) | Bureau of Land Management | No campsite count |
 | Five Mile (`rg-14536`) | Bureau of Land Management | No campsite count |
 | Five Springs Falls (`rg-202216`) | Bureau of Land Management | No campsite count |
-| Fourmile Canyon (`rg-202054`) | Bureau of Land Management | No campsite count |
 | Garden Creek (`rg-255253`) | Bureau of Land Management | No campsite count |
-| Goodenough Creek (`rg-202082`) | Bureau of Land Management | No campsite count |
 | Goose Island (`rg-202151`) | Bureau of Land Management | No campsite count |
 | Grandstaff (`rg-202158`) | Bureau of Land Management | No campsite count |
-| Graves Creek (`rg-15021`) | Bureau of Land Management | No campsite count |
 | Gypsum (`rg-261760`) | Bureau of Land Management | No campsite count |
 | Hal Canyon (`rg-202152`) | Bureau of Land Management | No campsite count |
 | Hatch Point (`rg-256956`) | Bureau of Land Management | No campsite count |
-| Hawkins Reservoir (`rg-2079`) | Bureau of Land Management | No campsite count |
 | Herd Lake (`rg-202091`) | Bureau of Land Management | No campsite count |
 | Hogan and Luce (`rg-14711`) | Bureau of Land Management | No campsite count |
 | Honeydew Creek (`rg-262781`) | Bureau of Land Management | No campsite count |
@@ -1831,16 +1602,12 @@ None.
 | James Kipp (`rg-262717`) | Bureau of Land Management | No campsite count |
 | Jaycee Park (`rg-202156`) | Bureau of Land Management | No campsite count |
 | Jouflas (`rg-264294`) | Bureau of Land Management | No campsite count |
-| Juniper Grove (`rg-15057`) | Bureau of Land Management | No campsite count |
 | King's Bottom (`rg-14493`) | Bureau of Land Management | No campsite count |
 | Lake Havasu Shoreline Sites (`rg-261843`) | Bureau of Land Management | No campsite count |
 | Lonesome Beaver (`rg-257157`) | Bureau of Land Management | No campsite count |
 | Lower Onion Creek (`rg-255307`) | Bureau of Land Management | No campsite count |
-| Maple Grove (`rg-202064`) | Bureau of Land Management | No campsite count |
 | Margies Cove West (`rg-261714`) | Bureau of Land Management | No campsite count |
-| Marion Creek (`rg-14538`) | Bureau of Land Management | No campsite count |
 | McClendon Spring (`rg-202071`) | Bureau of Land Management | No campsite count |
-| McFarland (`rg-202097`) | Bureau of Land Management | No campsite count |
 | McMillan Spring (`rg-257159`) | Bureau of Land Management | No campsite count |
 | Middle Fork of the Powder River (`rg-14723`) | Bureau of Land Management | No campsite count |
 | New Fork (`rg-14721`) | Bureau of Land Management | No campsite count |
@@ -1849,29 +1616,19 @@ None.
 | Outlaw Cave (`rg-202221`) | Bureau of Land Management | No campsite count |
 | Owl Creek (`rg-202267`) | Bureau of Land Management | No campsite count |
 | Palisades (`rg-261795`) | Bureau of Land Management | No campsite count |
-| Pipeline (`rg-202069`) | Bureau of Land Management | No campsite count |
-| Prior Flat (`rg-14713`) | Bureau of Land Management | No campsite count |
 | Ramhorn Springs (`rg-14888`) | Bureau of Land Management | No campsite count |
-| Redpoint (`rg-202075`) | Bureau of Land Management | No campsite count |
 | Salmon Lake (`rg-262699`) | Bureau of Land Management | No campsite count |
 | Selby (`rg-14805`) | Bureau of Land Management | No campsite count |
 | Sids Mountain Wilderness - the Wedge (`rg-256959`) | Bureau of Land Management | No campsite count |
 | Silver City (`rg-14999`) | Bureau of Land Management | No campsite count |
-| Simpson Springs (`rg-202202`) | Bureau of Land Management | No campsite count |
 | Slate Creek (`rg-14716`) | Bureau of Land Management | No campsite count |
-| Small Vehicle (`rg-261706`) | Bureau of Land Management | No campsite count |
-| Starr Spring (`rg-257158`) | Bureau of Land Management | No campsite count |
-| Starr Springs (`rg-202136`) | Bureau of Land Management | No campsite count |
 | Stateline (`rg-261735`) | Bureau of Land Management | No campsite count |
 | Sweetwater Bridge (`rg-272294`) | Bureau of Land Management | No campsite count |
 | Sweetwater Guard Station (`rg-272295`) | Bureau of Land Management | No campsite count |
-| T.K. Jones Campground and Boat Launch (`rg-201883`) | Bureau of Land Management | No campsite count |
 | Tail Race (`rg-10000167`) | Bureau of Land Management | No campsite count |
 | Temple Mountain Campground East (`rg-257029`) | Bureau of Land Management | No campsite count |
 | Temple Moutain Campground West (`rg-257030`) | Bureau of Land Management | No campsite count |
-| Teton Reservoir (`rg-202230`) | Bureau of Land Management | No campsite count |
 | The Forks (`rg-15058`) | Bureau of Land Management | No campsite count |
-| The Ledge (`rg-14507`) | Bureau of Land Management | No campsite count |
 | Thompson Creek (`rg-262586`) | Bureau of Land Management | No campsite count |
 | Topsy (`rg-262739`) | Bureau of Land Management | No campsite count |
 | Upper Big Bend (`rg-202130`) | Bureau of Land Management | No campsite count |
@@ -1905,7 +1662,6 @@ None.
 | Castaic Lake (`sp-castaic-lake-state-recreation-area-castaic-lake`) | Castaic Lake State Recreation Area | No campsite count |
 | Castle Rock Trail Camp (`sp-castle-rock-state-park-castle-rock-trail-camp`) | Castle Rock State Park | No campsite count |
 | North Twin Lake Recreation Area (`rg-249587`) | Chequamegon-Nicolet NF | No campsite count |
-| Perch Lake Recreation Area (`rg-249604`) | Chequamegon-Nicolet NF | No campsite count |
 | Dam Creek Walk-In Campground and Picnic Area (`rg-240629`) | Cherokee National Forest | No campsite count |
 | Donley Cabin (`rg-234139`) | Cherokee National Forest | No campsite count |
 | Houston Valley (`rg-122991`) | Cherokee National Forest | No campsite count |
@@ -1944,8 +1700,6 @@ None.
 | Buckhorn Campground Loop B (`rg-10151807`) | Chickasaw National Recreation Area | No campsite count |
 | Buckhorn Campground Loop D (`rg-10151818`) | Chickasaw National Recreation Area | No campsite count |
 | Tamarack Point (`rg-249536`) | Chippewa National Forest | No campsite count |
-| Bertha Creek (Recreation.gov 249080) (`rg-249080`) | Chugach National Forest | No campsite count |
-| Black Bear (Recreation.gov 249093) (`rg-249093`) | Chugach National Forest | No campsite count |
 | Black Kettle (`rg-253589`) | Cibola National Forest and Grasslands | No campsite count |
 | Bosque (`rg-253603`) | Cibola National Forest and Grasslands | No campsite count |
 | East Bluff #1 - Lake McClellan (`rg-253635`) | Cibola National Forest and Grasslands | No campsite count |
@@ -1960,9 +1714,6 @@ None.
 | City of Rocks (`rg-258595`) | City of Rocks National Reserve | No campsite count |
 | Smoky Mountain (`rg-10096541`) | City of Rocks National Reserve | No campsite count |
 | White Sands (`rg-249962`) | Clearwater National Forest | No campsite count |
-| Bobcat Meadow (Recreation.gov 242461) (`rg-242461`) | Cleveland National Forest | No campsite count |
-| Cibbets Flat (`rg-242464`) | Cleveland National Forest | No campsite count |
-| Corral Canyon (Recreation.gov 242467) (`rg-242467`) | Cleveland National Forest | No campsite count |
 | Indian Flats (`rg-242482`) | Cleveland National Forest | No campsite count |
 | Wildomar (`rg-242500`) | Cleveland National Forest | No campsite count |
 | Forked Pine (Recreation.gov 264732) (`rg-264732`) | Coconino National Forest Recreation | No campsite count |
@@ -2041,10 +1792,6 @@ None.
 | Watch Hill (`rg-10127021`) | Fire Island National Seashore | No campsite count |
 | Little Reservoir (`rg-235138`) | Fishlake National Forest | No campsite count |
 | Tushar Lakeside (`rg-118290`) | Fishlake National Forest | No campsite count |
-| Ashley Lake South (`rg-239321`) | Flathead National Forest | No campsite count |
-| Devil's Corkscrew (`rg-239284`) | Flathead National Forest | No campsite count |
-| Lindbergh Lake (`rg-239314`) | Flathead National Forest | No campsite count |
-| Sylvia Lake (`rg-239326`) | Flathead National Forest | No campsite count |
 | Group Campground (`sp-fort-tejon-state-historic-park-group-campground`) | Fort Tejon State Historic Park | No campsite count |
 | Walker Fork (`rg-274259`) | Fortymile Wild and Scenic River (BLM) | No campsite count |
 | West Fork (`rg-274260`) | Fortymile Wild and Scenic River (BLM) | No campsite count |
@@ -2096,7 +1843,6 @@ None.
 | Cottonwood Grove (`rg-261737`) | Gunnison Gorge Wilderness (BLM) | No campsite count |
 | Nāmakanipaio (`npsx-havo-namakanipaio`) | Hawaiʻi Volcanoes National Park | No campsite count |
 | Moose Creek (`rg-241893`) | Helena-Lewis and Clark National Forest | No campsite count |
-| Van Deriet (`rg-271985`) | Helena-Lewis and Clark National Forest | No campsite count |
 | Dowdy Ranch (`sp-henry-w-coe-state-park-dowdy-ranch-hunting-hollow--dowdy-ranch`) | Henry W. Coe State Park | No campsite count |
 | Hunting Hollow (`sp-henry-w-coe-state-park-dowdy-ranch-hunting-hollow--hunting-hollow`) | Henry W. Coe State Park | No campsite count |
 | Camping (`rg-10159725`) | Horseshoe Bend National Military Park | No campsite count |
@@ -2149,36 +1895,17 @@ None.
 | Holcomb Valley (`rg-249733`) | John Wayne National Forest | No campsite count |
 | Horse Springs (`rg-249746`) | John Wayne National Forest | No campsite count |
 | Pinyon Flat (`rg-249725`) | John Wayne National Forest | No campsite count |
-| Jacob Lake Group Campground & Picnic Site (`rg-238018`) | Kaibab National Forest | No campsite count |
 | Killpecker Sand Dunes Open Play Area (`rg-272280`) | Killpecker Sand Dunes Open Play Area (BLM) | No campsite count |
-| Big Flat (`rg-234992`) | Klamath National Forest | No campsite count |
-| Hotelling (`rg-234994`) | Klamath National Forest | No campsite count |
 | Dyea (`rg-258957`) | Klondike Gold Rush National Historical Park | No campsite count |
 | Bad Medicine (`rg-237168`) | Kootenai National Forest | No campsite count |
-| Big Eddy (`rg-237182`) | Kootenai National Forest | No campsite count |
 | Big Therriault Lake (`rg-237161`) | Kootenai National Forest | No campsite count |
-| Caribou (`rg-237153`) | Kootenai National Forest | No campsite count |
-| Grave Creek (`rg-237186`) | Kootenai National Forest | No campsite count |
-| Howard Lake (`rg-237176`) | Kootenai National Forest | No campsite count |
 | Jackpine Flats (`rg-270819`) | Kootenai National Forest | No campsite count |
 | Kilbrennan Lake (`rg-270682`) | Kootenai National Forest | No campsite count |
 | Lake Creek (`rg-237180`) | Kootenai National Forest | No campsite count |
 | Loon Lake (`rg-237158`) | Kootenai National Forest | No campsite count |
-| Marten Creek (`rg-237178`) | Kootenai National Forest | No campsite count |
 | Mt. Wam Lookout Cabin Rental (`rg-234385`) | Kootenai National Forest | No campsite count |
 | North Shore (`rg-237188`) | Kootenai National Forest | No campsite count |
-| Peck Gulch (`rg-237190`) | Kootenai National Forest | No campsite count |
-| Pete Creek (`rg-237170`) | Kootenai National Forest | No campsite count |
-| Pleasant Valley (`rg-251011`) | Kootenai National Forest | No campsite count |
-| Red Top (`rg-237150`) | Kootenai National Forest | No campsite count |
-| Rocky Gorge (`rg-237162`) | Kootenai National Forest | No campsite count |
-| Spar Lake (`rg-237166`) | Kootenai National Forest | No campsite count |
-| Swisher Lake (`rg-237147`) | Kootenai National Forest | No campsite count |
-| Sylvan Lake (`rg-237189`) | Kootenai National Forest | No campsite count |
-| Tobacco River (`rg-237145`) | Kootenai National Forest | No campsite count |
-| Whitetail (`rg-237151`) | Kootenai National Forest | No campsite count |
 | Willow Creek (`rg-237184`) | Kootenai National Forest | No campsite count |
-| Yaak Falls (`rg-237171`) | Kootenai National Forest | No campsite count |
 | Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | No campsite count |
 | Callville Bay RV Park (`rg-10130125`) | Lake Mead National Recreation Area | No campsite count |
 | Cottonwood Cove RV Park (`rg-10224523`) | Lake Mead National Recreation Area | No campsite count |
@@ -2200,39 +1927,25 @@ None.
 | Camp Na-Bor-Lee (Non-Profit Operated) (`rg-10379040`) | Lake Roosevelt National Recreation Area | No campsite count |
 | Keller Ferry (Concessionaire-Operated) (`rg-10378940`) | Lake Roosevelt National Recreation Area | No campsite count |
 | Keller Ferry Group Sites (Concessionaire-Operated) (`rg-10378951`) | Lake Roosevelt National Recreation Area | No campsite count |
-| Battle Creek (`rg-248929`) | Lassen National Forest | No campsite count |
 | Black Rock (`rg-270748`) | Lassen National Forest | No campsite count |
-| Bogard (`rg-249008`) | Lassen National Forest | No campsite count |
-| Butte Meadows (`rg-248965`) | Lassen National Forest | No campsite count |
 | Domingo Springs (`rg-248959`) | Lassen National Forest | No campsite count |
-| Elam (`rg-248925`) | Lassen National Forest | No campsite count |
 | High Bridge (`rg-270912`) | Lassen National Forest | No campsite count |
-| Hole-In-The-Ground (`rg-248939`) | Lassen National Forest | No campsite count |
-| Legacy (`rg-271475`) | Lassen National Forest | No campsite count |
-| Potato Patch (`rg-248938`) | Lassen National Forest | No campsite count |
 | Rocky Knoll (`rg-248945`) | Lassen National Forest | No campsite count |
 | Roxie Peconom (`rg-248955`) | Lassen National Forest | No campsite count |
 | Silver Bowl (`rg-248917`) | Lassen National Forest | No campsite count |
 | Soldier Meadows (`rg-248991`) | Lassen National Forest | No campsite count |
-| Warner Creek (`rg-248923`) | Lassen National Forest | No campsite count |
 | Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | No campsite count |
 | Southwest - Winter/Spring (`rg-10339029`) | Lassen Volcanic National Park | No campsite count |
 | Arroyo Seco Group (`rg-252753`) | Los Padres National Forest | No campsite count |
 | Horseshoe Springs (`rg-252747`) | Los Padres National Forest | No campsite count |
-| Rancho Nuevo (`rg-242881`) | Los Padres National Forest | No campsite count |
 | Mecca Flat (`rg-10005676`) | Lower Deschutes Wild and Scenic River (BLM) | No campsite count |
-| Painted Rock Petroglyph Site and (`rg-202059`) | Lower Sonoran Field Office (BLM) | No campsite count |
 | Manchester (`sp-manchester-state-park-manchester`) | Manchester State Park | No campsite count |
 | Manchester Group Camp (`sp-manchester-state-park-manchester-group-camp`) | Manchester State Park | No campsite count |
 | McConnell (`sp-mcconnell-state-recreation-area-mcconnell`) | McConnell State Recreation Area | No campsite count |
 | Knowles Overlook (`rg-262607`) | McInnis Canyons National Conservation Area (BLM) | No campsite count |
-| Aspen (Recreation.gov 235696) (`rg-235696`) | Medicine Bow-Routt Nfs & Thunder Basin Ng | No campsite count |
-| Cold Springs (`rg-252159`) | Medicine Bow-Routt Nfs & Thunder Basin Ng | No campsite count |
-| Lynx Pass (`rg-252205`) | Medicine Bow-Routt Nfs & Thunder Basin Ng | No campsite count |
 | Fuller Grove Group (`rg-242349`) | Mendocino National Forest | No campsite count |
 | General Campgrounds & Trailheads (`rg-242384`) | Mendocino National Forest | No campsite count |
 | Green Springs (`rg-242362`) | Mendocino National Forest | No campsite count |
-| Howard Meadows (Recreation.gov 247736) (`rg-247736`) | Mendocino National Forest | No campsite count |
 | Sugar Spring (`rg-242397`) | Mendocino National Forest | No campsite count |
 | Morefield (`rg-10070059`) | Mesa Verde National Park | No campsite count |
 | Millerton Lake (`sp-millerton-lake-state-recreation-area-millerton-lake`) | Millerton Lake State Recreation Area | Counts disagree: from loop site ranges (1–148); Hipcamp lists 135 |
@@ -2292,8 +2005,6 @@ None.
 | Rainy Day (`rg-240666`) | Nez Perce-Clearwater National Forests | No campsite count |
 | Spring Bar (`rg-240698`) | Nez Perce-Clearwater National Forests | No campsite count |
 | Washington Creek (`rg-240744`) | Nez Perce-Clearwater National Forests | No campsite count |
-| Wendover (`rg-248568`) | Nez Perce-Clearwater National Forests | No campsite count |
-| Whitehouse (`rg-248569`) | Nez Perce-Clearwater National Forests | No campsite count |
 | Wild Goose (`rg-249916`) | Nez Perce-Clearwater National Forests | No campsite count |
 | Flick Creek (`npsx-noca-flick-creek`) | North Cascades National Park | No campsite count |
 | Hozomeen (`rg-10149323`) | North Cascades National Park | No campsite count |
@@ -2314,15 +2025,11 @@ None.
 | Graham Harbor (`rg-273910`) | Okanogan-Wenatchee National Forest | No campsite count |
 | Graham Harbor Creek (`rg-273911`) | Okanogan-Wenatchee National Forest | No campsite count |
 | Lucerne (`rg-273917`) | Okanogan-Wenatchee National Forest | No campsite count |
-| Red Mountain (Cle Elum) #273950 (`rg-273950`) | Okanogan-Wenatchee National Forest | No campsite count |
 | Snowberry Bowl (Chelan) #273926 (`rg-273926`) | Okanogan-Wenatchee National Forest | No campsite count |
 | White Pass Lake (Leech Lake) (`rg-274033`) | Okanogan-Wenatchee National Forest | No campsite count |
 | Gatton Creek Campground/Day Use Area (`rg-238889`) | Olympic National Forest | No campsite count |
-| Hamma Hamma (`rg-238906`) | Olympic National Forest | No campsite count |
 | Klahowya (`rg-238879`) | Olympic National Forest | No campsite count |
-| Wynoochee Lake Shore Trailhead - Coho (`rg-238976`) | Olympic National Forest | No campsite count |
 | Deer Park (`rg-10300477`) | Olympic National Park | No campsite count |
-| Bobcat Lake (`rg-238258`) | Ottawa National Forest | No campsite count |
 | Langford Lake Boat Launch (`rg-238262`) | Ottawa National Forest | No campsite count |
 | Blanchard Springs (`rg-250871`) | Ozark-St. Francis National Forests | No campsite count |
 | Bird Island Basin (`rg-259112`) | Padre Island National Seashore | No campsite count |
@@ -2351,10 +2058,8 @@ None.
 | Banner Creek (`rg-239944`) | Salmon-Challis National Forest | No campsite count |
 | Custer #1 (`rg-239947`) | Salmon-Challis National Forest | No campsite count |
 | Iron Lake (`rg-239900`) | Salmon-Challis National Forest | No campsite count |
-| Phi Kappa (`rg-239909`) | Salmon-Challis National Forest | No campsite count |
 | Pole Flat (`rg-239946`) | Salmon-Challis National Forest | No campsite count |
 | Thatcher (`rg-239945`) | Salmon-Challis National Forest | No campsite count |
-| Wallace Lake (`rg-239935`) | Salmon-Challis National Forest | No campsite count |
 | Williams Lake (`rg-239933`) | Salmon-Challis National Forest | No campsite count |
 | Corvina Beach (`sp-salton-sea-state-recreation-area-mecca-beach-corvina-beach--corvina-beach`) | Salton Sea State Recreation Area | No campsite count |
 | Headquarters (`sp-salton-sea-state-recreation-area-mecca-beach-corvina-beach--headquarters`) | Salton Sea State Recreation Area | No campsite count |
@@ -2370,22 +2075,15 @@ None.
 | Bowns (`rg-245159`) | Sawtooth National Forest | No campsite count |
 | Clear Creek (`rg-245210`) | Sawtooth National Forest | No campsite count |
 | Diamondfield Jack (Recreation.gov 245180) (`rg-245180`) | Sawtooth National Forest | No campsite count |
-| Independence Lakes (`rg-245197`) | Sawtooth National Forest | No campsite count |
 | Lake Cleveland - West Side (Albion) #245194 (`rg-245194`) | Sawtooth National Forest | No campsite count |
 | Pettit (Recreation.gov 245187) (`rg-245187`) | Sawtooth National Forest | No campsite count |
 | Paul Grist State Park (`rg-10130977`) | Selma to Montgomery National Historic Trail | No campsite count |
 | Convict Flat (`rg-242732`) | Sequoia National Forest | No campsite count |
-| Evans Flat (`rg-242602`) | Sequoia National Forest | No campsite count |
 | Horse Camp (`rg-242677`) | Sequoia National Forest | No campsite count |
-| Horse Meadow (`rg-242611`) | Sequoia National Forest | No campsite count |
-| Hungry Gulch (`rg-232794`) | Sequoia National Forest | No campsite count |
-| Leavis Flat (`rg-242651`) | Sequoia National Forest | No campsite count |
 | Main Dam (`rg-242626`) | Sequoia National Forest | No campsite count |
 | Troy Meadow (`rg-242763`) | Sequoia National Forest | No campsite count |
 | Beegum Gorge (`rg-272036`) | Shasta-Trinity National Forest | No campsite count |
 | Big Slide (`rg-238340`) | Shasta-Trinity National Forest | No campsite count |
-| Castle Lake (`rg-238361`) | Shasta-Trinity National Forest | No campsite count |
-| Denny (`rg-238335`) | Shasta-Trinity National Forest | No campsite count |
 | Eagle Creek (`rg-10157211`) | Shasta-Trinity National Forest | No campsite count |
 | Mariners Point Group (`rg-273755`) | Shasta-Trinity National Forest | No campsite count |
 | Ridgeville Boat-In (`rg-238302`) | Shasta-Trinity National Forest | No campsite count |
@@ -2394,7 +2092,6 @@ None.
 | Island Lake (`rg-240400`) | Shoshone National Forest | No campsite count |
 | Newton Creek (`rg-240420`) | Shoshone National Forest | No campsite count |
 | Pinnacles (`rg-270777`) | Shoshone National Forest | No campsite count |
-| Worthen Meadow (`rg-240434`) | Shoshone National Forest | No campsite count |
 | A Group Group (`rg-243612`) | Sierra National Forest | No campsite count |
 | Gigantea (`rg-243573`) | Sierra National Forest | No campsite count |
 | Miller Canyon Group Camps (`sp-silverwood-lake-state-recreation-area-silverwood-miller-canyon-group-camps`) | Silverwood Lake State Recreation Area | No campsite count |
@@ -2402,10 +2099,7 @@ None.
 | Archie Knowles (`rg-264706`) | Siuslaw National Forest | No campsite count |
 | Baker Beach (`rg-264601`) | Siuslaw National Forest | No campsite count |
 | Big Elk (`rg-272044`) | Siuslaw National Forest | No campsite count |
-| North Fork Siuslaw (`rg-264616`) | Siuslaw National Forest | No campsite count |
 | Clay Creek Recreation Site (`rg-273308`) | Siuslaw River Srma (BLM) | No campsite count |
-| Bailey Canyon (`rg-239638`) | Six Rivers National Forest | No campsite count |
-| E-Ne-Nuck (`rg-239647`) | Six Rivers National Forest | No campsite count |
 | Nordheimer Main (`rg-239655`) | Six Rivers National Forest | No campsite count |
 | North Fork (`rg-239619`) | Six Rivers National Forest | No campsite count |
 | Popple - South Manitou Island (`rg-259244`) | Sleeping Bear Dunes National Lakeshore | No campsite count |
@@ -2413,23 +2107,13 @@ None.
 | Buffalo Creek (`rg-274351`) | South Bighorn/Red Wall Back Country Byway (BLM) | No campsite count |
 | Grave Springs (`rg-274353`) | South Bighorn/Red Wall Back Country Byway (BLM) | No campsite count |
 | Baker (`rg-245551`) | Stanislaus National Forest | No campsite count |
-| Beardsley Dam (`rg-245552`) | Stanislaus National Forest | No campsite count |
-| Brightman Flat (`rg-245554`) | Stanislaus National Forest | No campsite count |
-| Cascade Creek (`rg-245555`) | Stanislaus National Forest | No campsite count |
-| Clark Fork (`rg-245556`) | Stanislaus National Forest | No campsite count |
 | Dardanelle (`rg-245558`) | Stanislaus National Forest | No campsite count |
 | Deadman (`rg-245559`) | Stanislaus National Forest | No campsite count |
 | Eureka Valley (`rg-245560`) | Stanislaus National Forest | No campsite count |
-| Fence Creek (`rg-245561`) | Stanislaus National Forest | No campsite count |
 | Fraser Flat (`rg-245538`) | Stanislaus National Forest | No campsite count |
-| Herring Creek (`rg-245563`) | Stanislaus National Forest | No campsite count |
 | Hull Creek (`rg-245539`) | Stanislaus National Forest | No campsite count |
 | Lumsden Bridge (`rg-245525`) | Stanislaus National Forest | No campsite count |
-| Mill Creek (`rg-245565`) | Stanislaus National Forest | No campsite count |
 | Mosquito Lakes (`rg-245478`) | Stanislaus National Forest | No campsite count |
-| Niagara Creek (`rg-245566`) | Stanislaus National Forest | No campsite count |
-| Niagara OHV (`rg-245567`) | Stanislaus National Forest | No campsite count |
-| Pigeon Flat (`rg-245568`) | Stanislaus National Forest | No campsite count |
 | Pines (`rg-245528`) | Stanislaus National Forest | No campsite count |
 | Sand Bar Flat (`rg-245541`) | Stanislaus National Forest | No campsite count |
 | Sand Flat (`rg-245570`) | Stanislaus National Forest | No campsite count |
@@ -2454,15 +2138,12 @@ None.
 | Maples (`rg-247134`) | Uinta-Wasatch-Cache National Forest | No campsite count |
 | Miners Retreat (`rg-234205`) | Umatilla National Forest | No campsite count |
 | Wolcott (`rg-261767`) | Upper Colorado River Recreation Area (BLM) | No campsite count |
-| Kelly Island (`rg-15043`) | Upper Snake Field Office (BLM) | No campsite count |
 | Daisy Dean Camp (`rg-242570`) | Us Forest Service | No campsite count |
 | Double Falls (`rg-242539`) | Us Forest Service | No campsite count |
 | Green Gulch Dispersed Camp (`rg-242538`) | Us Forest Service | No campsite count |
 | Jellison Place (`rg-242569`) | Us Forest Service | No campsite count |
 | Timber Creek Dispersed (`rg-242536`) | Us Forest Service | No campsite count |
 | Aikens Creek West (`rg-271900`) | USFS | No campsite count |
-| Cave Mountain (`rg-242563`) | USFS | No campsite count |
-| Hovey Lake Campsites (`rg-238200`) | USFS | No campsite count |
 | Jumping Creek (`rg-242553`) | USFS | No campsite count |
 | Little Bass Lake Campsites (`rg-238177`) | USFS | No campsite count |
 | Wolf Creek Industrial (`rg-236896`) | USFS | No campsite count |
@@ -2471,10 +2152,7 @@ None.
 | Yellow Pine (Unity) #237894 (`rg-237894`) | Wallowa Whitman National Forest | No campsite count |
 | Russell-Colbath Barn (`rg-234764`) | White Mountain National Forest | No campsite count |
 | Wild River (`rg-239405`) | White Mountain National Forest | No campsite count |
-| Gold Park (`rg-259417`) | White River National Forest | No campsite count |
 | Lincoln Creek Dispersed (`rg-259461`) | White River National Forest | No campsite count |
-| Meadow Lake (`rg-259456`) | White River National Forest | No campsite count |
-| Meadow Ridge (`rg-259401`) | White River National Forest | No campsite count |
 | Willamette Mission (`or-willamette-mission-state-park`) | Willamette Mission State Park | No campsite count |
 | Alder Springs (Blue River) #244134 (`rg-244134`) | Willamette National Forest | No campsite count |
 | Blue Pool (Middle Fork Ranger District) (`rg-244193`) | Willamette National Forest | No campsite count |
