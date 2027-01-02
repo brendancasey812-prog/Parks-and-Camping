@@ -91,7 +91,7 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
   wording), dates MM/DD/YYYY, Book and source links official (no homepages, no dead Recreation.gov pages).
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/offline.cjs` (about 15 seconds): the Atlas installs as Parks Atlas,
   opens offline after one visit, and picks up daily data. A new file the Atlas loads must be added to `CORE` in `sw.js`.
-  `manifest.webmanifest` describes the installed app: Parks Atlas, opening `/atlas/`, with the classic site inside it.
+  `manifest.webmanifest` describes the installed app: Parks Atlas, opening `/atlas/`.
 - GitHub runs all of these on every push and pull request (`.github/workflows/checks.yml`), then confirms the live
   site serves the pushed version. Don't merge a pull request with a red check.
 
