@@ -45,8 +45,11 @@ def text(h):
     return re.sub(r"\s+", " ", t).strip()
 
 
+PICTO = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B50\u23F0\uFE0F\u200D]")   # the site shows no emoji
+
+
 def clip(t, n=420):
-    t = t.strip(" .")
+    t = re.sub(r"\s+", " ", PICTO.sub("", t)).strip(" .")
     return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
 
 
@@ -59,7 +62,7 @@ NOW = re.compile(r"(is|are|remains?|will (be|remain)|currently|temporarily|now) 
 STANDING = re.compile(r"may (be|not be) (imposed|in effect|enforced|allowed)|subject to closure|check (current|with|in)|"
                       r"gate (closes|code|is|will|remain)|closes (daily|at \d)|longer than \d+ days|prohibited within|for recreational camping only|"
                       r"posted with|closed to crossing|closed to public use|after hours|gates? (are|is) closed (from|daily|nightly|between)|"
-                      r"closed and locked|transportation remain|sometimes has closures|announced the approval|obey all closure orders", re.I)
+                      r"closed and locked|closed outside (of )?(these|business|operating|office) hours|transportation remain|sometimes has closures|announced the approval|obey all closure orders", re.I)
 
 
 def keep(t):
@@ -72,7 +75,7 @@ def keep(t):
 
 if len(sys.argv) > 4 and sys.argv[4] == "--refilter":   # re-apply the filter to an existing alerts.js without fetching
     old = json.loads(re.search(r"window\.ALERTS = (.*);\s*$", open(OUT).read(), re.S).group(1))
-    new = {k: [a for a in v if keep(a["t"]) or "www.nps.gov" in a["u"]] for k, v in old.items()}
+    new = {k: [dict(a, t=clip(a["t"])) for a in v if keep(a["t"]) or "www.nps.gov" in a["u"]] for k, v in old.items()}
     new = {k: v for k, v in new.items() if v}
     open(OUT, "w").write("/* Closures and conditions from official sources (tools/alerts.py). Shown in the Notes column. */\n"
                          "window.ALERTS_CHECKED = " + json.dumps(DAY) + ";\nwindow.ALERTS = " + json.dumps(new, ensure_ascii=False, separators=(",", ":")) + ";\n")
