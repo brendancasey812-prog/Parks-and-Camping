@@ -203,7 +203,13 @@ function initMap(){
   map.attributionControl.setPrefix(false);
   L.control.zoom({position:"bottomright"}).addTo(map);
   topo=window.TopoMap?TopoMap.attach(map):null;
-  map.fitBounds(LOWER48,{animate:false,paddingTopLeft:narrow.matches?[0,20]:[400,60],paddingBottomRight:narrow.matches?[0,290]:[0,0]});
+  const fullView=anim=>map.fitBounds(LOWER48,{animate:anim,paddingTopLeft:narrow.matches?[0,20]:[400,60],paddingBottomRight:narrow.matches?[0,290]:[0,0]});
+  fullView(false);
+  // small button under the layers menu: back to the whole-country map
+  const Home=L.Control.extend({onAdd(){const d=L.DomUtil.create("div","layerctl mapreset");L.DomEvent.disableClickPropagation(d);
+    d.innerHTML=`<button type="button" class="lc-btn" aria-label="Back to the full map" title="Back to the full map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    d.querySelector("button").onclick=()=>{map.closePopup();fullView(!reduce.matches)};return d}});
+  new Home({position:"topright"}).addTo(map);
   parkLayer=L.layerGroup().addTo(map);campLayer=L.layerGroup();
   const zc=()=>{const z=map.getZoom(),el=map.getContainer();el.classList.toggle("lbl-np",z>=5.2);el.classList.toggle("lbl-all",z>=7.2)};
   map.on("zoomend",zc);zc();
@@ -413,13 +419,20 @@ function hideSide(){narrow.matches?setSheet("hidden"):setAway(true)}
 function showSide(){narrow.matches?setSheet(sheetState()==="hidden"?"peek":sheetState()):setAway(false)}
 $("#grab").onclick=()=>setSheet({hidden:"peek",peek:"half",half:"full",full:"peek"}[sheetState()]);
 $("#sideHide").onclick=hideSide;fab.onclick=showSide;
-(()=>{let x0=null,y0=null,s0;
-  const start=e=>{const t=e.touches?e.touches[0]:e;x0=t.clientX;y0=t.clientY;s0=sheetState()};
-  const end=e=>{if(y0==null)return;const t=e.changedTouches?e.changedTouches[0]:e,dx=t.clientX-x0,dy=t.clientY-y0;x0=y0=null;
-    if(narrow.matches){if(Math.abs(dy)<28||Math.abs(dx)>Math.abs(dy))return;const order=["hidden","peek","half","full"],i=order.indexOf(s0);setSheet(order[Math.max(0,Math.min(3,i+(dy<0?1:-1)))]);return}
+(()=>{let x0=null,y0=null,s0,t0=0,base=null;
+  const start=e=>{const t=e.touches?e.touches[0]:e;x0=t.clientX;y0=t.clientY;s0=sheetState();t0=Date.now();base=null};
+  // phones: the sheet follows the finger while you drag it
+  const move=e=>{if(y0==null||!narrow.matches||!e.touches)return;const t=e.touches[0],dy=t.clientY-y0;if(Math.abs(t.clientX-x0)>Math.abs(dy))return;
+    if(base==null){base=new DOMMatrix(getComputedStyle(sideEl).transform).m42;sideEl.style.transition="none"}
+    sideEl.style.transform=`translateY(${Math.max(0,base+dy)}px)`;if(e.cancelable)e.preventDefault()};
+  const end=e=>{if(y0==null)return;const t=e.changedTouches?e.changedTouches[0]:e,dx=t.clientX-x0,dy=t.clientY-y0,v=Math.abs(dy)/Math.max(1,Date.now()-t0);x0=y0=null;
+    if(narrow.matches){sideEl.style.transition="";sideEl.style.transform="";if(Math.abs(dy)<28||Math.abs(dx)>Math.abs(dy))return;
+      // a quick flick or a long drag goes all the way (down: off the screen, up: full); a short slow one moves one step
+      if(v>.6||Math.abs(dy)>sideEl.offsetHeight*.35){setSheet(dy>0?"hidden":"full");return}
+      const order=["hidden","peek","half","full"],i=order.indexOf(s0);setSheet(order[Math.max(0,Math.min(3,i+(dy<0?1:-1)))]);return}
     if(dx<-60&&Math.abs(dx)>Math.abs(dy)*1.5)hideSide()};
   // touch swipes on the handle and the header; mouse drags on the header (not on its controls)
-  for(const el of [$("#grab"),sideEl.querySelector(".side-head")]){el.addEventListener("touchstart",start,{passive:true});el.addEventListener("touchend",end)}
+  for(const el of [$("#grab"),sideEl.querySelector(".side-head")]){el.addEventListener("touchstart",start,{passive:true});el.addEventListener("touchmove",move,{passive:false});el.addEventListener("touchend",end);el.addEventListener("touchcancel",()=>{y0=null;sideEl.style.transition="";sideEl.style.transform=""})}
   sideEl.querySelector(".side-head").addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&!e.target.closest("button"))start(e)});
   window.addEventListener("pointerup",e=>{if(e.pointerType==="mouse")end(e)});
   // two-finger sideways swipe on a trackpad over the panel

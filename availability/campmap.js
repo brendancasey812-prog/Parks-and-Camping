@@ -5,7 +5,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const COL = { Yes: "#16a34a", No: "#dc2626" }, colOf = b => COL[b] || "#6b7280";   // Yes, No, No info (grey)
   const SHOW = () => $$("#parksTable thead th[data-k]").map(th => th.innerText.replace(/[▾\s]+$/, "").trim()).filter(l => !/^(Park|Campground|Completed)$/.test(l));   // the table's columns, in its order
-  let map = null, layer = null, on = false, fitted = false, pending = false;
+  let map = null, layer = null, lastBounds = null, on = false, fitted = false, pending = false;
   const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   async function ensure() {
     if (map) return true;
@@ -19,6 +19,12 @@
     const img = L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "USGS The National Map" });
     L.control.layers({ "Topo (lakes, peaks, parks, boundaries)": topo, "Satellite with names": img }, null, { collapsed: true }).addTo(map);
     layer = L.layerGroup().addTo(map);
+    // small button: back to the whole map of the campgrounds shown
+    const Home = L.Control.extend({ onAdd() { const d = L.DomUtil.create("div", "leaflet-bar mapreset"); L.DomEvent.disableClickPropagation(d);
+      d.innerHTML = '<a href="#" role="button" aria-label="Back to the full map" title="Back to the full map"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
+      d.querySelector("a").onclick = e => { e.preventDefault(); map.closePopup(); if (lastBounds && lastBounds.length) map.fitBounds(lastBounds, { padding: [24, 24], maxZoom: 12 }); else map.setView([38.5, -120.5], 6); };
+      return d; } });
+    new Home({ position: "topleft" }).addTo(map);
     return true;
   }
   function info(tr) {
@@ -43,6 +49,7 @@
       m.on("click", () => info(tr)); m.addTo(layer); b.push([g[0], g[1]]);
     });
     $("#campMapN").textContent = n + " of " + trs.length + " on the map";
+    lastBounds = b;
     if (b.length && !fitted) { map.fitBounds(b, { padding: [24, 24], maxZoom: 12, animate: false }); fitted = true; }
   }
   async function setOn(v) {
