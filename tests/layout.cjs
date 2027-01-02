@@ -20,6 +20,7 @@ const PAGES = [
   ["Atlas parks", "/atlas/#parks", null, ["#gchips", "#themes", "#gallery [data-park]"], []],
   ["Atlas camping", "/atlas/#camping", "__campsReady", ["#datebar", "#chips .rowh", "#bkrow .rowh", "#mgr .rowh", "#rows .row"], []],
   ["Atlas passes", "/atlas/#passes", null, [], ["#datebar"]],
+  ["Atlas settings", "/atlas/#settings", null, ["#bkSave", "#bkPick", "#setCounts .dr"], ["#datebar", "#bkrow"]],
   ["Home address", "/", "__campsReady", [".lede"], []],   // the home address opens the Atlas
   ["Camping table", "/availability/", null, ["#parksBody tr"], []]
 ];
@@ -56,5 +57,5 @@ const PAGES = [
   }
   await b.close(); srv.close();
   if (fails.length) { console.log("FAIL: " + fails.length + " layout problem(s) in " + n + " page views"); fails.forEach(f => console.log("  - " + f)); process.exit(1); }
-  console.log("PASS: " + n + " page views (7 pages x iPhone, iPad, desktop) laid out correctly");
+  console.log("PASS: " + n + " page views (8 pages x iPhone, iPad, desktop) laid out correctly");
 })();

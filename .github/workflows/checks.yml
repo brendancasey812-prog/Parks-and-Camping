@@ -32,6 +32,8 @@ jobs:
         run: node tests/atlas.cjs
       - name: The Atlas installs, opens offline and picks up daily data
         run: node tests/offline.cjs
+      - name: Atlas settings, backup and restore
+        run: node tests/backup.cjs
       - name: Every page laid out right on iPhone, iPad and desktop
         run: node tests/layout.cjs
       - name: Camping app page tests

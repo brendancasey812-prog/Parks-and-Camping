@@ -9,6 +9,8 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - iPhone app: `app/` wraps the Atlas with Capacitor (`app/README.md`). `npm run sync` there packs the site into the app;
   in the app, data files load from the live site first (`window.APP_LIVE`) and fall back to the packed copy, and "Remind
   me" schedules a native notification. Atlas changes must keep working with relative paths and without the service worker.
+- `backup.js`: the backup file format for the Atlas (`#settings`) and the Camping table's saved lists. Add anything new worth
+  backing up to its `SETTINGS` list. `atlas/privacy.html` says what is stored and sent: update it when that changes.
 - `sw.js` is the service worker: bump its cache name `V` on every front-end change. The Atlas uses that value to
   offer "A new version is ready".
 
@@ -84,11 +86,13 @@ Static GitHub Pages site (vanilla JS). Live: https://brendancasey812-prog.github
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/atlas.cjs` (a few seconds): the Atlas must match the
   Camping table on all campgrounds and load every camping data file. The daily job runs it too.
 
-- Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/layout.cjs [screenshot-dir]` (about a minute): 7 pages on
+- Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/layout.cjs [screenshot-dir]` (about a minute): 8 pages on
   iPhone, iPad and desktop: no script errors, no sideways scrolling, the right controls shown on each page, 44 px touch
   targets. With a folder it saves a screenshot of each, which the daily check looks at.
 - Repo root: `node tests/integrity.cjs` (seconds, no network): every campground card complete, clean (no internal
   wording), dates MM/DD/YYYY, Book and source links official (no homepages, no dead Recreation.gov pages).
+- Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/backup.cjs` (about 15 seconds): Atlas Settings backup and restore
+  (save, restore with the before/after table, undo, cancel, damaged and old files) and the privacy page.
 - Repo root: `NODE_PATH=/opt/node-tools/node_modules node tests/offline.cjs` (about 15 seconds): the Atlas installs as Parks Atlas,
   opens offline after one visit, and picks up daily data. A new file the Atlas loads must be added to `CORE` in `sw.js`.
   `manifest.webmanifest` describes the installed app: Parks Atlas, opening `/atlas/`, with the classic site inside it.
