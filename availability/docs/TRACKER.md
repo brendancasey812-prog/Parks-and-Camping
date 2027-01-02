@@ -1,21 +1,21 @@
 # Internal data tracker
 
-Built 01/01/2027 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
+Built 01/02/2027 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
 
 | Section | Campgrounds |
 |---|---|
 | Map location doesn't match the row | 0 |
 | Alerts that have ended | 3 |
 | No official page to link (no Book button) | 4 |
-| Live booking calendar not read | 1 |
+| Live booking calendar not read | 0 |
 | Booking rule not verified or not known | 17 |
-| Booking rule or release time assumed | 125 |
+| Booking rule or release time assumed | 126 |
 | Notes that still need confirming | 31 |
-| Season not published | 1233 |
+| Season not published | 1230 |
 | Campsite count missing or sources disagree | 662 |
 | Nearest town missing or generic | 32 |
 
-## Work these first (21)
+## Work these first (20)
 Wrong locations, ended alerts and unread calendars, then assumed rules at campgrounds with a release in the next 60 days.
 
 | Campground | Park | Issue |
@@ -23,7 +23,6 @@ Wrong locations, ended alerts and unread calendars, then assumed rules at campgr
 | Buckeye Flat (`nps-sequoia-kings-canyon-national-parks-buckeye-flat`) | Sequoia & Kings Canyon National Parks | Construction 01/01/2026 – 12/31/2026 has ended: "Reopening Date To Be Determined Due to Past Storm Damage (01/01/2026 – 12/31/2026): Buckey…" |
 | Cuyler Harbor (`nps-channel-islands-national-park-san-miguel-island-cuyler-harbor`) | Channel Islands National Park (San Miguel Island) | Construction 01/01/2026 – 12/31/2026 has ended: "San Miguel Island Closure (01/01/2026 – 12/31/2026): All trails and facilities on San Migu…" |
 | Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | Construction 01/01/2026 – 12/31/2026 has ended: "2026 Campground Closure (01/01/2026 – 12/31/2026): Juniper Lake Campground will remain clo…" |
-| Pyramid Lake - Los Alamos (`rg-233283`) | Angeles National Forest | Calendar read failed |
 | Azalea (`seki-azalea`) | Sequoia & Kings Canyon National Parks | Summer is reservation-only; release rule not verified. |
 | Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
@@ -63,11 +62,9 @@ None.
 | Temple Moutain Campground West (`rg-257030`) | Bureau of Land Management | No Book button or official page: Recreation.gov page 257030 does not open and RIDB lists no page for it or its area |
 | South Shore Group Sites (`rg-233237`) | Ochoco National Forest & Crooked River National Grassland | No Book button or official page: Recreation.gov page 233237 does not open and RIDB lists no page for it or its area |
 
-## Live booking calendar not read (1)
+## Live booking calendar not read (0)
 
-| Campground | Park | Detail |
-|---|---|---|
-| Pyramid Lake - Los Alamos (`rg-233283`) | Angeles National Forest | Calendar read failed |
+None.
 
 ## Booking rule not verified or not known (17)
 
@@ -91,7 +88,7 @@ None.
 | Oak Bottom RV (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-rv`) | Whiskeytown National Recreation Area | Booking rule not known |
 | Oak Bottom Tent (`nps-whiskeytown-national-recreation-area-brandy-creek-dry-creek-oak-bottom-tent`) | Whiskeytown National Recreation Area | Booking rule not known |
 
-## Booking rule or release time assumed (125)
+## Booking rule or release time assumed (126)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -156,6 +153,7 @@ None.
 | Joe Thompson Cabin (`rg-10006208`) | Lake Clark National Park & Preserve | Recreation.gov: booking window not published |
 | Priest Rock Cabin (`rg-259345`) | Lake Clark National Park & Preserve | Recreation.gov: booking window not published |
 | Del Valle (`sp-lake-del-valle-state-recreation-area-del-valle`) | Lake Del Valle State Recreation Area | No advance booking / rule not known |
+| Boulder Beach (`rg-10075120`) | Lake Mead National Recreation Area | Recreation.gov: booking window not published |
 | Liberty Glen (`rg-233537`) | Lake Sonoma (Army Corps) | Recreation.gov: booking window not published |
 | Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Recreation.gov: booking window not published |
 | Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | Recreation.gov: booking window not published |
@@ -257,7 +255,7 @@ None.
 | Upper Pines (`yose-upper-pines`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 | Wawona (`yose-wawona`) | Yosemite National Park | Cited a guide or news site (now dropped): re-confirm its season, sites and notes from the official page |
 
-## Season not published (1233)
+## Season not published (1230)
 
 | Campground | Park | Detail |
 |---|---|---|
@@ -266,7 +264,6 @@ None.
 | Pleasant Valley Pit (`rg-14902`) | Alabama Hills (BLM) | No season for 2027 |
 | Twin Lakes (`rg-232128`) | Allegheny National Forest | No season for 2027 |
 | Chilao - Manzanita Loop (`rg-10370456`) | Angeles National Forest | No season for 2027 |
-| Pyramid Lake - Los Alamos (`rg-233283`) | Angeles National Forest | No season for 2027 |
 | Sawmill (`rg-270841`) | Angeles National Forest | No season for 2027 |
 | Southfork (`rg-243249`) | Angeles National Forest | No season for 2027 |
 | Streamside (`rg-243255`) | Angeles National Forest | No season for 2027 |
@@ -661,7 +658,6 @@ None.
 | Kirkwood (`rg-236514`) | Eldorado National Forest | No season for 2027 |
 | Northshore (`rg-236525`) | Eldorado National Forest | No season for 2027 |
 | Woods Lake (Recreation.gov 270947) (`rg-270947`) | Eldorado National Forest | No season for 2027 |
-| Wrights Lake Equestrian (`rg-251578`) | Eldorado National Forest | No season for 2027 |
 | Boat-in Campground (`sp-emerald-bay-state-park-eagle-boat-in-campground`) | Emerald Bay State Park | Season shown is from 2026: Summer (closed for the 2026 season) |
 | Flamingo (`rg-10041866`) | Everglades National Park | No season for 2027 |
 | The Bayberry Dunes House (`rg-10149034`) | Fire Island National Seashore | No season for 2027 |
@@ -1435,7 +1431,6 @@ None.
 | Mill Hollow (`rg-233847`) | Uinta-Wasatch-Cache National Forest | No season for 2027 |
 | Mill Hollow Guard Station (`rg-10116520`) | Uinta-Wasatch-Cache National Forest | No season for 2027 |
 | Mirror Lake Guard Station (`rg-10116522`) | Uinta-Wasatch-Cache National Forest | No season for 2027 |
-| Moosehorn (`rg-231941`) | Uinta-Wasatch-Cache National Forest | No season for 2027 |
 | Red Banks (`rg-247322`) | Uinta-Wasatch-Cache National Forest | No season for 2027 |
 | Renegade Long Term (`rg-10306495`) | Uinta-Wasatch-Cache National Forest | No season for 2027 |
 | Shingle Creek ATV (`rg-10048127`) | Uinta-Wasatch-Cache National Forest | No season for 2027 |
