@@ -1,13 +1,13 @@
 // Offline-first cache so the map and app load instantly on repeat visits (and with no connection).
-const V="parks-v114";
+const V="parks-v132";
 // map tiles never change between versions: they live in their own caches, which an update keeps
 const TILES="parks-tiles-v1",USGS="parks-usgs-v1",USGS_MAX=4000;
-const CORE=["./","index.html","style.css","app.js","saved.js","tablekit.js","dashboard.js","trips.js","cloud-config.js","cloud.js","passes.js","data/parks.js","data/details.js","data/passes.js","data/geo.js","vendor/leaflet.js","vendor/leaflet.css","vendor/topojson-client.min.js",
+const CORE=["./","index.html","saved.js","data/parks.js","data/details.js","data/passes.js","data/geo.js","vendor/leaflet.js","vendor/leaflet.css","vendor/topojson-client.min.js",
   "fonts/inter-latin-wght-normal.woff2","fonts/fraunces-latin-wght-normal.woff2","manifest.webmanifest","icon.svg","icon-180.png","icon-192.png","icon-512.png",
   // the Atlas: every file it can ask for, so it opens offline after one visit (tests/offline.cjs fails when one is missing here)
   "atlas/","atlas/atlas.css","atlas/atlas.js","atlas/badges.js","atlas/campfacts.js","atlas/icons.js","atlas/np-icons.js","atlas/topomap.js",
-  "atlas/data/topo.js","atlas/data/topo-detail.js","atlas/data/boundaries.js","fonts/fraunces-latin-ext-wght-normal.woff2","availability/engine.js",
-  ...["sites","roster","seasons","campgrounds","federal","nps-extra","oregon","windows","verified","camp-geo","bookable","observed","yose-history","alerts","links","towns","open-nights","yose-gis"].map(n=>`availability/data/${n}.js`)];
+  "atlas/data/topo.js","atlas/data/topo-detail.js","atlas/data/boundaries.js","atlas/data/settings.js","fonts/fraunces-latin-ext-wght-normal.woff2","availability/engine.js","availability/stay.js",
+  ...["sites","roster","seasons","campgrounds","federal","nps-extra","oregon","windows","verified","fs-open","page-facts","camp-geo","bookable","observed","yose-history","alerts","links","towns","open-nights","yose-gis"].map(n=>`availability/data/${n}.js`)];
 // changes every day but loads only when someone picks a date: refreshed each time the Atlas opens, so the offline copy matches the rest
 const DAILY="availability/data/open-nights.js";
 const ask=u=>new Request(u,{cache:"no-cache"});

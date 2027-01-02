@@ -27,7 +27,6 @@
     <a href="#camping" data-v="camping"><span data-ic="tent"></span><b>Camping</b></a>
     <a href="#passes" data-v="passes"><span data-ic="pass"></span><b>Passes</b></a>
   </nav>
-  <a class="classic" href="../" title="Open the full site with tables, permits and trips">Classic site</a>
 </header>
 
 <main id="main">
@@ -60,14 +59,16 @@
           <button class="sidehide" id="sideHide" type="button" aria-label="Hide the list" title="Hide the list (or swipe it away)"><span data-ic="back"></span></button>
         </div>
         <label class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Search parks, states, highlights" autocomplete="off"></label>
-        <div class="chips" id="chips" role="group" aria-label="Filter"></div>
-        <div class="chips mgr" id="mgr" role="group" aria-label="Managed by" hidden></div>
         <div class="datebar" id="datebar" role="group" aria-label="Your dates" hidden>
           <label>Arrive <input type="date" id="dArr"></label>
           <label>Nights <select id="dN"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option></select></label>
           <button type="button" class="chip" id="dClr">Any dates</button>
           <small id="dNote" role="status"></small>
         </div>
+        <div class="chips" id="chips" role="group" aria-label="Filter"></div>
+        <div class="chips mgr" id="bkrow" role="group" aria-label="Bookable now" hidden></div>
+        <div class="chips mgr" id="mgr" role="group" aria-label="Managed by" hidden></div>
+        <div class="chips mgr" id="sortrow" role="group" aria-label="Sort"></div>
         <div class="viewctl" id="sideView"></div>
         <ul class="rows" id="rows"></ul>
       </div>
@@ -110,11 +111,13 @@
 <script src="../data/details.js"></script>
 <script src="../data/passes.js"></script>
 <!-- campground data: loaded in this order right after the page draws (atlas.js loadCamps); tests read this list -->
-<script type="application/json" id="campData">["../availability/data/sites.js", "../availability/data/roster.js", "../availability/data/seasons.js", "../availability/data/campgrounds.js", "../availability/data/federal.js", "../availability/data/nps-extra.js", "../availability/data/oregon.js", "../availability/data/windows.js", "../availability/data/verified.js", "../availability/data/camp-geo.js", "../availability/data/bookable.js", "../availability/data/observed.js", "../availability/data/yose-history.js", "../availability/data/alerts.js", "../availability/data/links.js", "../availability/data/towns.js", "campfacts.js"]</script>
+<script type="application/json" id="campData">["../availability/data/sites.js", "../availability/data/roster.js", "../availability/data/seasons.js", "../availability/data/campgrounds.js", "../availability/data/federal.js", "../availability/data/nps-extra.js", "../availability/data/oregon.js", "../availability/data/windows.js", "../availability/data/verified.js", "../availability/data/fs-open.js", "../availability/data/page-facts.js", "../availability/data/camp-geo.js", "../availability/data/bookable.js", "../availability/data/observed.js", "../availability/data/yose-history.js", "../availability/data/alerts.js", "../availability/data/links.js", "../availability/data/towns.js", "campfacts.js"]</script>
 <script src="../availability/engine.js"></script>
+<script src="../availability/stay.js"></script>
 <script src="badges.js"></script>
 <script src="np-icons.js"></script>
 <script src="icons.js"></script>
+<script src="data/settings.js"></script>
 <script src="topomap.js"></script>
 <script src="atlas.js"></script>
 </body>

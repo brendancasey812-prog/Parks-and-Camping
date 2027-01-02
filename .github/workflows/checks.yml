@@ -32,11 +32,11 @@ jobs:
         run: node tests/atlas.cjs
       - name: The Atlas installs, opens offline and picks up daily data
         run: node tests/offline.cjs
+      - name: Every page laid out right on iPhone, iPad and desktop
+        run: node tests/layout.cjs
       - name: Camping app page tests
         working-directory: availability
         run: node tests/ui.cjs
-      - name: Whole-site regression (the flaky "List" check is retried once)
-        run: node tests/regression.cjs || node tests/regression.cjs
 
   live:
     # After a push to main, wait for GitHub Pages and confirm the live site serves this exact version.

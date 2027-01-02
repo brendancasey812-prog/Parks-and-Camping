@@ -1,9 +1,9 @@
-# Regression tests
+# Site tests
 
-`regression.cjs` drives the site in headless Chromium (Playwright) and checks the behaviours the tracker must never lose: filters and chips, editing, undo/redo, fill down, backup and restore (including an old v1 file and a bad file), reset/undo safety, clusters and row/dot linking on the map, pan buttons, region buttons, Layers menu, settings drawer, theme, the list menu, CSV export, the dashboard (edit mode, columns, drag, favorites, trip countdown), the Trip Planner (calendar views, search, plans, import, export, booking links), the Passes tab (pass cards, filters, held passes and expiry, CSV, show on map) and the phone map flow (geolocation is faked, so no network is needed).
+Run from the repo root (Playwright: `NODE_PATH=/opt/node-tools/node_modules`):
 
-```
-NODE_PATH=<folder that contains playwright> node tests/regression.cjs
-```
+- `node tests/integrity.cjs`: every campground card complete, clean and linked to official pages (no network).
+- `node tests/atlas.cjs`: the Atlas matches the Camping table on every campground and loads every data file.
+- `node tests/layout.cjs [screenshot-dir]`: 7 pages on iPhone, iPad and desktop (script errors, sideways scrolling, controls, 44 px targets).
 
-It starts its own static server on a random local port, uses a fresh browser profile per group, and exits non-zero if any check fails. Nothing here is loaded by the site.
+The Camping table has its own tests in `availability/tests/`. Nothing here is loaded by the site.

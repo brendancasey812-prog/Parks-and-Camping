@@ -51,7 +51,7 @@ let bad=0,n=0;const check=async(name,fn)=>{n++;let ok=false,err='';try{const v=a
     const want=[...new Set([...src.matchAll(/["'(]((?:\.\.\/|data\/)?[\w\-\/.]+\.(?:js|css|woff2|png|svg|webmanifest))["')]/g)].map(x=>new URL(x[1],U+'atlas/').href))].filter(u=>!u.endsWith('/sw.js'));
     const miss=await p.evaluate(async w=>{const o=[];for(const u of w)if(!(await caches.match(u)))o.push(u);return o},want);return want.length>25&&!miss.length||{checked:want.length,miss}});
   await check('offline: a file that was never saved fails cleanly instead of returning a web page',async()=>await p.evaluate(()=>fetch('nope.js').then(r=>r.status))===503);
-  await check('offline: the classic site still opens',async()=>{const c=await open('');const ok=await c.title()!=='Parks Atlas'&&await c.isVisible('#bnav');await shot(c,'offline-classic.png');await c.close();return ok});
+  await check('offline: the site\'s home page opens the Atlas',async()=>{const c=await open('');await c.waitForURL(/\/atlas\//,{timeout:15000});const ok=await c.title()==='Parks Atlas'&&await c.isVisible('#v-home h1');await shot(c,'offline-root.png');await c.close();return ok});
   await check('offline: no page errors',()=>!errs.length||errs);
 
   // ---- a daily data update (data files change, sw.js does not)
