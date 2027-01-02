@@ -30,6 +30,8 @@ jobs:
           /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
       - name: Atlas matches the Camping table on every campground
         run: node tests/atlas.cjs
+      - name: The Atlas installs, opens offline and picks up daily data
+        run: node tests/offline.cjs
       - name: Every page laid out right on iPhone, iPad and desktop
         run: node tests/layout.cjs
       - name: Camping app page tests
