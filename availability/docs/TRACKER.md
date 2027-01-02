@@ -1,11 +1,11 @@
 # Internal data tracker
 
-Built 01/01/2027 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
+Built 01/02/2027 by `availability/tools/build_tracker.cjs` from the same data as the site. This is a worklist for the daily data run, not shown on the site. Fix an item only from an official source, then rebuild this file.
 
 | Section | Campgrounds |
 |---|---|
 | Map location doesn't match the row | 0 |
-| Alerts that have ended | 3 |
+| Alerts that have ended | 0 |
 | No official page to link (no Book button) | 4 |
 | Live booking calendar not read | 1 |
 | Booking rule not verified or not known | 17 |
@@ -15,14 +15,11 @@ Built 01/01/2027 by `availability/tools/build_tracker.cjs` from the same data as
 | Campsite count missing or sources disagree | 662 |
 | Nearest town missing or generic | 32 |
 
-## Work these first (21)
+## Work these first (18)
 Wrong locations, ended alerts and unread calendars, then assumed rules at campgrounds with a release in the next 60 days.
 
 | Campground | Park | Issue |
 |---|---|---|
-| Buckeye Flat (`nps-sequoia-kings-canyon-national-parks-buckeye-flat`) | Sequoia & Kings Canyon National Parks | Construction 01/01/2026 – 12/31/2026 has ended: "Reopening Date To Be Determined Due to Past Storm Damage (01/01/2026 – 12/31/2026): Buckey…" |
-| Cuyler Harbor (`nps-channel-islands-national-park-san-miguel-island-cuyler-harbor`) | Channel Islands National Park (San Miguel Island) | Construction 01/01/2026 – 12/31/2026 has ended: "San Miguel Island Closure (01/01/2026 – 12/31/2026): All trails and facilities on San Migu…" |
-| Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | Construction 01/01/2026 – 12/31/2026 has ended: "2026 Campground Closure (01/01/2026 – 12/31/2026): Juniper Lake Campground will remain clo…" |
 | Pyramid Lake - Los Alamos (`rg-233283`) | Angeles National Forest | Calendar read failed |
 | Azalea (`seki-azalea`) | Sequoia & Kings Canyon National Parks | Summer is reservation-only; release rule not verified. |
 | Crags (`nps-lassen-volcanic-national-park-crags`) | Lassen Volcanic National Park | Marked as booked on Recreation.gov, but no Recreation.gov listing matched |
@@ -46,13 +43,9 @@ Wrong locations, ended alerts and unread calendars, then assumed rules at campgr
 
 None.
 
-## Alerts that have ended (3)
+## Alerts that have ended (0)
 
-| Campground | Park | Detail |
-|---|---|---|
-| Cuyler Harbor (`nps-channel-islands-national-park-san-miguel-island-cuyler-harbor`) | Channel Islands National Park (San Miguel Island) | Construction 01/01/2026 – 12/31/2026 has ended: "San Miguel Island Closure (01/01/2026 – 12/31/2026): All trails and facilities on San Migu…" |
-| Juniper Lake Group (`rg-234524`) | Lassen Volcanic National Park | Construction 01/01/2026 – 12/31/2026 has ended: "2026 Campground Closure (01/01/2026 – 12/31/2026): Juniper Lake Campground will remain clo…" |
-| Buckeye Flat (`nps-sequoia-kings-canyon-national-parks-buckeye-flat`) | Sequoia & Kings Canyon National Parks | Construction 01/01/2026 – 12/31/2026 has ended: "Reopening Date To Be Determined Due to Past Storm Damage (01/01/2026 – 12/31/2026): Buckey…" |
+None.
 
 ## No official page to link (no Book button) (4)
 
