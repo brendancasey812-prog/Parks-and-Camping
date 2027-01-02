@@ -46,12 +46,23 @@ const passesFor=p=>p.kind!=="ca"?[]:PASSES.map(ps=>({ps,st:ps.parks[p.key]})).fi
 let GEO={},BOOK={},SYS={},CF=null,camps=[],campById=new Map(),campsReady=false;
 const factCache=new Map(),factsOf=c=>{if(!factCache.has(c.id))factCache.set(c.id,CF.facts(c));return factCache.get(c.id)};
 const campWaiters=[];const whenCamps=f=>campsReady?f():campWaiters.push(f);
+/* in the iPhone app (app/, Capacitor) window.APP_LIVE is the live site: data files load from there so they are as fresh
+   as the website, and fall back to the copy inside the app when offline */
+const APP_LIVE=window.APP_LIVE||"";
+function addScript(src,done){const live=APP_LIVE&&/^\.\.\//.test(src)?APP_LIVE+src.slice(3):"";
+  const go=(u,fb)=>{const s=document.createElement("script");s.src=u;s.onload=done;s.onerror=fb||done;document.body.appendChild(s)};
+  live?go(live,()=>go(src)):go(src)}
 function loadCamps(){const list=JSON.parse(($("#campData")||{}).textContent||"[]");let i=0;
-  const next=()=>{if(i>=list.length)return campsLoaded();const s=document.createElement("script");s.src=list[i++];s.onload=next;s.onerror=next;document.body.appendChild(s)};next()}
+  const next=()=>{if(i>=list.length)return campsLoaded();addScript(list[i++],next)};next()}
 function campsLoaded(){GEO=window.CAMP_GEO||{};BOOK=window.BOOKABLE||{};SYS=window.SYSTEMS||{};CF=window.CampFacts;
-  camps=CF.prep(window.SITES||[]).map(s=>{const g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
-    if(!isFinite(lat)||!isFinite(lng))return null;
-    return Object.assign(s,{lat,lng,st:CF.statusKey(s),yn:CF.ynOf(s),kind:"camp"})}).filter(Boolean);
+  // statuses for ~5,000 campgrounds, 400 at a time, so taps and scrolling stay smooth while they are worked out
+  const src=CF.prep(window.SITES||[]),out=[];let i=0;
+  const step=()=>{const end=Math.min(i+400,src.length);
+    for(;i<end;i++){const s=src[i],g=GEO[s.id];const lat=g?g[0]:parseFloat(s.lat),lng=g?g[1]:parseFloat(s.lng);
+      if(isFinite(lat)&&isFinite(lng))out.push(Object.assign(s,{lat,lng,st:CF.statusKey(s),yn:CF.ynOf(s),kind:"camp"}))}
+    if(i<src.length)return setTimeout(step,0);camps=out;campsDone()};
+  step()}
+function campsDone(){
   campById=new Map(camps.map(c=>[c.id,c]));campsReady=true;window.__campsReady=true;
   if(map)buildCampMarkers();
   if(view==="home")renderHome();else if(view==="camping")route();else if(view==="map"&&mode==="parks"&&!$("#sideDetail").hidden&&selected)select(selected,{fly:false});
@@ -60,9 +71,22 @@ function campsLoaded(){GEO=window.CAMP_GEO||{};BOOK=window.BOOKABLE||{};SYS=wind
 const STATUS={open:["Sites open","#34d399"],full:["Booked up","#f87171"],nyr:["Not released yet","#60a5fa"],fcfs:["First come","#fbbf24"],
   closed:["Closed","#94a3b8"],info:["No info","#6b7a74"]};
 const grp=c=>c.st==="likely"||c.st==="unknown"||!STATUS[c.st]?"info":c.st;
-const stOf=c=>STATUS[grp(c)];
+/* with dates picked, each campground is flagged for that stay instead of for today (same colours as the statuses):
+/* with dates picked, each campground is flagged for that stay instead of for today (same colours as the statuses):
+   open = Available (a campsite free every night, from the daily calendar read), full = Not available, nyr = Not released yet,
+   fcfs = Walk-in, closed = Closed, info = No info (no live calendar to check) */
+const AVAIL={open:"Available",full:"Not available",nyr:"Not released yet",fcfs:"Walk-in",closed:"Closed",info:"No info"};
+const addISO=(iso,d)=>new Date(Date.parse(iso+"T12:00:00Z")+d*864e5).toISOString().slice(0,10);
+const availKey=c=>StayFlag.flag(c,F.arr,F.n);   // availability/stay.js, shared with the Camping table
+const byStay=()=>!!F.arr&&!!window.OPEN_NIGHTS;
+const keyOf=c=>byStay()?availKey(c):grp(c);
+const fmtMdy=d=>{const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",month:"2-digit",day:"2-digit",year:"numeric"}).format(d);return p};
+/* Not released yet, with dates picked: when the whole stay can be booked (its last night is released) */
+const stayOpens=c=>{const at=StayFlag.opensAt(c,F.arr,F.n);return at&&at>new Date()?at:null};
+const stOf=c=>{const k=keyOf(c);if(!byStay())return [STATUS[k][0],STATUS[k][1]];
+  const at=k==="nyr"&&stayOpens(c);return [at?"Opens "+fmtMdy(at):AVAIL[k],STATUS[k][1]]};
 
-/* ---------- saved state (shared with the classic site) ---------- */
+/* ---------- saved state (kept in this browser) ---------- */
 const visited=new Set(store.get("checked",[]));
 const favs=new Set(store.get("favorites",[]));
 let mine=store.get("myPasses",{});
@@ -99,13 +123,19 @@ const sec=(title,body,cls="")=>`<section class="dsec ${cls}"><h3>${title}</h3>${
 const heroTop=(inMap)=>inMap?`<button class="iconbtn back" type="button" data-act="back" aria-label="Back to the list">${ico("back")}</button>`:`<button class="iconbtn back" type="button" data-act="close" aria-label="Close">${ico("close")}</button>`;
 const passCell=st=>{if(!st)return ["none","Not on this pass's list"];const k=st==="yes"?"yes":/^limited/.test(st)?"lim":"no";
   return [k,k==="yes"?"Accepted":k==="lim"?"Limited: "+st.replace(/^limited:?\s*/,""):"Not accepted"+(st.replace(/^no:?\s*/,"")?": "+st.replace(/^no:?\s*/,""):"")]};
-function campMini(c,d){const f=factsOf(c);return `<li><button type="button" data-camp="${esc(c.id)}"><i style="--s:${stOf(c)[1]}"></i><span>${esc(c.name)}<small>${esc(stOf(c)[0])} · ${f.next.when?"Next release "+esc(f.next.when.replace(/ at .*/,"")):esc(f.next.none)} · ${Math.round(d*0.621)} mi</small></span></button></li>`}
+function campMini(c,d){const f=factsOf(c),[lab,col]=stOf(c);
+  const mid=byStay()?"":` · ${f.next.when?"Next release "+esc(f.next.when.replace(/ at .*/,"")):esc(f.next.none)}`;   // with dates picked, the flag says it all
+  return `<li><button type="button" data-camp="${esc(c.id)}"><i style="--s:${col}"></i><span>${esc(c.name)}<small>${esc(lab)}${mid} · ${Math.round(d*0.621)} mi</small></span></button></li>`}
+/* your dates inside a park page: the same Arrive + Nights as the Camping map */
+const stayPick=()=>`<div class="staypick"><label>Arrive <input type="date" data-stay-arr value="${esc(F.arr)}" min="${new Date().toISOString().slice(0,10)}"></label>
+  <label>Nights <select data-stay-n>${Array.from({length:14},(_,i)=>`<option value="${i+1}" ${i+1===F.n?"selected":""}>${i+1}</option>`).join("")}</select></label>
+  ${F.arr?`<button type="button" class="chip" data-stay-clear>Any dates</button>`:""}</div>`;
 
 function parkDetail(p,{inMap}){
   const on=visited.has(p.id),fav=favs.has(p.id),near=nearbyCamps(p),[a,b]=theme(p.icon);
   const passes=p.kind==="ca"?`<ul class="passlist">${PASSES.map(ps=>{const [k,t]=passCell(ps.parks[p.key]);return `<li class="${k}"><b>${esc(ps.name)}</b><span>${esc(t)}</span>${mine[ps.id]&&mine[ps.id].own?`<em>You hold this</em>`:""}</li>`}).join("")}</ul>`
     :"";
-  return `<article class="dt" style="--a:${a};--b:${b}">
+  return `<article class="dt" data-park="${esc(p.id)}" style="--a:${a};--b:${b}">
   <div class="dt-hero">${heroTop(inMap)}
     ${p.np&&BADGES.has(p.code)?`<span class="dt-badge">${BADGES.svg(p.code)}</span>`:`<span class="dt-glyph">${ico(p.icon)}</span>`}
     <p class="eyebrow">${esc(p.d)} · ${esc(stateLine(p))}</p>
@@ -121,7 +151,7 @@ function parkDetail(p,{inMap}){
     </div>
     ${sec("About",`<dl class="facts">${row("Don't miss",esc(p.hl||"Not listed"))}${row("Designation",esc(p.d))}${row(p.states.length>1?"States":"State",esc(p.states.join(", ")))}${row("Nearest town",esc(p.city||"Not listed"))}${row("Map point",p.approx?"Approximate: this unit spans many sites":"Park location")}</dl>`)}
     ${p.kind==="ca"?sec("Passes",passes):""}
-    ${sec("Camping nearby",near.length?`<ul class="mini">${near.map(({c,d})=>campMini(c,d)).join("")}</ul>`:`<p class="dnote">No campgrounds within 28 miles in our data. Camping data covers California and southern Oregon.</p>`)}
+    ${sec("Camping nearby",near.length?stayPick()+`<ul class="mini">${near.map(({c,d})=>campMini(c,d)).join("")}</ul>`:`<p class="dnote">No campgrounds within 28 miles in our data.</p>`)}
     ${sec("Your trip",`<dl class="facts">${row("Visited",on?"Yes":"Not yet")}${row("Saved",fav?"Yes":"No")}</dl>`)}
     <p class="dfoot"><a href="${esc(p.url)}" target="_blank" rel="noopener">${p.kind==="nps"?"Official NPS page":/parks\.ca\.gov/.test(p.url)?"Official park page":"Search for the official page"} ${ico("ext")}</a></p>
   </div></article>`}
@@ -130,7 +160,7 @@ function parkDetail(p,{inMap}){
    1 "About this campground": facts that stay true.  2 "Booking": what changes day to day.
    A row that doesn't apply says "None" or "Not published"; it never disappears. */
 function campDetail(c,{inMap}){
-  const f=factsOf(c),[lab,col]=stOf(c),np=nearestPark(c),fc=c.system==="fcfs"||c.rule.kind==="none";
+  const f=factsOf(c),[lab,col]=STATUS[grp(c)],np=nearestPark(c),fc=c.system==="fcfs"||c.rule.kind==="none";
   const NP="Not published",val=(v,none=NP)=>!v||v==="Not published"||v==="Not listed"?`<span class="nv">${none}</span>`:esc(v);
   const r=(k,v,sub="",cls="")=>`<div class="dr ${cls}"><dt>${k}</dt><dd>${v}${sub?`<small>${sub}</small>`:""}</dd></div>`;
   const season=f.first&&f.last&&f.first!==f.last?f.first+" – "+f.last:f.season;
@@ -158,7 +188,7 @@ function campDetail(c,{inMap}){
       ${r("Booking opens for "+f.nextYr,f.opensNext?esc(f.opensNext):`<span class="nv">${fc?"None: no reservations":"Not published"}</span>`)}
       ${r("How it books",esc(fc?"No reservations: first come, first served":f.rule),fc?"":esc(f.system))}
     </dl>
-    <div class="acts">${f.book?`<a class="btn primary" href="${esc(f.book)}" target="_blank" rel="noopener">${ico("ext")}${f.bookSite?"Book on "+esc(f.bookSite):"Official page"}</a>`:`<span class="nv">No booking link</span>`}${f.next&&f.next.at&&f.next.at>new Date()?`<button type="button" class="btn" data-remind="${esc(c.id)}">${ico("bell")}Remind me</button>`:""}
+    <div class="acts">${f.book?`<a class="btn primary" href="${esc(f.book)}" target="_blank" rel="noopener">${ico("ext")}${f.bookSite?"Book on "+esc(f.bookSite):"Official page"}</a>`:`<span class="nv">No booking link</span>`}${byStay()&&keyOf(c)==="nyr"&&stayOpens(c)?`<button type="button" class="btn" data-remind="${esc(c.id)}" data-stay="1">${ico("bell")}Remind me when ${esc(CF.isoMdy(F.arr))} opens</button>`:f.next&&f.next.at&&f.next.at>new Date()?`<button type="button" class="btn" data-remind="${esc(c.id)}">${ico("bell")}Remind me</button>`:""}
       ${!inMap?`<button class="iconbtn" type="button" data-act="showcamp" data-id="${esc(c.id)}" aria-label="Show on map">${ico("pin")}</button>`:""}</div></section>
     ${np?`<ul class="mini cpark"><li><button type="button" data-park-go="${esc(np.p.id)}">${badge(np.p,"sm")}<span>${esc(np.p.full)}<small>Nearby park · ${Math.round(np.d*0.621)} mi</small></span></button></li></ul>`:""}
     <details class="csrc"><summary>Checked ${esc(f.checked)}${f.sources.length?` · Sources (${f.sources.length})`:""}</summary>
@@ -175,7 +205,13 @@ function initMap(){
   map.attributionControl.setPrefix(false);
   L.control.zoom({position:"bottomright"}).addTo(map);
   topo=window.TopoMap?TopoMap.attach(map):null;
-  map.fitBounds(LOWER48,{animate:false,paddingTopLeft:narrow.matches?[0,20]:[400,60],paddingBottomRight:narrow.matches?[0,290]:[0,0]});
+  const fullView=anim=>map.fitBounds(LOWER48,{animate:anim,paddingTopLeft:narrow.matches?[0,20]:[400,60],paddingBottomRight:narrow.matches?[0,290]:[0,0]});
+  fullView(false);
+  // small button under the layers menu: back to the whole-country map
+  const Home=L.Control.extend({onAdd(){const d=L.DomUtil.create("div","layerctl mapreset");L.DomEvent.disableClickPropagation(d);
+    d.innerHTML=`<button type="button" class="lc-btn" aria-label="Back to the full map" title="Back to the full map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    d.querySelector("button").onclick=()=>{map.closePopup();fullView(!reduce.matches)};return d}});
+  new Home({position:"topright"}).addTo(map);
   parkLayer=L.layerGroup().addTo(map);campLayer=L.layerGroup();
   const zc=()=>{const z=map.getZoom(),el=map.getContainer();el.classList.toggle("lbl-np",z>=5.2);el.classList.toggle("lbl-all",z>=7.2)};
   map.on("zoomend",zc);zc();
@@ -184,6 +220,7 @@ function initMap(){
     g.onload=()=>{const G=window.GEO||{};map.createPane("lines").style.zIndex=250;const r=L.canvas({pane:"lines",padding:.4});
       if(G.statesTopo&&window.topojson)L.geoJSON(topojson.mesh(G.statesTopo,G.statesTopo.objects.states,(a,b)=>a!==b),{pane:"lines",renderer:r,interactive:false,style:{color:"#1d3a30",weight:1,opacity:.55,dashArray:"4 4"}}).addTo(map);
       if(G.borders)L.geoJSON(G.borders,{pane:"lines",renderer:r,interactive:false,style:{color:"#16302a",weight:1.4,opacity:.7}}).addTo(map)};document.head.appendChild(g)};document.head.appendChild(s)},400);
+  window.__atlasMap=map;   // for the tap tests
   if(campsReady)buildCampMarkers();
   initYose();
 }
@@ -195,10 +232,13 @@ function initYose(){const sync=()=>{const on=map.getZoom()>=9.8&&map.getBounds()
 function buildYose(){const G=window.YOSE_GIS||{},grp=L.layerGroup(),r=L.canvas({padding:.3});
   const KIND={campground:["Campground","#34d399"],horse:["Horse camp","#d49a5c"],backpackers:["Backpackers camp","#60a5fa"],wilderness:["Wilderness camp","#a5b4c4"]};
   const norm=t=>String(t).toLowerCase().replace(/campground|backpackers?'? camp|camp/g,"").replace(/[^a-z]/g,"");
-  (G.camps||[]).forEach(c=>{const [lab,col]=KIND[c.kind]||KIND.campground;const m=L.circleMarker(c.ll,{renderer:r,radius:7,weight:2,color:"#0b1411",fillColor:col,fillOpacity:1});
-    m.bindTooltip(`<b>${esc(c.name)}</b><br>${lab} · Yosemite GIS`,{direction:"top",offset:[0,-6],className:"tip"});
-    const match=camps.find(x=>/yosemite/i.test(x.park)&&norm(x.name)&&norm(x.name)===norm(c.name));if(match)m.on("click",()=>select(match.id,{fly:false}));grp.addLayer(m)});
-  (G.trailheads||[]).forEach(t=>{const m=L.circleMarker(t.ll,{renderer:r,radius:4.5,weight:1.5,color:"#0b1411",fillColor:"#f5d98a",fillOpacity:1});
+  // the park's own points never use the status colours: a campground already on the map is left to its status dot; the rest
+  // (backpacker and wilderness camps) are hollow dashed rings, trailheads small dark dots with a white edge
+  (G.camps||[]).forEach(c=>{const [lab]=KIND[c.kind]||KIND.campground;
+    const match=camps.find(x=>/yosemite/i.test(x.park)&&norm(x.name)&&norm(x.name)===norm(c.name));if(match)return;
+    const m=L.circleMarker(c.ll,{renderer:r,radius:6,weight:2,color:"#e8efe9",dashArray:"3 3",fill:true,fillColor:"#0b1411",fillOpacity:.35});
+    m.bindTooltip(`<b>${esc(c.name)}</b><br>${lab} · Yosemite GIS`,{direction:"top",offset:[0,-6],className:"tip"});grp.addLayer(m)});
+  (G.trailheads||[]).forEach(t=>{const m=L.circleMarker(t.ll,{renderer:r,radius:3.5,weight:1.5,color:"#e8efe9",fillColor:"#0b1411",fillOpacity:1});
     m.bindTooltip(`<b>${esc(t.name)}</b><br>Trailhead · Yosemite GIS`,{direction:"top",offset:[0,-5],className:"tip"});grp.addLayer(m)});
   yoseLayer=grp;yoseLoading=false;if(map.getZoom()>=9.8&&map.getBounds().intersects(YOSE_BOX))grp.addTo(map)}
 function pinIcon(p){const [a,b]=theme(p.icon);return L.divIcon({className:"pinwrap",iconSize:[0,0],
@@ -210,13 +250,27 @@ function buildParkMarkers(list){
     m.addTo(parkLayer);markers.set(p.id,m)});
   if(selected&&markers.has(selected))mark(selected,true);
 }
+/* campground dots: drawn on one canvas and picked by distance, so a tap selects the dot nearest the finger (not the last
+   one drawn) and a near miss still counts: 22 px on touch screens, 12 px with a mouse */
+const coarse=matchMedia("(pointer:coarse)");
+const pickR=()=>coarse.matches?22:12;
+function nearestCamp(pt){let best=null,bd=pickR();
+  campLayer.eachLayer(m=>{const q=map.latLngToContainerPoint(m.getLatLng()),d=Math.hypot(q.x-pt.x,q.y-pt.y);if(d<bd){bd=d;best=m}});return best}
+let campTip=null,hoverM=null;
 function buildCampMarkers(){
-  const r=L.canvas({padding:.4,tolerance:6});
-  camps.forEach(c=>{const m=L.circleMarker([c.lat,c.lng],{renderer:r,radius:5.5,weight:1.5,color:"#0b1411",fillColor:stOf(c)[1],fillOpacity:.95});
-    m.bindTooltip(`<b>${esc(c.name)}</b><br>${esc(stOf(c)[0])}`,{direction:"top",offset:[0,-6],className:"tip"});
-    m.on("click",()=>select(c.id));campMarkers.set(c.id,m)});
+  const r=L.canvas({padding:.4});
+  camps.forEach(c=>{const m=L.circleMarker([c.lat,c.lng],{renderer:r,radius:coarse.matches?6.5:5.5,weight:1.5,color:"#0b1411",fillColor:stOf(c)[1],fillOpacity:.95,interactive:false});
+    m.campId=c.id;campMarkers.set(c.id,m)});
+  map.on("click",e=>{if(mode!=="camps")return;const m=nearestCamp(e.containerPoint);if(m)select(m.campId)});
+  map.on("mousemove",e=>{if(mode!=="camps"||coarse.matches)return;const m=nearestCamp(e.containerPoint);if(m===hoverM)return;hoverM=m;
+    map.getContainer().style.cursor=m?"pointer":"";
+    if(!m){if(campTip){map.closeTooltip(campTip);campTip=null}return}
+    const c=campById.get(m.campId);campTip=L.tooltip({direction:"top",offset:[0,-8],className:"tip"}).setLatLng(m.getLatLng()).setContent(`<b>${esc(c.name)}</b><br>${esc(stOf(c)[0])}`);map.openTooltip(campTip)});
+  map.on("mouseout",()=>{hoverM=null;if(campTip){map.closeTooltip(campTip);campTip=null}map.getContainer().style.cursor=""});
 }
-function showCamps(list){campLayer.clearLayers();list.forEach(c=>campMarkers.get(c.id).addTo(campLayer))}
+function showCamps(list){campLayer.clearLayers();list.forEach(c=>{const m=campMarkers.get(c.id),col=stOf(c)[1];if(m.options.fillColor!==col)m.setStyle({fillColor:col});m.addTo(campLayer)});paintLegend()}
+function paintLegend(){const L=byStay()?AVAIL:Object.fromEntries(Object.entries(STATUS).map(([k,v])=>[k,v[0]]));
+  $("#legend").innerHTML=(byStay()?["open","full","nyr","fcfs","closed","info"]:["open","nyr","fcfs","full","closed","info"]).filter(k=>L[k]).map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${L[k]}</span>`).join("")}
 function hot(id,on){const m=markers.get(id);m&&m.getElement()&&m.getElement().firstElementChild.classList.toggle("hot",on);
   const row=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);row&&row.classList.toggle("hot",on)}
 let ring=null;
@@ -233,29 +287,64 @@ function flyTo(lat,lng){
 }
 
 /* ---------- side list (map + camping) ---------- */
-const PARK_CHIPS=[["np","National Parks",p=>p.np],["nps","All NPS units",p=>p.kind==="nps"],["ca","CA State Parks",p=>p.kind==="ca"],
-  ["fav","Saved",p=>favs.has(p.id)],["vis","Visited",p=>visited.has(p.id)],["todo","Not yet",p=>p.np&&!visited.has(p.id)]];
-const CAMP_CHIPS=[["all","All",()=>true],["open","Sites open",c=>c.st==="open"],["nyr","Not released",c=>c.st==="nyr"],["fcfs","First come",c=>c.st==="fcfs"],
-  ["full","Booked up",c=>c.st==="full"],["closed","Closed",c=>c.st==="closed"],["info","No info",c=>grp(c)==="info"]];
-const F={parks:store.get("atlas.pf","np"),camps:store.get("atlas.cf","all"),mgr:store.get("atlas.mgr","all"),q:"",cq:""};
+/* park filters: multi-select bubbles. Types widen the list (any picked type); Saved / Visited / Not yet narrow it. */
+const ptype=p=>{const d=p.d||"";
+  if(p.kind==="ca")return /Beach/.test(d)?"cbeach":/Histor|Museum/.test(d)?"chist":/Recreation/.test(d)?"crec":"csp";
+  if(p.np)return "np";if(/Trail|Parkway/.test(d))return "trail";
+  if(/Battle|Military|Memorial|Histor|Heritage|Cemetery|Affiliated|Landmark|Center/.test(d))return "hist";
+  if(/Seashore|Lakeshore|River|Recreation/.test(d))return "water";if(/Monument|Preserve|Reserve/.test(d))return "mon";return "other"};
+const PTYPES=[["np","National Parks"],["mon","Monuments & Preserves"],["hist","History"],["water","Water"],["trail","Trails"],["other","Other NPS"],
+  ["csp","CA State Parks"],["cbeach","CA Beaches"],["chist","CA Historic Parks"],["crec","CA Rec Areas"]];
+const PGROUP={nps:["np","mon","hist","water","trail","other"],ca:["csp","cbeach","chist","crec"]};
+const PPERS=[["fav","Saved",p=>favs.has(p.id)],["vis","Visited",p=>visited.has(p.id)],["todo","Not yet",p=>p.np&&!visited.has(p.id)]];
+const SETTINGS=[["m","Mountains","alpine"],["d","Desert","desert"],["c","Coast","water"],["l","Lakes & rivers","water"],["f","Forest","forest"]];
+const PSET=window.PARK_SETTINGS||{};
+/* filter state: {t:[types], p:[personal], s:[settings]}; an older single choice ("np", "nps", "ca", "fav"...) still loads */
+const pfLoad=(k,def)=>{const v=store.get(k,def);if(v&&typeof v==="object"&&!Array.isArray(v))return {t:v.t||[],p:v.p||[],s:v.s||[],more:!!v.more};
+  const o={t:[],p:[],s:[],more:false};if(PGROUP[v])o.t=[...PGROUP[v]];else if(PPERS.some(x=>x[0]===v))o.p=[v];else if(v)o.t=[v];return o};
+const pfOk=(f,p,useSet)=>(!f.t.length||f.t.includes(ptype(p)))&&(!f.p.length||PPERS.some(([k,,fn])=>f.p.includes(k)&&fn(p)))&&
+  (!useSet||!f.s.length||f.s.some(k=>(PSET[p.id]||"").includes(k)));
+function pfChips(f,scope,{more=true,counts}={}){   // one row of bubbles: All, National Parks, All NPS units, All CA parks, More types, Saved, Visited, Not yet
+  const on=k=>f.t.includes(k),grpOn=g=>PGROUP[g].every(on),b=(attr,k,l,pr,extra="")=>`<button type="button" class="chip${extra}" data-${attr}="${k}" data-scope="${scope}" aria-pressed="${pr}">${l}</button>`;
+  const open=!more||f.more,sub=PTYPES.filter(([k])=>k!=="np");
+  return b("pt","all","All",!f.t.length)+b("pt","np","National Parks",on("np"))+b("pg","nps","All NPS units",grpOn("nps"))+b("pg","ca","All CA parks",grpOn("ca"))+
+    (more?`<button type="button" class="chip more" data-pmore="1" data-scope="${scope}" aria-expanded="${f.more}">${f.more?"Fewer types":"More types"}</button>`:"")+
+    (open?`<span class="chip-sep" aria-hidden="true"></span>`+sub.map(([k,l])=>b("pt",k,l+(counts?` <small>${counts[k]||0}</small>`:""),on(k)," sub")).join(""):"")+
+    `<span class="chip-sep" aria-hidden="true"></span>`+PPERS.map(([k,l])=>b("pp",k,l,f.p.includes(k))).join("")}
+function pfClick(t,f){const d=t.dataset;
+  if(d.pt==="all")f.t=[];else if(d.pt){f.t=f.t.includes(d.pt)?f.t.filter(x=>x!==d.pt):[...f.t,d.pt]}
+  else if(d.pg){const g=PGROUP[d.pg],all=g.every(k=>f.t.includes(k));f.t=all?f.t.filter(k=>!g.includes(k)):[...new Set([...f.t,...g])]}
+  else if(d.pp){f.p=f.p.includes(d.pp)?f.p.filter(x=>x!==d.pp):[...f.p,d.pp]}
+  else if(d.pmore)f.more=!f.more;
+  else if(d.ps){f.s=d.ps==="all"?[]:f.s.includes(d.ps)?f.s.filter(x=>x!==d.ps):[...f.s,d.ps]}}
+const CAMP_CHIPS=[["all","All"],["open","Sites open"],["nyr","Not released"],["fcfs","First come"],["full","Booked up"],["closed","Closed"],["info","No info"]];
+const STAY_CHIPS={all:"All",open:"Available",full:"Not available",nyr:"Not released",fcfs:"Walk-in",closed:"Closed",info:"No info"};
+/* Bookable now (the card's Yes / No): a filter row on the Camping map */
+const BKROW=[["all","All"],["Yes","Yes"],["No","No"]];   // No = not bookable now for any reason (incl. no information)
+const F={bk:["all","Yes","No"].includes(store.get("atlas.bk","all"))?store.get("atlas.bk","all"):"all",parks:pfLoad("atlas.pf","np"),camps:store.get("atlas.cf","all"),mgr:store.get("atlas.mgr","all"),q:"",cq:""};
 /* who runs the campground: a second filter row on the Camping map */
 const mgrOf=c=>c.agency==="NPS"?"nps":/State Parks/.test(c.agency||"")?"sp":c.agency==="USFS"?"usfs":c.agency==="BLM"?"blm":/^(USACE|BOR)$/.test(c.agency||"")?"water":"other";
 /* date search: one campsite free for every night of the stay (data/open-nights.js, read from the booking calendars each morning) */
 F.arr="";F.n=+store.get("atlas.nights",2)||2;let nightsP=null;
 const rgOf=c=>String(c.rg||(window.RECGOV_MATCH||{})[c.id]||(/^rg-\d+$/.test(c.id)?c.id:"")).replace(/^rg-/,"");
-const loadNights=()=>nightsP||(nightsP=new Promise(ok=>{if(window.OPEN_NIGHTS)return ok();const s=document.createElement("script");s.src="../availability/data/open-nights.js";s.onload=ok;s.onerror=ok;document.body.appendChild(s)}));
+const loadNights=()=>nightsP||(nightsP=new Promise(ok=>{if(window.OPEN_NIGHTS)return ok();addScript("../availability/data/open-nights.js",ok)}));
 const dayIdx=iso=>Math.round((Date.parse(iso+"T12:00:00Z")-Date.parse((window.OPEN_NIGHTS_FROM||iso)+"T12:00:00Z"))/864e5);
-function fitsDates(c){const runs=(window.OPEN_NIGHTS||{})[rgOf(c)];if(!runs)return false;const a=dayIdx(F.arr);return runs.some(([s,l])=>s<=a&&s+l>=a+F.n)}
-function syncDates(){const on=!!F.arr&&!!window.OPEN_NIGHTS,from=window.OPEN_NIGHTS_FROM;
-  $("#dClr").setAttribute("aria-pressed",String(!F.arr));
-  $("#dNote").textContent=on?`Recreation.gov campgrounds with one campsite free all ${F.n} night${F.n>1?"s":""} from ${CF.isoMdy(F.arr)}. Booking calendars as of ${CF.isoMdy(from)}; sites can book up.`:F.arr?"Loading free nights…":"";}
-const MGR=[["all","Everyone"],["nps","National parks"],["sp","State parks"],["usfs","Forest Service"],["blm","BLM"],["water","Army Corps & Reclamation"]];
+function syncDates(){$("#dClr").setAttribute("aria-pressed",String(!F.arr));$("#dNote").textContent=""}
+const MGR=[["all","All"],["nps","National parks"],["sp","State parks"],["usfs","Forest Service"],["blm","BLM"],["water","Army Corps & Reclamation"]];
 const parkMatch=(p,q)=>!q||(p.full+" "+p.d+" "+p.states.join(" ")+" "+p.hl+" "+p.city+" "+p.icon).toLowerCase().includes(q);
 const campMatch=(c,q)=>!q||(c.name+" "+c.park+" "+c.region+" "+c.agency+" "+(c.city||"")).toLowerCase().includes(q);
-function parkList(){const f=(PARK_CHIPS.find(c=>c[0]===F.parks)||PARK_CHIPS[0])[2],q=F.q.trim().toLowerCase();
-  return parks.filter(p=>f(p)&&parkMatch(p,q)).sort((a,b)=>(b.np-a.np)||a.name.localeCompare(b.name))}
-function campList(){const f=(CAMP_CHIPS.find(c=>c[0]===F.camps)||CAMP_CHIPS[0])[2],q=F.cq.trim().toLowerCase();
-  return camps.filter(c=>f(c)&&(F.mgr==="all"||mgrOf(c)===F.mgr)&&(!F.arr||!window.OPEN_NIGHTS||fitsDates(c))&&campMatch(c,q)).sort((a,b)=>a.name.localeCompare(b.name))}
+function parkList(){const q=F.q.trim().toLowerCase();
+  return parks.filter(p=>pfOk(F.parks,p,false)&&parkMatch(p,q)).sort((a,b)=>bySort(a,b,(x,y)=>(y.np-x.np)||x.name.localeCompare(y.name)))}
+/* Sort: A–Z, or nearest to you (your location; the map's centre if location is off) */
+F.sort="az";F.me=null;
+const distTo=x=>F.me?km(F.me.lat,F.me.lng,x.lat,x.lng):0;
+const bySort=(a,b,name)=>F.sort==="near"&&F.me?distTo(a)-distTo(b):name(a,b);
+function nearMe(){const done=(lat,lng,how)=>{F.me={lat,lng,how};F.sort="near";renderSide()};
+  const centre=msg=>{const c=map.getCenter();toast(msg);done(c.lat,c.lng,"map")};
+  if(!navigator.geolocation)return centre("Location isn't available here: sorted by distance from the map's centre");
+  navigator.geolocation.getCurrentPosition(p=>done(p.coords.latitude,p.coords.longitude,"you"),()=>centre("Location is off: sorted by distance from the map's centre"),{timeout:8000,maximumAge:600000})}
+const campBase=()=>{const q=F.cq.trim().toLowerCase();return camps.filter(c=>(F.mgr==="all"||mgrOf(c)===F.mgr)&&(F.bk==="all"||(F.bk==="Yes")===(c.yn==="Yes"))&&campMatch(c,q))};
+function campList(){return campBase().filter(c=>F.camps==="all"||keyOf(c)===F.camps).sort((a,b)=>bySort(a,b,(x,y)=>x.name.localeCompare(y.name)))}
 
 /* view settings: Icons or List, and how many per line ("auto" fits the screen) */
 const VIEW={gal:{mode:"icons",cols:"auto",...store.get("atlas.gview",{})},side:{mode:"list",cols:"2",...store.get("atlas.sview",{})}};
@@ -275,12 +364,17 @@ function renderSide(){
   if(isC&&!campsReady){$("#sideTitle").textContent="Campgrounds";$("#sideCount").textContent="…";$("#rows").innerHTML=`<li class="loading" role="status">Loading campgrounds…</li>`;return}
   $("#sideTitle").textContent=isC?"Campgrounds":"Parks";
   $("#sideCount").textContent=list.length.toLocaleString();paintFab&&paintFab();
-  $("#q").placeholder=isC?"Search campgrounds, parks, regions":"Search parks, states, highlights";
+  $("#q").placeholder=isC?"Search campgrounds or parks":"Search parks, states, highlights";
   $("#q").value=isC?F.cq:F.q;
-  const chips=isC?CAMP_CHIPS:PARK_CHIPS,cur=isC?F.camps:F.parks;
-  $("#chips").innerHTML=chips.map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k===cur}">${isC&&k!=="all"?`<i style="--s:${STATUS[k][1]}"></i>`:""}${l}</button>`).join("");
+  $("#chips").classList.toggle("rows",isC);
+  if(isC){const base=campBase(),cnt={all:base.length};base.forEach(c=>{const k=keyOf(c);cnt[k]=(cnt[k]||0)+1});
+    $("#chips").innerHTML=`<h3 class="rowh">${byStay()?"For your dates":"Status today"}</h3>`+`<div class="bubs">`+(byStay()?["all","open","full","nyr","fcfs","closed","info"].map(k=>CAMP_CHIPS.find(c=>c[0]===k)):CAMP_CHIPS).filter(([k])=>!byStay()||(STAY_CHIPS[k]&&(k!=="info"||cnt.info))).map(([k,l])=>`<button type="button" class="chip" data-chip="${k}" aria-pressed="${k===F.camps}">${k!=="all"?`<i style="--s:${STATUS[k][1]}"></i>`:""}${byStay()?STAY_CHIPS[k]:l} <small>${(cnt[k]||0).toLocaleString()}</small></button>`).join("")+`</div>`}
+  else $("#chips").innerHTML=pfChips(F.parks,"side");
   $("#datebar").hidden=!isC;if(isC){$("#dN").value=String(F.n);syncDates()}
-  const mg=$("#mgr");mg.hidden=!isC;if(isC)mg.innerHTML=`<span class="mgr-l">Managed by</span>`+MGR.map(([k,l])=>`<button type="button" class="chip" data-mgr="${k}" aria-pressed="${k===F.mgr}">${l}</button>`).join("");
+  const bk=$("#bkrow");bk.hidden=!isC;if(isC){const n={all:0,Yes:0,No:0};camps.forEach(c=>{if((F.mgr==="all"||mgrOf(c)===F.mgr)){n.all++;n[c.yn==="Yes"?"Yes":"No"]++}});
+    bk.innerHTML=`<h3 class="rowh">Bookable now</h3><div class="bubs">`+BKROW.map(([k,l])=>`<button type="button" class="chip" data-bk="${k}" aria-pressed="${k===F.bk}">${k!=="all"?`<i style="--s:${k==="Yes"?"#34d399":"#f87171"}"></i>`:""}${l} <small>${n[k].toLocaleString()}</small></button>`).join("")+`</div>`}
+  $("#sortrow").innerHTML=`<h3 class="rowh">Sort</h3><div class="bubs"><button type="button" class="chip" data-sort="az" aria-pressed="${F.sort==="az"}">A–Z</button><button type="button" class="chip" data-sort="near" aria-pressed="${F.sort==="near"}">${ico("pin")}Near me</button></div>`;
+  const mg=$("#mgr");mg.hidden=!isC;if(isC)mg.innerHTML=`<h3 class="rowh">Managed by</h3><div class="bubs">`+MGR.map(([k,l])=>`<button type="button" class="chip" data-mgr="${k}" aria-pressed="${k===F.mgr}">${l}</button>`).join("")+`</div>`;
   $("#sideView").innerHTML=viewCtl("side");const ul=$("#rows");ul.className="rows "+(VIEW.side.mode==="icons"?"tiles":"lines")+" c"+VIEW.side.cols;ul.innerHTML="";appendRows();
   if(isC){showCamps(list);$("#legend").hidden=false}else{buildParkMarkers(list);$("#legend").hidden=true}
 }
@@ -288,9 +382,9 @@ function tileArt(x){return x.kind==="camp"?`<span class="cdot" style="--s:${stOf
 function rowHTML(x){
   if(VIEW.side.mode==="icons")return `<li><button class="row tile ${visited.has(x.id)?"vis":""}" type="button" data-id="${esc(x.id)}"><span class="tart">${tileArt(x)}</span><span class="tn">${esc(x.short||x.name)}</span>${x.kind==="camp"?`<small style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</small>`:visited.has(x.id)?`<span class="tick" title="Visited">${ico("check")}</span>`:""}</button></li>`;
   if(x.kind==="camp")return `<li><button class="row" type="button" data-id="${esc(x.id)}"><span class="cdot" style="--s:${stOf(x)[1]}">${ico("tent")}</span>
-    <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.park||x.region||"")}</small></span><span class="rs" style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</span></button></li>`;
+    <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.park||x.region||"")}${F.me&&F.sort==="near"?" · "+Math.round(distTo(x)*0.621)+" mi":""}</small></span><span class="rs" style="--s:${stOf(x)[1]}">${esc(stOf(x)[0])}</span></button></li>`;
   return `<li><button class="row ${visited.has(x.id)?"vis":""}" type="button" data-id="${esc(x.id)}">${badge(x)}
-    <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.np?"National Park":x.d)} · ${esc(stateLine(x))}</small></span>
+    <span class="rt"><b>${esc(x.name)}</b><small>${esc(x.np?"National Park":x.d)} · ${esc(stateLine(x))}${F.me&&F.sort==="near"?" · "+Math.round(distTo(x)*0.621)+" mi":""}</small></span>
     ${visited.has(x.id)?`<span class="tick" title="Visited">${ico("check")}</span>`:favs.has(x.id)?`<span class="tick fav" title="Saved">${ico("heart")}</span>`:""}</button></li>`}
 function appendRows(){const ul=$("#rows"),next=rowsData.slice(rowsShown,rowsShown+CHUNK);rowsShown+=next.length;
   ul.insertAdjacentHTML("beforeend",next.map(rowHTML).join("")||(!rowsShown?`<li class="empty">Nothing matches. Try another filter.</li>`:""));
@@ -305,7 +399,7 @@ function closeSideDetail(){const id=selected;if(selected)mark(selected,false);se
 function select(id,{fly=true}={}){
   const p=byId.get(id),c=campById.get(id),x=p||c;if(!x)return;
   const want=c?"camps":"parks";if(mode!==want){go(c?"camping":"map",{keep:true})}
-  if(p&&!markers.has(id)){F.parks=p.np?"np":p.kind==="ca"?"ca":"nps";F.q="";store.set("atlas.pf",F.parks);renderSide()}
+  if(p&&!markers.has(id)){F.parks.t=[];F.parks.p=[];F.q="";store.set("atlas.pf",F.parks);renderSide()}
   if(c&&!campLayer.hasLayer(campMarkers.get(id))){F.camps="all";F.cq="";F.arr="";$("#dArr").value="";renderSide()}
   if(selected&&selected!==id)mark(selected,false);selected=id;mark(id,true);const bb=topo?topo.highlight(p&&p.kind==="nps"?p.code:null):null;
   openSideDetail(p?parkDetail(p,{inMap:true}):campDetail(c,{inMap:true}));
@@ -327,13 +421,20 @@ function hideSide(){narrow.matches?setSheet("hidden"):setAway(true)}
 function showSide(){narrow.matches?setSheet(sheetState()==="hidden"?"peek":sheetState()):setAway(false)}
 $("#grab").onclick=()=>setSheet({hidden:"peek",peek:"half",half:"full",full:"peek"}[sheetState()]);
 $("#sideHide").onclick=hideSide;fab.onclick=showSide;
-(()=>{let x0=null,y0=null,s0;
-  const start=e=>{const t=e.touches?e.touches[0]:e;x0=t.clientX;y0=t.clientY;s0=sheetState()};
-  const end=e=>{if(y0==null)return;const t=e.changedTouches?e.changedTouches[0]:e,dx=t.clientX-x0,dy=t.clientY-y0;x0=y0=null;
-    if(narrow.matches){if(Math.abs(dy)<28||Math.abs(dx)>Math.abs(dy))return;const order=["hidden","peek","half","full"],i=order.indexOf(s0);setSheet(order[Math.max(0,Math.min(3,i+(dy<0?1:-1)))]);return}
+(()=>{let x0=null,y0=null,s0,t0=0,base=null;
+  const start=e=>{const t=e.touches?e.touches[0]:e;x0=t.clientX;y0=t.clientY;s0=sheetState();t0=Date.now();base=null};
+  // phones: the sheet follows the finger while you drag it
+  const move=e=>{if(y0==null||!narrow.matches||!e.touches)return;const t=e.touches[0],dy=t.clientY-y0;if(Math.abs(t.clientX-x0)>Math.abs(dy))return;
+    if(base==null){base=new DOMMatrix(getComputedStyle(sideEl).transform).m42;sideEl.style.transition="none"}
+    sideEl.style.transform=`translateY(${Math.max(0,base+dy)}px)`;if(e.cancelable)e.preventDefault()};
+  const end=e=>{if(y0==null)return;const t=e.changedTouches?e.changedTouches[0]:e,dx=t.clientX-x0,dy=t.clientY-y0,v=Math.abs(dy)/Math.max(1,Date.now()-t0);x0=y0=null;
+    if(narrow.matches){sideEl.style.transition="";sideEl.style.transform="";if(Math.abs(dy)<28||Math.abs(dx)>Math.abs(dy))return;
+      // a quick flick or a long drag goes all the way (down: off the screen, up: full); a short slow one moves one step
+      if(v>.6||Math.abs(dy)>sideEl.offsetHeight*.35){setSheet(dy>0?"hidden":"full");return}
+      const order=["hidden","peek","half","full"],i=order.indexOf(s0);setSheet(order[Math.max(0,Math.min(3,i+(dy<0?1:-1)))]);return}
     if(dx<-60&&Math.abs(dx)>Math.abs(dy)*1.5)hideSide()};
   // touch swipes on the handle and the header; mouse drags on the header (not on its controls)
-  for(const el of [$("#grab"),sideEl.querySelector(".side-head")]){el.addEventListener("touchstart",start,{passive:true});el.addEventListener("touchend",end)}
+  for(const el of [$("#grab"),sideEl.querySelector(".side-head")]){el.addEventListener("touchstart",start,{passive:true});el.addEventListener("touchmove",move,{passive:false});el.addEventListener("touchend",end);el.addEventListener("touchcancel",()=>{y0=null;sideEl.style.transition="";sideEl.style.transform=""})}
   sideEl.querySelector(".side-head").addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&!e.target.closest("button"))start(e)});
   window.addEventListener("pointerup",e=>{if(e.pointerType==="mouse")end(e)});
   // two-finger sideways swipe on a trackpad over the panel
@@ -342,17 +443,18 @@ $("#sideHide").onclick=hideSide;fab.onclick=showSide;
 narrow.addEventListener("change",()=>{sideEl.classList.remove("away");if(sheetState()==="hidden")sideEl.dataset.s="peek";paintFab()});
 
 /* ---------- gallery ---------- */
-const TH_LABEL={all:"All",alpine:"Peaks & glaciers",desert:"Desert & rock",forest:"Forest & wild",water:"Coast & water",fire:"Volcanic",night:"Caves & dark sky",history:"History"};
-const G={set:store.get("atlas.gf","np"),th:"all",q:""};
+const G={f:pfLoad("atlas.gf","np"),q:""};
 let galGen=0;
 function renderGallery(){
-  $("#gchips").innerHTML=PARK_CHIPS.slice(0,5).map(([k,l])=>`<button type="button" class="chip" data-gchip="${k}" aria-pressed="${k===G.set}">${l}</button>`).join("");
-  const f=PARK_CHIPS.find(c=>c[0]===G.set)[2],q=G.q.trim().toLowerCase();
-  const base=parks.filter(p=>f(p)&&parkMatch(p,q));
-  const counts={};base.forEach(p=>counts[p.th]=(counts[p.th]||0)+1);
-  $("#themes").innerHTML=Object.entries(TH_LABEL).filter(([k])=>k==="all"||counts[k]).map(([k,l])=>{const [a,b]=k==="all"?["#e8efe9","#e8efe9"]:THEME[k];
-    return `<button type="button" class="theme" data-th="${k}" aria-pressed="${k===G.th}" style="--a:${a};--b:${b}"><i></i>${l}<small>${k==="all"?base.length:counts[k]}</small></button>`}).join("");
-  const list=base.filter(p=>G.th==="all"||p.th===G.th).sort((a,b)=>a.name.localeCompare(b.name));
+  const q=G.q.trim().toLowerCase(),f=G.f,typed=parks.filter(p=>parkMatch(p,q)&&(!f.p.length||pfOk({t:[],p:f.p,s:[]},p,false)));
+  const tc={};typed.forEach(p=>{const k=ptype(p);tc[k]=(tc[k]||0)+1});
+  $("#gchips").innerHTML=pfChips(f,"gal",{more:false,counts:tc});
+  const base=typed.filter(p=>!f.t.length||f.t.includes(ptype(p)));
+  const sc={};base.forEach(p=>[...(PSET[p.id]||"")].forEach(k=>sc[k]=(sc[k]||0)+1));
+  $("#themes").innerHTML=`<span class="themes-l">Setting</span>`+[["all","All"],...SETTINGS].map(([k,l,th])=>{const [a,b]=k==="all"?["#e8efe9","#e8efe9"]:THEME[th];
+    const pr=k==="all"?!f.s.length:f.s.includes(k);
+    return `<button type="button" class="theme" data-ps="${k}" data-scope="gal" aria-pressed="${pr}" style="--a:${a};--b:${b}"><i></i>${l}<small>${k==="all"?base.length:sc[k]||0}</small></button>`}).join("");
+  const list=base.filter(p=>!f.s.length||f.s.some(k=>(PSET[p.id]||"").includes(k))).sort((a,b)=>a.name.localeCompare(b.name));
   const v=VIEW.gal,g=$("#gallery");$("#galView").innerHTML=viewCtl("gal");
   g.className="gallery "+(v.mode==="list"?"glist":"gicons")+" c"+v.cols;
   const art=p=>p.np&&BADGES.has(p.code)?BADGES.svg(p.code):ico(p.icon),hasB=p=>p.np&&BADGES.has(p.code);
@@ -379,6 +481,22 @@ function openSheet(html,from){
   else show();
 }
 sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.close()});
+/* one swipe down closes a card: the campground / park card in the side panel or bottom sheet, and every pop-up sheet.
+   Only when the card is scrolled to its top; it follows the finger and snaps back on a short or sideways swipe. */
+function swipeDown(el,scroller,dismiss){let y0=null,x0=0,t0=0,dy=0,on=false;
+  const reset=anim=>{el.style.transition=anim?"transform .22s ease":"";el.style.transform="";setTimeout(()=>{el.style.transition=""},240)};
+  el.addEventListener("touchstart",e=>{if(e.touches.length!==1||scroller().scrollTop>2||e.target.closest("input,select,textarea,.leaflet-container")){y0=null;return}
+    y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now();dy=0;on=false},{passive:true});
+  el.addEventListener("touchmove",e=>{if(y0==null)return;const t=e.touches[0],d=t.clientY-y0,dx=t.clientX-x0;
+    if(!on){if(Math.abs(dx)>Math.abs(d)||d<6){if(d<-6||Math.abs(dx)>12)y0=null;return}on=true}
+    dy=Math.max(0,d);el.style.transition="none";el.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
+  el.addEventListener("touchend",()=>{if(y0==null)return;y0=null;if(!on)return;const v=dy/Math.max(1,Date.now()-t0);
+    if(dy>90||(dy>40&&v>.5)){el.style.transition="transform .2s ease, opacity .2s ease";el.style.transform=`translateY(${Math.max(dy,el.offsetHeight*.6)}px)`;el.style.opacity="0";
+      setTimeout(()=>{dismiss();el.style.transition="";el.style.transform="";el.style.opacity=""},190)}
+    else reset(true)});
+  el.addEventListener("touchcancel",()=>{y0=null;reset(true)})}
+swipeDown($("#sheetIn"),()=>$("#sheetIn"),()=>sheet.close());
+swipeDown($("#sideDetail"),()=>$("#sideDetail"),()=>closeSideDetail());
 sheet.addEventListener("close",()=>{if(/^#parks\//.test(location.hash))setHash("parks")});
 
 /* ---------- home ---------- */
@@ -430,31 +548,30 @@ function renderPasses(){
         <button type="button" class="pname" data-park="${esc(p.id)}">${badge(p,"sm")}<span><b>${esc(p.name)}</b><small>${esc(p.d)}${k!=="yes"?" · "+esc(st.replace(/^(limited|no):?\s*/,k==="lim"?"Limited: ":"Not accepted ")):""}</small></span></button></li>`}).join("")}</ul></div>`;
 }
 
-/* ---------- settings: backup and restore (file format in ../backup.js, shared with the classic site) ---------- */
+/* ---------- settings: backup and restore (file format in ../backup.js) ---------- */
 let bkFile=null,bkUndo=null;   // the file waiting for a yes, and what was here before the last restore
 const currentBackup=()=>Backup.make({checked:[...visited],favorites:[...favs],myPasses:mine});
 const usDate=s=>{const d=new Date(s);return s&&!isNaN(d)?fmt(d):"Unknown date"};
 // label, how many, and the setting it comes from: an older file may not have it, and then what is here stays
 const COUNTS=[["Visited places",d=>d.checked.filter(id=>!String(id).startsWith("T:")).length],["Saved parks",d=>(d.settings.favorites||[]).length,"favorites"],
-  ["Saved campgrounds",d=>(d.settings.savedCamps||[]).length,"savedCamps"],["Passes held",d=>Object.values(d.settings.myPasses||{}).filter(p=>p&&p.own).length,"myPasses"],
-  ["Trips",d=>(d.settings.trips||[]).length,"trips"],["List edits",d=>Object.keys(d.edits).length+d.customRows.length]];
+  ["Saved campgrounds",d=>(d.settings.savedCamps||[]).length,"savedCamps"],["Passes held",d=>Object.values(d.settings.myPasses||{}).filter(p=>p&&p.own).length,"myPasses"]];
 function renderSettings(){
   const now=currentBackup(),lb=store.get("lastBackup",null),r=(k,v)=>`<div class="dr"><dt>${k}</dt><dd>${v}</dd></div>`;
   $("#setCounts").innerHTML=COUNTS.map(([k,f])=>r(k,f(now).toLocaleString())).join("")+r("Last backup",lb?usDate(lb.at):`<span class="nv">None</span>`);
   $("#bkPanel").innerHTML=bkFile?`<div class="bkbox"><h3>Replace what's in this browser?</h3><p>Backup from ${usDate(bkFile.savedAt)}. It replaces what is here now; the two are not combined.</p>
       <table><thead><tr><th></th><th>Here now</th><th>In the file</th></tr></thead><tbody>${COUNTS.map(([k,f,key])=>`<tr><th>${k}</th><td>${f(now).toLocaleString()}</td><td>${key&&bkFile.settings[key]==null?"No change":f(bkFile).toLocaleString()}</td></tr>`).join("")}</tbody></table>
-      <div class="acts"><button class="btn primary" type="button" data-bk="yes">Replace</button><button class="btn" type="button" data-bk="no">Cancel</button></div></div>`
-    :bkUndo?`<div class="bkbox ok"><p><b>Backup restored.</b> You can undo this until you close or reload the page.</p><button class="btn" type="button" data-bk="undo">Undo restore</button></div>`:"";
+      <div class="acts"><button class="btn primary" type="button" data-backup="yes">Replace</button><button class="btn" type="button" data-backup="no">Cancel</button></div></div>`
+    :bkUndo?`<div class="bkbox ok"><p><b>Backup restored.</b> You can undo this until you close or reload the page.</p><button class="btn" type="button" data-backup="undo">Undo restore</button></div>`:"";
 }
 const bkFail=msg=>{$("#bkPanel").innerHTML=`<div class="bkbox bad"><p><b>Nothing was changed.</b> ${msg}</p></div>`};
 $("#bkSave").onclick=()=>{Backup.download(currentBackup());renderSettings();toast("Backup file saved")};
 $("#bkPick").onclick=()=>$("#bkFile").click();
 $("#bkFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
-  try{bkFile=Backup.parse(await f.text());renderSettings();$("[data-bk=yes]").focus()}
+  try{bkFile=Backup.parse(await f.text());renderSettings();$("[data-backup=yes]").focus()}
   catch(err){bkFile=null;renderSettings();bkFail("That file is not a Parks & Camping backup, or it is damaged.")}
   finally{e.target.value=""}});
-$("#bkPanel").addEventListener("click",e=>{const b=e.target.closest("[data-bk]");if(!b)return;const act=b.dataset.bk;
-  try{if(act==="yes"){bkUndo=Backup.restore(bkFile);bkFile=null;reloadSaved();$("[data-bk=undo]").focus()}
+$("#bkPanel").addEventListener("click",e=>{const b=e.target.closest("[data-backup]");if(!b)return;const act=b.dataset.backup;
+  try{if(act==="yes"){bkUndo=Backup.restore(bkFile);bkFile=null;reloadSaved();$("[data-backup=undo]").focus()}
     else if(act==="undo"){Backup.undo(bkUndo);bkUndo=null;reloadSaved();toast("Restore undone");$("#bkPick").focus()}
     else{bkFile=null;renderSettings();$("#bkPick").focus()}}
   catch(err){bkFile=null;renderSettings();bkFail("This browser is blocking storage or is out of space.")}});
@@ -505,15 +622,24 @@ function icsFile(title,at,desc,url){const z=d=>d.toISOString().replace(/[-:]/g,"
   const e=s=>String(s||"").replace(/\\/g,"\\\\").replace(/,/g,"\\,").replace(/;/g,"\\;").replace(/\n/g,"\\n");
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Parks Atlas//Release reminder//EN","BEGIN:VEVENT","UID:"+Math.random().toString(36).slice(2)+"@parks-atlas","DTSTAMP:"+z(new Date()),
     "DTSTART:"+z(at),"DTEND:"+z(end),"SUMMARY:"+e(title),"DESCRIPTION:"+e(desc),url?"URL:"+url:"","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(title),"TRIGGER:-PT15M","END:VALARM","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n")}
-function remind(id){const c=campById.get(id);if(!c)return;const f=factsOf(c);if(!f.next||!f.next.at)return;
+async function remind(id,stay){const c=campById.get(id);if(!c)return;let f=factsOf(c);
+  if(stay){const at=stayOpens(c);if(!at)return;const nights=CF.isoMdy(F.arr)+(F.n>1?" – "+CF.isoMdy(StayFlag.addISO(F.arr,F.n)):"");
+    f=Object.assign({},f,{next:{at,when:fmtMdy(at)+" "+at.toLocaleTimeString("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"})+" PT",nights}})}
+  if(!f.next||!f.next.at)return;
   const title="Booking opens: "+c.name+(f.next.nights?" ("+f.next.nights+")":"");
   const desc=[f.park,"Next release "+f.next.when,f.next.nights?"Nights it opens: "+f.next.nights:"",f.rule,"Log in a few minutes early.",f.book].filter(Boolean).join("\n");
+  // iPhone app: a native notification 15 minutes before booking opens
+  const LN=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+  if(LN){try{let p=await LN.checkPermissions();if(p.display!=="granted")p=await LN.requestPermissions();
+    if(p.display!=="granted"){toast("Allow notifications in Settings to get reminders");return}
+    await LN.schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body:"Opens "+f.next.when+(f.park?" · "+f.park:""),schedule:{at:new Date(f.next.at.getTime()-15*60000),allowWhileIdle:true},extra:{url:f.book||""}}]});
+    toast("Reminder set: you'll get a notification 15 minutes before booking opens");return}catch(e){}}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([icsFile(title,f.next.at,desc,f.book)],{type:"text/calendar"}));
   a.download="remind-"+c.id+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
   toast("Reminder added: it alerts 15 minutes before booking opens")}
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t)return;
-  if(t.dataset.remind){remind(t.dataset.remind);return}
+  if(t.dataset.remind){remind(t.dataset.remind,!!t.dataset.stay);return}
   const act=t.dataset.act;
   if(act==="visit"){pressNext=!visited.has(t.dataset.id);toggleVisit(t.dataset.id);return}
   if(act==="fav"){toggleFav(t.dataset.id);return}
@@ -524,14 +650,16 @@ document.addEventListener("click",e=>{
   if(t.dataset.camp){const id=t.dataset.camp;if(view==="map"){select(id)}else{sheet.close();location.hash="camping";setTimeout(()=>select(id),120)}return}
   if(t.dataset.parkGo){select(t.dataset.parkGo);return}
   if(t.classList.contains("row")){select(t.dataset.id);return}
+  if(t.dataset.sort){if(t.dataset.sort==="near")nearMe();else{F.sort="az";renderSide()}return}
+  if("stayClear" in t.dataset){F.arr="";$("#dArr").value="";F.camps="all";refreshStay();return}
+  if(t.dataset.bk){F.bk=t.dataset.bk;store.set("atlas.bk",F.bk);renderSide();return}
   if(t.dataset.mgr){F.mgr=t.dataset.mgr;store.set("atlas.mgr",F.mgr);renderSide();return}
-  if(t.dataset.chip){if(mode==="camps"){F.camps=t.dataset.chip;store.set("atlas.cf",F.camps)}else{F.parks=t.dataset.chip;store.set("atlas.pf",F.parks)}renderSide();return}
+  if(t.dataset.chip){F.camps=t.dataset.chip;store.set("atlas.cf",F.camps);renderSide();return}
+  if(t.dataset.scope){const g=t.dataset.scope==="gal",f=g?G.f:F.parks;pfClick(t,f);store.set(g?"atlas.gf":"atlas.pf",f);g?renderGallery():renderSide();return}
   if(t.dataset.vset){const k=t.dataset.vset;VOPEN[k]=!VOPEN[k];$(k==="gal"?"#galView":"#sideView").innerHTML=viewCtl(k);return}
   if(t.dataset.vreset){const k=t.dataset.vk;setView(k,k==="gal"?{mode:"icons",cols:"auto"}:{mode:"list",cols:"2"});toast("View reset");return}
   if(t.dataset.vmode){setView(t.dataset.vk,{mode:t.dataset.vmode});return}
   if(t.dataset.vcols){setView(t.dataset.vk,{cols:t.dataset.vcols});return}
-  if(t.dataset.gchip){G.set=t.dataset.gchip;G.th="all";store.set("atlas.gf",G.set);renderGallery();return}
-  if(t.dataset.th){G.th=t.dataset.th;renderGallery();return}
   if(t.dataset.pass){curPass=t.dataset.pass;store.set("atlas.pass",curPass);passQ="";renderPasses();if(narrow.matches)$("#passPanel").scrollIntoView({behavior:reduce.matches?"auto":"smooth"});return}
   if(t.dataset.visit){const id=t.dataset.visit;toggleVisit(id);return}
   if(t.dataset.park){const p=byId.get(t.dataset.park);if(!p)return;
@@ -551,21 +679,35 @@ document.addEventListener("mouseout",e=>{const r=e.target.closest&&e.target.clos
   const c=campMarkers.get(r.dataset.id);if(c&&selected!==r.dataset.id)c.setStyle({radius:5.5});hot.last=null}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&view!=="home"&&!sheet.open&&selected)closeSideDetail()});
 
-$("#legend").innerHTML=["open","nyr","fcfs","full","closed","info"].map(k=>`<span><i style="--s:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("");
+paintLegend();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("../sw.js").catch(()=>{});
-/* new version check: the site's release number lives in sw.js; when it changes while the Atlas is open, offer a one-tap update */
+/* new version check: the site's release number lives in sw.js; when it changes while the Atlas is open, offer a one-tap update.
+   The daily data update doesn't change that number, and an installed app can stay open for days with no reload button, so also
+   compare the date of the booking calendars (at most every 15 minutes) */
 {const getV=()=>fetch("../sw.js",{cache:"no-store"}).then(r=>r.text()).then(t=>(t.match(/const V="([^"]+)"/)||[])[1]||null).catch(()=>null);
   let V0=null;getV().then(v=>V0=v);
-  const check=()=>getV().then(v=>{if(!V0||!v||v===V0||document.querySelector(".updbar"))return;
+  const offer=msg=>{if(document.querySelector(".updbar"))return;
     const b=document.createElement("div");b.className="updbar";b.setAttribute("role","status");
-    b.innerHTML=`<span>A new version of the Atlas is ready.</span><button type="button">Update</button><button type="button" class="ghost" aria-label="Later">Later</button>`;
-    b.querySelector("button").onclick=()=>location.reload();b.querySelector(".ghost").onclick=()=>b.remove();document.body.appendChild(b)});
+    b.innerHTML=`<span>${msg}</span><button type="button">Update</button><button type="button" class="ghost" aria-label="Later">Later</button>`;
+    b.querySelector("button").onclick=()=>location.reload();b.querySelector(".ghost").onclick=()=>b.remove();document.body.appendChild(b)};
+  let dataAt=0;
+  const checkData=()=>{const have=window.BOOKABLE_CHECKED;if(!have||Date.now()-dataAt<15*60e3)return;dataAt=Date.now();
+    fetch("../availability/data/bookable.js",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>{
+      const d=(t.match(/BOOKABLE_CHECKED = "([^"]+)"/)||[])[1];if(d&&d>have)offer("Newer campsite data is ready.")}).catch(()=>{dataAt=0})};
+  const check=()=>{getV().then(v=>{if(V0&&v&&v!==V0)offer("A new version of the Atlas is ready.")});checkData()};
   setInterval(check,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});window.addEventListener("focus",check)}
 /* date search controls */
 (()=>{const arr=$("#dArr"),n=$("#dN"),clr=$("#dClr");if(!arr)return;
   const t=new Date(),iso=d=>d.toISOString().slice(0,10);arr.min=iso(t);const mx=new Date(t);mx.setDate(mx.getDate()+365);arr.max=iso(mx);
-  const go=()=>{F.arr=arr.value||"";F.n=+n.value||1;store.set("atlas.nights",F.n);syncDates();if(F.arr)loadNights().then(()=>{syncDates();renderSide()});else renderSide()};
+  const go=()=>{const had=!!F.arr;F.arr=arr.value||"";F.n=+n.value||1;if(F.arr&&!had)F.camps="open";if(!F.arr&&had)F.camps="all";store.set("atlas.nights",F.n);syncDates();if(F.arr)loadNights().then(()=>{syncDates();renderSide()});else renderSide()};
   arr.addEventListener("change",go);n.addEventListener("change",go);clr.addEventListener("click",()=>{arr.value="";go()})})();
+/* dates picked inside a park page: same state as the Camping map; redraw the open park page */
+function refreshStay(){syncDates();const go=()=>{renderSide();if(selected&&byId.has(selected)&&!$("#sideDetail").hidden)openSideDetail(parkDetail(byId.get(selected),{inMap:true}));
+  const sh=$(".sheet[open] .dt");if(sh&&sh.dataset.park&&byId.has(sh.dataset.park))openSheet(parkDetail(byId.get(sh.dataset.park),{inMap:false}))};
+  if(F.arr)loadNights().then(go);else go()}
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.matches("[data-stay-arr]")){const had=!!F.arr;F.arr=t.value||"";$("#dArr").value=F.arr;if(F.arr&&!had)F.camps="open";if(!F.arr)F.camps="all";refreshStay()}
+  else if(t.matches("[data-stay-n]")){F.n=+t.value||1;$("#dN").value=String(F.n);store.set("atlas.nights",F.n);refreshStay()}});
 route();
 requestAnimationFrame(()=>setTimeout(loadCamps,0));
 })();

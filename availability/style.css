@@ -20,12 +20,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100dvh}
 /* sidebar */
 .side{position:sticky;top:0;align-self:start;height:100dvh;display:flex;flex-direction:column;gap:1.2rem;padding:1.2rem 1rem;border-right:1px solid var(--line);background:var(--bg);overflow:auto}
-.brand{display:flex;align-items:center;gap:.6rem;padding:.2rem .5rem}.mark{width:22px;height:22px;border-radius:7px;background:var(--accent);position:relative}.mark::after{content:"";position:absolute;left:5px;top:6px;border:6px solid transparent;border-bottom:9px solid var(--accent-ink);border-top:0}
+.brand{display:flex;align-items:center;gap:.6rem;padding:.2rem .5rem}.mark{flex:none;width:22px;height:22px;border-radius:7px;background:var(--accent);position:relative}.mark::after{content:"";position:absolute;left:5px;top:6px;border:6px solid transparent;border-bottom:9px solid var(--accent-ink);border-top:0}
 .brand-t{font-weight:650;letter-spacing:-.01em}
 .nav{display:grid;gap:2px}.nav-i{display:flex;align-items:center;min-height:40px;padding:.45rem .7rem;border-radius:10px;color:var(--ink-2);text-decoration:none;font-weight:500;font-size:1.02rem}.nav-i:hover{background:var(--hover)}.nav-i[aria-current=page]{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .side-g{display:grid;gap:.15rem}.side-h{padding:.6rem .7rem .2rem;font:600 .72rem var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .side-l{display:flex;justify-content:space-between;gap:.5rem;min-height:36px;align-items:center;padding:.3rem .7rem;border-radius:10px;color:var(--ink-2);text-decoration:none;font-size:.9rem}.side-l:hover{background:var(--hover)}.side-l small{color:var(--muted)}.side-l[aria-current=true]{background:var(--hover);color:var(--ink);font-weight:600}
-.side-f{margin-top:auto;padding:.4rem .5rem}.link-btn{border:0;background:none;color:var(--muted);font:500 .85rem var(--font);cursor:pointer;padding:.4rem 0;min-height:var(--tap);text-align:left}.link-btn:hover{color:var(--ink)}
+.side-f{padding:0 .5rem}.link-btn{border:0;background:none;color:var(--muted);font:500 .85rem var(--font);cursor:pointer;padding:.4rem 0;min-height:var(--tap);text-align:left}.link-btn:hover{color:var(--ink)}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}.scrim[hidden]{display:none}
 /* top bar */
 .main{min-width:0}
@@ -596,3 +596,17 @@ tr.more td{text-align:center;padding:.6rem}.morebtn{min-height:36px;padding:.3re
 @media(max-width:860px){.tbl.stack td,.tbl.stack tbody th{border-right:0}}
 /* Bold headers on phones: let a header's column widen so its words never run under the filter arrow */
 @media(pointer:coarse){#parksTable thead th[data-k]:not([data-k=name]):not([data-k=camp]) button:first-child,#pmAll thead th[data-k]:not([data-k=park]):not([data-k=name]) button:first-child{padding-right:calc(34px + .55rem)}}
+/* touch screens: controls at least 44 px tall; small marks (save star, done box) get a bigger hit area */
+@media (pointer:coarse){
+  .side-l,#q,.fsbtn,.pinbtn,.icon-btn{min-height:44px}
+  .star{position:relative}.star::after{content:"";position:absolute;inset:-9px}
+  input[type=checkbox]{width:26px;height:26px}
+}
+#parksSub{min-height:2lh}   /* filled by script after load: reserve its two lines so the table does not jump */
+
+/* iPhone: text fields at 16 px so Safari does not zoom in on focus */
+@media (pointer:coarse){input,select,textarea{font-size:16px}}
+/* your dates, in the header next to Year */
+.when .mini input[type=date]{font:inherit;padding:.15rem .3rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-height:30px}
+
+.mapreset a{display:flex!important;align-items:center;justify-content:center}

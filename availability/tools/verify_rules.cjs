@@ -5,6 +5,8 @@
      2. Recreation.gov's own campground record (www.recreation.gov/api/camps/campgrounds/<id>, public):
         - facility_rules.reservationWindow  -> that window;
         - facility_rules.scanAndPay with no reservation window -> first-come ("Scan & Pay": pay on site, no reservations).
+     2b. The campground's own live booking calendar (data/bookable.js, read each morning): when the last released night is
+        exactly 6 or 12 months ahead (to the day, as of the reading) the rolling window is confirmed by the calendar itself.
      3. The agency's published rule, quoted from its own page, when Recreation.gov sets no window of its own:
         Forest Service: "Standard campsites can be reserved up to 6 months in advance." / "Group campgrounds can be
         reserved up to 12 months in advance." (fs.usda.gov Inyo camping page; same rule on Recreation.gov).
@@ -16,7 +18,16 @@ const DAY = process.argv[2] || new Date().toLocaleDateString("en-CA", { timeZone
 const MDY = d => d.slice(5, 7) + "/" + d.slice(8, 10) + "/" + d.slice(0, 4);
 global.window = globalThis;
 ["availability/data/sites.js", "availability/data/roster.js", "availability/data/seasons.js", "availability/data/campgrounds.js",
- "availability/data/federal.js","availability/data/nps-extra.js", "availability/data/oregon.js", "availability/data/windows.js"].forEach(f => require(path.join(ROOT, f)));
+ "availability/data/federal.js","availability/data/nps-extra.js", "availability/data/oregon.js", "availability/data/windows.js",
+ "availability/data/bookable.js"].forEach(f => require(path.join(ROOT, f)));
+const Eng = require(path.join(ROOT, "availability/engine.js"));
+/* 2b: does the live calendar's last released night match a rolling N-month window as of the morning it was read? */
+function calendarMonths(rg) {
+  const B = (window.BOOKABLE || {})[rg], day = window.BOOKABLE_CHECKED; if (!B || !B.t || !day || B.st === "closed") return null;
+  for (const n of [6, 12]) { const thru = Eng.bookableThrough({ kind: "rolling", months: n, time: "07:00" }, new Date(day + "T20:00:00Z"));
+    if (thru && String(thru).slice(0, 10) === B.t) return { n, thru: B.t }; }
+  return null;
+}
 
 const FS_PAGE = "https://www.fs.usda.gov/r05/inyo/recreation/camping-cabins";
 const CHIS = { u: "https://www.nps.gov/chis/planyourvisit/camping.htm", q: "Reservations can be made up to six months in advance on recreation.gov." };
@@ -65,21 +76,35 @@ for (const s of todo) {
   if (out[s.id] && out[s.id].season) { left.push(s.id + " (" + s.agency + "): season recorded; booking window not published"); continue; }
   if (s.system !== "rec" || !rg) { left.push(s.id + ": not on Recreation.gov (" + s.system + ")"); continue; }
   let c = null; try { c = JSON.parse(curl("https://www.recreation.gov/api/camps/campgrounds/" + rg)).campground; } catch (e) {}
-  if (!c) { left.push(s.id + ": Recreation.gov record did not load"); continue; }
-  const fr = c.facility_rules || {}, w = fr.reservationWindow, url = "https://www.recreation.gov/camping/campgrounds/" + rg;
+  /* a record that didn't load (timeout, rate limit) still gets the calendar check and the agency's published rule */
+  const fr = (c && c.facility_rules) || {}, w = fr.reservationWindow, url = "https://www.recreation.gov/camping/campgrounds/" + rg;
   if (w && w.value > 0 && /^(months?|days?)$/i.test(w.units || "")) {
     const months = /^month/i.test(w.units), n = +w.value;
     out[s.id] = { rule: months ? { kind: "rolling", months: n, time: "07:00" } : { kind: "days", days: n, time: "07:00" },
       t: "Recreation.gov campground rules: reservation window " + n + " " + w.units.toLowerCase() + " (read " + MDY(DAY) + ")", u: url };
   } else if (fr.scanAndPay && !w) {
     out[s.id] = { system: "fcfs", t: "Recreation.gov: \u201cScan & Pay\u201d only (pay on site with the Recreation.gov app; no reservations) (read " + MDY(DAY) + ")", u: url };
+  } else if (calendarMonths(rg)) {
+    const m = calendarMonths(rg);
+    out[s.id] = { rule: { kind: "rolling", months: m.n, time: "07:00" },
+      t: "Recreation.gov booking calendar: released through " + MDY(m.thru) + ", exactly " + m.n + " months ahead (read " + MDY(window.BOOKABLE_CHECKED) + ")", u: url };
   } else if (s.agency === "USFS") {
-    const group = /\bgroup\b/i.test(s.name + " " + (c.facility_name || "")) || !!fr.groupReservationWindow;
+    const group = /\bgroup\b/i.test(s.name + " " + ((c && c.facility_name) || "")) || !!fr.groupReservationWindow;
     out[s.id] = { rule: { kind: "rolling", months: group ? 12 : 6, time: "07:00" },
-      t: "Forest Service: \u201c" + (group ? "Group campgrounds can be reserved up to 12 months in advance." : "Standard campsites can be reserved up to 6 months in advance.") + "\u201d (Recreation.gov sets no other window for this campground)", u: FS_PAGE };
-  } else left.push(s.id + " (" + s.agency + "): Recreation.gov sets no window and the agency publishes none; confirm from the park's page or the booking calendar");
+      t: "Forest Service: \u201c" + (group ? "Group campgrounds can be reserved up to 12 months in advance." : "Standard campsites can be reserved up to 6 months in advance.") + "\u201d" + (c ? " (Recreation.gov sets no other window for this campground)" : "") + "", u: FS_PAGE };
+  } else if (!c) left.push(s.id + ": Recreation.gov record did not load");
+  else left.push(s.id + " (" + s.agency + "): Recreation.gov sets no window and the agency publishes none; confirm from the park's page or the booking calendar");
 }
 for (const [id, v] of Object.entries(MANUAL)) if (!out[id] && S.some(s => s.id === id)) out[id] = v;
+/* keep earlier confirmations: a campground whose rule the day's data now supplies (calendar-measured windows,
+   release rules) is no longer "unconfirmed", but its confirmed rule and quoted source stay in this file */
+const before = (() => { try { const w = {}; new Function("window", fs.readFileSync(OUT, "utf8").replace(/\(function \(\) \{[\s\S]*$/, ""))(w); return w.VERIFIED || {}; } catch (e) { return {}; } })();
+const todoIds = new Set(todo.map(s => s.id)), onSite = new Set(S.map(s => s.id));
+let kept = 0;
+for (const [id, v] of Object.entries(before)) {
+  if (!onSite.has(id) || out[id] || todoIds.has(id)) continue;
+  out[id] = v; kept++;
+}
 /* campsite counts: campgrounds with none get the number of campsites in their Recreation.gov campsite records */
 const SE0 = window.SEASONS || {};
 let counted = 0;
@@ -92,6 +117,8 @@ for (const s of S) {
   const n = d && (d.total || (d.campsites || []).length);
   if (n > 0) { out[s.id] = Object.assign(out[s.id] || {}, { sites: n, sitesSrc: { t: "Recreation.gov campsite list: " + n + " campsites (read " + MDY(DAY) + ")", u: "https://www.recreation.gov/camping/campgrounds/" + rg } }); counted++; }
 }
+for (const [id, v] of Object.entries(before)) if (v.sites && onSite.has(id) && !(out[id] && out[id].sites))
+  out[id] = Object.assign(out[id] || {}, { sites: v.sites, sitesSrc: v.sitesSrc, ...(v.sitesOverride ? { sitesOverride: true } : {}) });
 for (const [id, [n, t, u]] of Object.entries(SITES_MANUAL)) out[id] = Object.assign(out[id] || {}, { sites: n, sitesOverride: true, sitesSrc: { t, u } });
 console.log("campsite counts filled from Recreation.gov: " + counted + "; read by hand: " + Object.keys(SITES_MANUAL).length);
 const js = `/* Booking rules confirmed from official sources (built ${DAY} by availability/tools/verify_rules.cjs; edit MANUAL there,
@@ -116,5 +143,13 @@ window.VERIFIED = ${JSON.stringify(out, null, 0).replace(/\},"/g, '},\n"')};
   });
 })();
 `;
+/* safety: never replace the file with one that has far fewer confirmed entries (a partial or mis-loaded run) */
+const confirmed = o => Object.values(o).filter(v => v.rule || v.system || v.closed).length;
+console.log("loaded " + S.length + " campgrounds; " + todo.length + " with an unconfirmed rule; kept " + kept + " earlier confirmations; confirmed now " + confirmed(out) + " (file had " + confirmed(before) + ")");
+if (confirmed(out) < 0.8 * confirmed(before) && !process.env.VERIFY_FORCE) {
+  console.error("NOT WRITTEN: this run confirmed " + confirmed(out) + " rules, the current file has " + confirmed(before) +
+    ". Check the data files loaded above (run from the repo's own checkout, after the day's data files are in place). VERIFY_FORCE=1 overrides.");
+  process.exit(2);
+}
 fs.writeFileSync(OUT, js);
 console.log(`verified: ${todo.length} assumed rules checked, ${Object.values(out).filter(v => v.rule || v.system || v.closed).length} confirmed from official sources, ${left.length} left` + (left.length ? "\n" + left.map(x => "  - " + x).join("\n") : ""));

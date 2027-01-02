@@ -86,7 +86,7 @@ for (const s of rows.filter(s => !/^sys-/.test(s.id))) {   // sys-* are the book
       if (km > 8 && !(la < 32.5)) bad(s, "map location is " + Math.round(km) + " km from Recreation.gov's own location (" + la.toFixed(3) + ", " + ln.toFixed(3) + ")"); } }
 }
 
-const n = rows.length;
+const n = rows.filter(s => !/^sys-/.test(s.id)).length;
 if (n < 900) fails.push("Only " + n + " campgrounds loaded (expected 900+)");
 if (warn.length) console.log("Notes (not failures):\n  " + warn.slice(0, 10).join("\n  ") + (warn.length > 10 ? "\n  … " + (warn.length - 10) + " more" : ""));
 if (fails.length) {

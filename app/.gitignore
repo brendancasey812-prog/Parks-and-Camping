@@ -1,0 +1,10 @@
+node_modules/
+www/
+# Capacitor copies www here on every sync; it is rebuilt from the repo, never edited
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/App/build/
+ios/App/DerivedData/
+xcuserdata/
+ios/App/CapApp-SPM/symlinks/
